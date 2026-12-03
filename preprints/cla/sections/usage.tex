@@ -7,6 +7,9 @@ The package \citep{cvxcla} is installed with \code{pip install cvxcla}; it is pu
 covariance (a dense array or any backend of Section~\ref{sec:operators}), the bounds, and
 the constraints; constructing the object traces the whole frontier. The example traces
 a small long-only, fully-invested problem and reads off the maximum-Sharpe portfolio.
+Its covariance $\Sig = \operatorname{diag}(d) + U \Delta U\trans$ is a dense two-factor
+model, with idiosyncratic variances $d$ and factor loadings $U$, and the single equality
+row \code{a}, \code{b} makes the weights sum to one.
 
 \begin{CodeChunk}
 \begin{CodeInput}
@@ -15,16 +18,16 @@ from cvxcla import CLA, FactorCovariance
 
 rng = np.random.default_rng(1)
 n, k = 6, 2
-d = rng.uniform(0.1, 0.5, n)            # idiosyncratic variances
-U = rng.standard_normal((n, k))         # factor loadings
+d = rng.uniform(0.1, 0.5, n)
+U = rng.standard_normal((n, k))
 Delta = np.diag(rng.uniform(0.5, 2.0, k))
-Sigma = np.diag(d) + U @ Delta @ U.T    # a dense 2-factor covariance
+Sigma = np.diag(d) + U @ Delta @ U.T
 mean = rng.standard_normal(n)
 
 cla = CLA(
     mean=mean, covariance=Sigma,
     lower_bounds=np.zeros(n), upper_bounds=np.ones(n),
-    a=np.ones((1, n)), b=np.ones(1),    # fully invested: sum(w) = 1
+    a=np.ones((1, n)), b=np.ones(1),
 )
 print("turning points:", len(cla.turning_points))
 sr, w = cla.frontier.max_sharpe
@@ -158,14 +161,15 @@ along the frontier. The budget row still holds the free assets on its null space
 the block stays positive definite, so the trace goes on there (Appendix~\ref{sec:degeneracy}).
 Termination is then guaranteed by the iteration cap, not by
 Proposition~\ref{prop:termination}, which assumes $\Sig \succ 0$.
-A ridged Gram backend (Section~\ref{sec:gram}) traces a different, regularized frontier:
+Four days of returns on the six assets give a sample covariance of rank three. A
+ridged Gram backend (Section~\ref{sec:gram}) traces a different, regularized frontier:
 
 \noindent\begin{minipage}{\textwidth}
 \begin{CodeChunk}
 \begin{CodeInput}
 from cvxcla import GramCovariance
 
-returns = 0.01 * rng.standard_normal((4, n)) + 0.001  # 4 days: rank 3
+returns = 0.01 * rng.standard_normal((4, n)) + 0.001
 long_only = dict(lower_bounds=np.zeros(n), upper_bounds=np.ones(n),
                  a=np.ones((1, n)), b=np.ones(1))
 cla = CLA(mean=returns.mean(axis=0),
@@ -232,10 +236,12 @@ vertex; ``during the walk'' is a turning point of the trace.}
 
 The example puts the pieces together on the S\&P 500 snapshot of
 Section~\ref{sec:empirical}, $494$ stocks over $1213$ days; the path to the data is
-relative to the replication materials. The book is fully invested,
+relative to the replication materials, and the moments are annualized over $252$
+trading days. The book is fully invested,
 holds at most $5\%$ and is short at most $3\%$ of any stock, keeps ten large technology
 names at $6\%$ in total, and caps gross exposure at $130\%$. The builder
-\code{CLA.problem} states the problem term by term; \code{.inequality} adds the group
+\code{CLA.problem} states the problem term by term: \code{.bounds} sets the limits on
+each stock, \code{.budget} adds the budget row, \code{.inequality} adds the group
 cap as one row of $G w \le h$ and \code{.leverage} the gross cap, which
 \pkg{cvxcla} lifts (Section~\ref{sec:leverage}).
 
@@ -246,7 +252,7 @@ import pandas as pd
 from cvxcla import CLA
 
 returns = pd.read_parquet("data/sp500_pct_returns.parquet")
-mu = 252 * returns.mean().to_numpy()            # annualized moments
+mu = 252 * returns.mean().to_numpy()
 Sigma = 252 * returns.cov().to_numpy()
 
 tech = ["AAPL", "MSFT", "NVDA", "GOOGL", "META",
@@ -261,10 +267,10 @@ The book is then stated and traced in one expression:
 \begin{CodeInput}
 book = (
     CLA.problem(mu, Sigma)
-    .bounds(-0.03, 0.05)                 # at most 3% short, 5% long a stock
-    .budget()                            # fully invested
-    .inequality(in_tech[None, :], 0.06)  # the ten names: at most 6% in all
-    .leverage(1.3)                       # gross exposure at most 130%
+    .bounds(-0.03, 0.05)
+    .budget()
+    .inequality(in_tech[None, :], 0.06)
+    .leverage(1.3)
     .trace()
 )
 binds = sum(tp.active_ineq[0] for tp in book.turning_points)
@@ -285,7 +291,8 @@ The group cap binds over part of the frontier and is released elsewhere, both ev
 Section~\ref{sec:ineq}; the gross cap binds at every turning point. The data carry the
 survivorship bias of Section~\ref{sec:empirical}, so the maximum-Sharpe book illustrates
 the interface, not an investment. Between turning points the
-frontier is exact, so \code{interpolate} fills it in without re-solving, and
+frontier is exact, so \code{interpolate(20)} fills it in with $20$ portfolios per
+segment without re-solving, and
 \code{book.frontier.plot()} draws it (with \pkg{plotly}, an optional dependency).
 Figure~\ref{fig:worked} sets the book against the long-only one with the same $5\%$
 limit, traced by \code{.bounds(0.0, 0.05)} in place of the last three constraints. A
@@ -294,7 +301,7 @@ Table~\ref{tab:errors}:
 
 \begin{CodeChunk}
 \begin{CodeInput}
-fine = book.frontier.interpolate(20)     # 20 portfolios per segment
+fine = book.frontier.interpolate(20)
 print(len(fine.weights), "portfolios on the exact frontier")
 
 from cvxcla import InfeasibleProblemError
