@@ -93,5 +93,5 @@ Nearly dependent equality rows, such as $\mathbf{1}\trans w = 1$ and
 $(\mathbf{1} + \epsilon v)\trans w = 1$, which encode $v\trans w = 0$ only at scale
 $\epsilon$, would be enforced by the linear program only to its tolerance divided by
 $\epsilon$. When the row-normalized equality matrix has a reciprocal condition number
-below $10^{-6}$ they are handed to \pkg{HiGHS} in orthonormal rows, $Q\trans w = R^{-\mathsf{T}}
+below $10^{-6}$ they are handed to \pkg{HiGHS} in orthonormal rows, $Q\trans w = R^{-\top}
 b$ with $A\trans = QR$.

@@ -16,6 +16,8 @@ include ../Makefile
 # as released on PyPI, and the replication materials, laid out as the scripts expect them
 # (data/ beside make_figures.py).
 # The package sdist is checked against PyPI's SHA-256 digest.
+# JSS takes the manuscript, the package and the replication materials as separate uploads,
+# so replication/ is also zipped on its own, as jss-submission/replication.zip.
 JSS_DIR   := jss-submission
 JSS_ZIP   := cla-jss-submission.zip
 SDIST     := cvxcla-2.7.1.tar.gz
@@ -30,7 +32,8 @@ jss: $(MAIN).pdf $(ARXIV_TARBALL)
 	cp -R $(ARXIV_SRC) $(JSS_DIR)/source
 	curl -fsSL -o $(JSS_DIR)/$(SDIST) $(SDIST_URL)
 	echo "$(SDIST_SHA)  $(JSS_DIR)/$(SDIST)" | shasum -a 256 -c -
-	cp make_figures.py make_figures.py.lock replication/README.md replication/custom_backend.py replication/custom_backend.py.lock $(JSS_DIR)/replication/
+	cp make_figures.py make_figures.py.lock replication/README.md replication/output.txt replication/custom_backend.py replication/custom_backend.py.lock $(JSS_DIR)/replication/
 	cp figures/data/sp500_pct_returns.parquet $(JSS_DIR)/replication/data/
 	cd $(JSS_DIR) && zip -qr ../$(JSS_ZIP) .
+	cd $(JSS_DIR) && zip -qr replication.zip replication
 	unzip -l $(JSS_ZIP)

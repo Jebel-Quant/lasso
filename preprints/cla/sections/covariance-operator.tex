@@ -124,7 +124,7 @@ The admissible model is $d > 0$ and $\Delta$ symmetric positive semidefinite.
 \code{FactorCovariance} folds $\Delta$ into the loadings when it is built: with
 $\Delta = V\Lambda V\trans$ it stores $U' = U V_+ \Lambda_+^{1/2}$, the directions of
 positive variance, and an identity inner matrix, which is the same $\Sig$. The
-Woodbury solve \eqref{eq:woodbury} then runs with $U'$ and $W = I + U_\F'^{\mathsf{T}}
+Woodbury solve \eqref{eq:woodbury} then runs with $U'$ and $W = I + U_\F'^{\top}
 D_\F\inv U_\F'$ and never inverts $\Delta$. A singular factor covariance, from a factor
 with zero variance or perfectly correlated factors, is therefore admissible, and its rank
 $K$ is the number of directions kept. An indefinite $\Delta$ is refused: a signed
@@ -181,20 +181,21 @@ fix when they do not.
 \label{sec:custom}
 
 A backend is a subclass of \code{QuadraticForm} that implements the five members of
-Table~\ref{tab:protocol}. For a block-diagonal covariance, assets in groups with no
-cross-group covariance (a structure the package does not ship), the free-block solve
+Table~\ref{tab:protocol}. For a block-diagonal covariance $\Sig = \operatorname{blockdiag}(S_1, \dots, S_m)$,
+assets in groups with no cross-group covariance (a structure the package does not
+ship), the free-block solve
 splits into one Cholesky solve per block. The two members that carry the structure are
-below; \code{n}, \code{matvec} and \code{block\_matvec} are a few lines each. The
+below; the helper \code{\_free\_blocks} yields, for each group, the positions of its free
+assets and their sub-block of $\Sig$, and \code{n}, \code{matvec} and \code{block\_matvec} are a few lines each. The
 complete class, with the check below, is \code{custom\_backend.py} in the replication
 materials and is also in the package documentation
 (\srcfile{docs/custom-backend.md}{docs/custom-backend.md}).
 
 \begin{CodeChunk}
 \begin{CodeInput}
-class BlockDiagonalCovariance(QuadraticForm):  # blockdiag(S_1, ..., S_m)
+class BlockDiagonalCovariance(QuadraticForm):
     def solve_free(self, free, rhs):
         out = np.empty_like(rhs, dtype=float)
-        # one (positions, free sub-block) pair per group
         for pos, sub in self._free_blocks(free):
             out[pos] = cho_solve(cho_factor(sub), rhs[pos])
         return out

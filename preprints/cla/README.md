@@ -19,6 +19,7 @@ figures/data/            the frozen S&P 500 returns the data-driven figures use
 make_figures.py          redraws the figures and runs the numerical checks
 make_figures.py.lock     the script's locked environment
 replication/README.md    the README of the JSS replication materials
+replication/output.txt   the output of the full replication run, shipped with them
 ```
 
 ## Building

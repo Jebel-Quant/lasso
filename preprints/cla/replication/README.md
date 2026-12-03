@@ -13,6 +13,7 @@ draws a figure, since the paper uses only its numbers.
 make_figures.py                 every figure and every numerical check
 make_figures.py.lock            the script's locked environment
 custom_backend.py               the complete block-diagonal backend of Section 5.2
+output.txt                      the console output of `all` and of custom_backend.py, for comparison
 data/sp500_pct_returns.parquet  the frozen S&P 500 daily returns used by the data-driven steps
 ```
 
@@ -56,3 +57,10 @@ to round-off. A run of the six correctness checks (`validate-exact`, `validate-c
 only round-off-level counts, such as zero-length segments and projections, moved. Wall-clock times and memory in the scaling figures and tables depend on
 the machine and the BLAS. Elsewhere the absolute numbers will differ, but the ratios
 between backends should be similar.
+
+`output.txt` is the console output of `make_figures.py all` and `custom_backend.py`, run
+on 3 December 2026 from these materials on the same machine, by then upgraded to macOS
+26.6.2. `all` took 47 minutes and every step passed. The turning-point counts, KKT
+certificates and worked-example output equal the paper's; the times differ within the
+run-to-run spread the paper states (the factor backend's advantage at n = 2560 is 35.9
+times, against 32 to 36 times over the paper's three runs).
