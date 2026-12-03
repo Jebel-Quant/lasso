@@ -19,8 +19,10 @@ developed at \url{https://github.com/cvxgrp/cvxcla}, and every source link in th
 points to the release tag \code{v2.7.1}. Its one non-standard dependency,
 \pkg{cvx-linalg} \citep{cvxlinalg}, is also MIT-licensed and on PyPI, developed at
 \url{https://github.com/Jebel-Quant/linalg} with its own test suite and documentation;
-it has no archived release of its own, and the replication script pins version~1.1.2,
-whose source links in Section~\ref{sec:operators} point to the tag \code{v1.1.2}. The package declares only lower bounds on its
+the replication script pins version~1.1.2, whose source links in
+Section~\ref{sec:operators} point to the tag \code{v1.1.2}. Release~1.1.3, archived on
+Zenodo under \doi{10.5281/zenodo.23940014}, differs from it only in continuous
+integration and the lock file; its library source is identical. The package declares only lower bounds on its
 dependencies, and its continuous integration also tests them at those bounds; the
 experiment script pins the exact versions above. The test suite, some $600$ unit and
 property-based tests (the latter with \pkg{Hypothesis}), enforces full line coverage of
