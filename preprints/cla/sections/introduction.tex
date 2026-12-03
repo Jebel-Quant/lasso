@@ -70,7 +70,8 @@ Table~\ref{tab:compare} sets these capabilities against the software a user woul
 otherwise reach for. The \proglang{R} package \pkg{CLA} \citep{rcla}, an open
 implementation of the CLA itself, covers box bounds and one budget row on a dense
 covariance, and \pkg{cvxcla} reproduces its turning points (Section~\ref{sec:exactness}).
-The \code{CLA} of \pkg{PyPortfolioOpt} \citep{pyportfolioopt}, with the same scope, is
+The \code{CLA} of \pkg{PyPortfolioOpt} \citep{pyportfolioopt}, derived from the
+open-source implementation of \citet{bailey2013} and with the same scope, is
 compared with \pkg{cvxcla} in a separate note \citep{schmelzer2026comparison}, on the
 turning points both return, their speed, and how each handles degenerate inputs; nothing
 in this paper depends on it.
@@ -118,7 +119,7 @@ The package \citep{cvxcla}\footnote{\href{\repourl}{\texttt{github.com/cvxgrp/cv
 is built around the class \code{CLA} in \srcfile{src/cvxcla/cla.py}{src/cvxcla/cla.py},
 supported by \srcfile{src/cvxcla/first.py}{first.py} (the starting portfolio),
 \srcfile{src/cvxcla/operators/__init__.py}{operators/} (the covariance backends, built on
-the operators of \pkg{cvx-linalg} \citep{cvxlinalg}; Section~\ref{sec:operators}), and
+the operators of \pkg{cvx-linalg}; Section~\ref{sec:operators}), and
 \srcfile{src/cvxcla/types.py}{types.py} (the turning-point and frontier data
 structures). The notation follows the code.
 

@@ -74,7 +74,7 @@ BIB       := $(wildcard refs/*.bib)
 BIBTEX    := $(if $(BIB),bibtex,true)
 # A bundled class or style: every file in a folder that holds a .cls or .bst. The
 # trailing colon keeps the system search path.
-VENDORDIR := $(sort $(dir $(shell find . \( -path ./arxiv-src -o -path ./arxiv-build \) -prune \
+VENDORDIR := $(sort $(dir $(shell find . \( -path ./arxiv-src -o -path ./arxiv-build -o -path './*-submission' \) -prune \
                -o \( -name '*.cls' -o -name '*.bst' \) -print 2>/dev/null)))
 VENDOR    := $(foreach d,$(VENDORDIR),$(filter-out %/,$(wildcard $(d)*)))
 ifneq ($(VENDORDIR),)
@@ -99,6 +99,10 @@ $(MAIN).pdf: $(MAIN).tex $(SECTIONS) $(BIB) $(wildcard figures/*.pdf figures/*.t
 	$(BIBTEX) $(MAIN)
 	$(LATEX) $(LATEXOPTS) $<
 	$(LATEX) $(LATEXOPTS) $<
+	@# Long documents can need a fourth pass before the labels settle; rerun while the
+	@# log asks for it, at most twice more.
+	@for i in 1 2; do grep -q 'Rerun to get' $(MAIN).log || break; $(LATEX) $(LATEXOPTS) $< >/dev/null; done
+	@! grep -q 'Rerun to get' $(MAIN).log || { echo "$(MAIN): labels still unsettled"; exit 1; }
 
 data:
 	$(foreach script,$(FETCH),uv run $(script) &&) true
