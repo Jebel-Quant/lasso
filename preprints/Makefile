@@ -131,9 +131,11 @@ ARXIV_SRC     := arxiv-src
 ARXIV_CHECK   := arxiv-build
 ARXIV_TARBALL := $(MAIN).tar.gz
 ARXIV_ZIP     := $(MAIN).zip
-INCLUDED      := $(addprefix figures/,$(shell grep -hoE '\\includegraphics(\[[^]]*\])?\{[^}]*\}' \
+# $(strip) because the line break leaves a space behind: a note without figures would
+# otherwise get INCLUDED = " ", which $(if) takes for true (it expands after stripping).
+INCLUDED      := $(strip $(addprefix figures/,$(shell grep -hoE '\\includegraphics(\[[^]]*\])?\{[^}]*\}' \
                    $(MAIN).tex $(SECTIONS) | sed -E 's/.*\{//; s/\}//' | sort -u)) \
-                 $(shell grep -hoE '\\input\{figures/[^}]*\}' $(MAIN).tex $(SECTIONS) | sed -E 's/.*\{//; s/\}//' | sort -u)
+                 $(shell grep -hoE '\\input\{figures/[^}]*\}' $(MAIN).tex $(SECTIONS) | sed -E 's/.*\{//; s/\}//' | sort -u))
 
 arxiv: $(ARXIV_TARBALL) $(ARXIV_ZIP)
 
