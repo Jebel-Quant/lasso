@@ -23,6 +23,13 @@ path, each with its LaTeX source and the code and data behind it.
   [`Jebel-Quant/homotopy`](https://github.com/Jebel-Quant/homotopy). It is built from the
   journal's class and a BibTeX bibliography, and its figures are committed rather than
   drawn in CI. See [`preprints/cla/README.md`](preprints/cla/README.md).
+- [`preprints/comparison/`](preprints/comparison) — *Revisiting the Open-Source Critical
+  Line Algorithm of Bailey and López de Prado: Speed, Correctness and Robustness*, an
+  SSRN preprint (7682727), moved here from
+  [`cvxgrp/cvxcla`](https://github.com/cvxgrp/cvxcla): the note, its Markdown
+  counterpart, the five experiments behind it, a community benchmark against
+  PyPortfolioOpt, and a check that runs the CLA printed in its appendix. See
+  [`preprints/comparison/README.md`](preprints/comparison/README.md).
 
 ## Reproducing the results
 

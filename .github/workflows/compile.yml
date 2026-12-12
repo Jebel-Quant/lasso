@@ -195,7 +195,10 @@ jobs:
         run: |
           date=$(LC_ALL=C date -u '+%-d %b %Y')
           sha=${SHA::7}
+          # The stamp needs graphicx and xcolor. A note without figures may load neither;
+          # at the end of the preamble these do nothing if the note already has them.
           cat > stamp.tex <<EOF
+          \AddToHook{begindocument/before}{\RequirePackage{graphicx}\RequirePackage{xcolor}}
           \AddToHookNext{shipout/foreground}{%
             \put(0.6in,-0.5\paperheight){\rotatebox{90}{\makebox[0pt][c]{%
               \fontsize{16}{16}\selectfont\sffamily\color{black!45}%
