@@ -36,9 +36,9 @@ turning-point loop written so that it never needs the covariance as a matrix. Ev
 step, including the start on a tied face, the gross-exposure lift and the singularity
 guard, uses only products with $\Sig$ or its blocks, solves against its free block and
 a condition estimate, so the structure becomes a property of an exchangeable backend. The operator
-protocol and the standard backends that implement these operations are provided by the
-companion package \pkg{cvx-linalg} \citep{cvxlinalg}; \pkg{cvxcla} is the frontier
-algorithm on top of them (Section~\ref{sec:operators}). The link between the CLA
+protocol and the standard backends that implement these operations form a separate
+linear-algebra layer of the package, and the frontier algorithm sits on top of it
+(Section~\ref{sec:operators}). The link between the CLA
 and the constrained LASSO is treated elsewhere
 \citep{schmelzer2026perspective,schmelzer2026lasso,schmelzer2026constrained}; this paper
 documents the software.
@@ -47,7 +47,7 @@ documents the software.
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \textbf{A CLA on an operator interface.} The turning-point loop, with its start on
 a tied face, its gross-exposure lift and its singularity guard, reaches the covariance
-only through the five members of the \pkg{cvx-linalg} protocol
+only through the five members of the \code{QuadraticForm} protocol
 (Section~\ref{sec:operators}), so dense, factor, data-matrix and user-written backends
 run the same loop and return the same turning points. With a diagonal-plus-low-rank
 backend the trace never forms an $n\times n$ matrix, not even for the lifted problem. Its gain grows with the free set: about $1.4\times$
@@ -119,7 +119,7 @@ The package \citep{cvxcla}\footnote{\href{\repourl}{\texttt{github.com/cvxgrp/cv
 is built around the class \code{CLA} in \srcfile{src/cvxcla/cla.py}{src/cvxcla/cla.py},
 supported by \srcfile{src/cvxcla/first.py}{first.py} (the starting portfolio),
 \srcfile{src/cvxcla/operators/__init__.py}{operators/} (the covariance backends, built on
-the operators of \pkg{cvx-linalg}; Section~\ref{sec:operators}), and
+the operators of the linear-algebra layer \code{\_linalg}; Section~\ref{sec:operators}), and
 \srcfile{src/cvxcla/types.py}{types.py} (the turning-point and frontier data
 structures). The notation follows the code.
 

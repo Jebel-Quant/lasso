@@ -59,16 +59,16 @@
 % Pin source links to an immutable commit, not the moving \texttt{main} branch,
 % so they do not rot as the code is refactored. Bump \srcref to the
 % tagged/archived release (the Zenodo-archived commit) at submission time.
-\newcommand{\srcref}{v2.7.1}
+\newcommand{\srcref}{v3.0.1}
 \newcommand{\srcfile}[2]{\href{\repourl/blob/\srcref/#1}{\texttt{#2}}}
+% \replfile{url-path}{display}: the same for a file of the replication materials, kept
+% with this paper's sources. Pin \replref to this repository's tag at submission time.
+\newcommand{\replurl}{https://github.com/Jebel-Quant/lasso}
+\newcommand{\replref}{main}
+\newcommand{\replfile}[2]{\href{\replurl/blob/\replref/preprints/cla/#1}{\texttt{#2}}}
 % \target{name}: one step of the reproduction script, run as
-% `uv run experiments/make_figures.py name`.
-% \linalgfile{url-path}{display}: the same for cvx-linalg, at the release the
-% experiments were run with.
-\newcommand{\linalgurl}{https://github.com/Jebel-Quant/linalg}
-\newcommand{\linalgref}{v1.1.2}
-\newcommand{\linalgfile}[2]{\href{\linalgurl/blob/\linalgref/#1}{\texttt{#2}}}
-\newcommand{\target}[1]{\srcfile{experiments/make_figures.py}{make\_figures.py~#1}}
+% `uv run make_figures.py name`.
+\newcommand{\target}[1]{\replfile{make_figures.py}{make\_figures.py~#1}}
 
 \begin{document}
 

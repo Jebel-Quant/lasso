@@ -64,9 +64,10 @@ singular sample covariance, with and without a ridge), the general
 constraints, the lifted $130/30$ problem, the $n=2560$ market of
 Section~\ref{sec:scaling} under both backends and the worked example of
 Section~\ref{sec:worked}, no residual exceeds $2\times10^{-13}$ on the machine of
-Computational details. The other sizes of the timing sweeps are not certified. The certificate belongs to the replication script, not to the package: at run
-time \pkg{cvxcla} checks each turning point for feasibility only
-(Section~\ref{sec:bland}). The
+Computational details. The other sizes of the timing sweeps are not certified. At run time \pkg{cvxcla}
+checks each turning point for feasibility only (Section~\ref{sec:bland}); the
+certificate is a separate, slower test, which the package offers as
+\code{cvxcla.certify} (Section~\ref{sec:custom}). The
 test does detect errors: weights shifted by $10^{-3}$ give a residual of
 $2.5\times10^{-7}$, and weights paired with the $\lambda$ of another segment
 $3.3\times10^{-4}$.
@@ -283,12 +284,12 @@ three runs).
 \subsection[Empirical example: the SP 500 frontier]{Empirical example: the S\&P 500 frontier}
 \label{sec:empirical}
 
-The experiment runs off a frozen snapshot, kept in the package repository and in the
-replication materials (it is not part of the installed package):
+The experiment runs off a frozen snapshot, kept with the replication materials (it is
+not part of the installed package):
 $N = 494$ assets over $T = 1213$ trading days, 2021-07-30 to 2026-05-29, stored as
-\srcfile{experiments/data/sp500_pct_returns.parquet}{sp500\_pct\_returns.parquet}
+\replfile{figures/data/sp500_pct_returns.parquet}{sp500\_pct\_returns.parquet}
 (SHA-256 \texttt{b5faa522\ldots9937e}) and produced once by
-\srcfile{experiments/fetch_sp500.py}{fetch\_sp500.py}, retained for provenance only.
+\replfile{fetch_sp500.py}{fetch\_sp500.py}, retained for provenance only.
 That script takes the index constituents listed on the day it was run, downloads their
 split- and dividend-adjusted closes from \pkg{yfinance}, drops names missing more than
 $5\%$ of the trading days, and forward-fills short gaps. The universe is the index at the end of the window, with survivorship bias, so we use it

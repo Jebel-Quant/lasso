@@ -6,8 +6,8 @@ quadratic form (Figure~\ref{fig:design}). The turning-point loop needs only thre
 operations on the covariance: a matrix--vector product $\Sig x$, a multi-column solve
 against the free block $\Sig_{\F\F}\inv R$, and the free-to-blocked cross product
 $\Sig_{\F\B}\,x_\B$, which is formed from the first. A backend supplies them through the
-protocol \code{QuadraticForm}, defined in the package's linear-algebra dependency
-\pkg{cvx-linalg} \citep{cvxlinalg}, whose five members are listed in
+protocol \code{QuadraticForm}, defined in the package's linear-algebra layer, whose
+five members are listed in
 Table~\ref{tab:protocol}; two of them serve the gross-exposure lift and the singularity
 guard. The algorithm never assumes an explicit matrix, and it assumes of a backend only
 that $\Sig$ is symmetric and that every free block it solves is positive definite on
@@ -15,18 +15,20 @@ the null space of the active rows, which \code{rcond\_free} lets it check before
 trusting the solve (Appendix~\ref{sec:degeneracy}). Four backends ship with the package, and a user can add
 others without touching the loop (Section~\ref{sec:custom}).
 
-The work is split between the two packages. \pkg{cvx-linalg} implements the protocol and
-the linear algebra behind it: the four operators and their free-block solves
-(\linalgfile{src/cvx/linalg/operators/dense.py}{dense.py},
-\linalgfile{src/cvx/linalg/operators/factor.py}{factor.py},
-\linalgfile{src/cvx/linalg/operators/gram.py}{gram.py}), the bordered solve of
-\eqref{eq:saddle} (\linalgfile{src/cvx/linalg/kkt/bordered.py}{bordered.py}) and the
+The work is split between two layers of the package. The private subpackage
+\code{cvxcla.\_linalg} implements the protocol and the linear algebra behind it: the four
+operators and their free-block solves
+(\srcfile{src/cvxcla/_linalg/operators/dense.py}{dense.py},
+\srcfile{src/cvxcla/_linalg/operators/factor.py}{factor.py},
+\srcfile{src/cvxcla/_linalg/operators/gram.py}{gram.py}), the bordered solve of
+\eqref{eq:saddle} (\srcfile{src/cvxcla/_linalg/kkt/bordered.py}{bordered.py}) and the
 affine projection of Appendix~\ref{sec:degeneracy}
-(\linalgfile{src/cvx/linalg/kkt/projection.py}{projection.py}). \pkg{cvxcla} implements
-everything that is specific to the frontier: the turning-point loop, the starting
-portfolio, the event scan and tie-break, the gross-exposure lift, the feasibility checks
-and the error handling. Its four backends, \code{DenseCovariance} and the three of the paragraphs
-below, validate their inputs and return the corresponding \pkg{cvx-linalg} operator
+(\srcfile{src/cvxcla/_linalg/kkt/projection.py}{projection.py}); it knows nothing of
+portfolios. The rest of \pkg{cvxcla} implements everything that is specific to the
+frontier: the turning-point loop, the starting portfolio, the event scan and tie-break,
+the gross-exposure lift, the feasibility checks and the error handling. Its four
+backends, \code{DenseCovariance} and the three of the paragraphs below, validate their
+inputs and return the corresponding operator of the linear-algebra layer
 (\srcfile{src/cvxcla/operators/builders.py}{operators/builders.py}).
 
 \begin{figure}[t]
@@ -53,16 +55,16 @@ below, validate their inputs and return the corresponding \pkg{cvx-linalg} opera
 \foreach \b in {dense, inc, fac, gram} \draw[arrow] (proto.south) -- (\b.north);
 \draw[arrow] (proto.south east) -- (user.north);
 \node[pkg, fit=(loop)] (pkgcla) {};
-\node[pkglabel, anchor=south east] at (pkgcla.north east) {\pkg{cvxcla}};
+\node[pkglabel, anchor=south east] at (pkgcla.north east) {\code{cvxcla}};
 \node[pkg, fit=(proto) (dense) (gram)] (pkglinalg) {};
-\node[pkglabel, anchor=north east] at (pkglinalg.south east) {\pkg{cvx-linalg}};
+\node[pkglabel, anchor=north east] at (pkglinalg.south east) {\code{cvxcla.\_linalg}};
 \node[pkglabel, anchor=north] at ([yshift=-4pt]user.south) {user code};
 \end{tikzpicture}
 \caption{The covariance enters the turning-point loop only through the
 \code{QuadraticForm} protocol; the backends below it are interchangeable. Dotted boxes
-mark the packages: the loop is \pkg{cvxcla}'s, the protocol and the four built-in
-operators are \pkg{cvx-linalg}'s, and \pkg{cvxcla} builds the operators from its
-inputs. A user-defined backend implements the protocol in the user's own code.}
+mark the two layers of the package: the loop, and the linear-algebra layer
+\code{cvxcla.\_linalg} with the protocol and the four built-in operators, which the
+loop's layer builds from its inputs. A user-defined backend implements the protocol in the user's own code.}
 \label{fig:design}
 \end{figure}
 
@@ -85,7 +87,8 @@ Member & Returns & Used for \\
 \end{table}
 
 \paragraph{Dense.} \code{DenseCovariance} wraps an explicit matrix and solves the free
-block by Cholesky (\code{scipy.linalg.cho\_factor}), falling back to LU on the rare
+block by Cholesky (\code{scipy.linalg.cho\_factor} when \pkg{SciPy} is installed,
+\code{numpy.linalg.cholesky} otherwise), falling back to LU on the rare
 block that is not numerically positive definite. It reproduces the classical CLA and is
 the reference backend.
 
@@ -216,11 +219,13 @@ with general constraints and with a gross-exposure cap, which goes through
 The frontier is exact to the accuracy of \code{solve\_free}; an approximate solver
 traces the frontier of the matrix it effectively applies. The package checks each
 turning point for feasibility only; optimality against the intended $\Sig$ is what the
-KKT certificate of Section~\ref{sec:exactness} tests. In release~2.7.1 the certificate
-is a function of the replication script (\code{\_kkt\_check} in \code{make\_figures.py}),
-not of the package: it applies to any trace, but it needs the dense $\Sig$, which a
-structured backend exists to avoid, and a linear program at vertices whose multipliers
-are not determined. A user who can afford the dense matrix can run it on their own
-trace; moving it into the package is left to a later release. A sparse matrix
+KKT certificate of Section~\ref{sec:exactness} tests. Since release~3.0.0 the package
+ships it as \code{cvxcla.certify}
+(\srcfile{src/cvxcla/certificate.py}{certificate.py}): it applies to any trace, takes
+$\Sig$ only through products, so it runs on any backend, and given an explicit dense
+matrix it checks the backend as well as the trace; it needs a linear program at
+vertices whose multipliers are not determined. The numbers reported in this paper come
+from the replication script's own implementation (\code{\_kkt\_check} in
+\code{make\_figures.py}), written independently of the package. A sparse matrix
 with a sparse Cholesky factor, a Kronecker product, or a matrix-free operator with an
 iterative \code{solve\_free} fit the same five members.

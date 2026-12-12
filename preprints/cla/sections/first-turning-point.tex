@@ -17,7 +17,7 @@ from the outset.
 For a general equality system (weighted rows, or $m > 1$ rows such as sector or factor
 neutrality) or any $G$, the maximum-return vertex is the linear program
 $\max_w \mu\trans w$ subject to the constraints, which \pkg{cvxcla} solves with the
-\pkg{HiGHS} simplex through \code{scipy.optimize.linprog}; the free set is read off as the
+dual simplex of \pkg{HiGHS} through its Python interface \pkg{highspy}; the free set is read off as the
 assets strictly inside their bounds. Only this first step differs; the loop that
 follows is written for a general $A$ throughout.
 
