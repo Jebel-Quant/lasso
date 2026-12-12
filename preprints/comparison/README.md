@@ -27,16 +27,18 @@ The scripts import each other, so keep them in one folder: `bldp_gap.py` uses
 
 ## Run
 
-From this folder, with [uv](https://docs.astral.sh/uv/). Each script pins
-its dependencies, cvxcla and PyPortfolioOpt among them, in a PEP 723 header, and
-`uv run` installs them on first use:
+From this folder, with [uv](https://docs.astral.sh/uv/), or all at once with
+`make experiments` (below). Each script pins Python 3.12 and its dependencies,
+cvxcla and PyPortfolioOpt among them, in a PEP 723 header; its `.lock` file beside
+it pins every transitive dependency, and `uv run --locked` installs exactly those on
+first use:
 
 ```bash
-uv run python/bldp_gap.py            # n = 20..320, 3 seeds
-uv run python/bldp_agree.py
-uv run python/bldp_fair.py
-uv run python/markowitz_todd.py
-uv run python/inverse_cla.py         # verify both modes against cvxcla
+uv run --locked python/bldp_gap.py            # n = 20..320, 3 seeds
+uv run --locked python/bldp_agree.py
+uv run --locked python/bldp_fair.py
+uv run --locked python/markowitz_todd.py
+uv run --locked python/inverse_cla.py       # verify both modes against cvxcla
 ```
 
 Each script's docstring lists its options (`--help`), for instance more sizes or
@@ -60,6 +62,13 @@ on other machines, and the same conclusions.
 ## Build
 
 ```bash
-make pdf        # comparison.pdf
-make test       # the Appendix A listing against cvxcla
+make              # all three below
+make test         # the Appendix A listing against cvxcla, and tests/test_scripts.py
+make experiments  # every script of the table above, reports in results/ (~25 min)
+make pdf          # comparison.pdf
 ```
+
+`tests/test_scripts.py` exercises the scripts' building blocks on small problems in a
+few seconds. Once uv has cached the dependencies it needs no network:
+`uv run --offline tests/test_scripts.py`. An experiment reruns only when its script,
+or one it imports, is newer than its report in `results/`.

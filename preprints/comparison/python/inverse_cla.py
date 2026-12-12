@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = "==3.12.*"
 # dependencies = [
 #     "cvxcla==3.0.1",
 #     "numpy==2.4.6",
