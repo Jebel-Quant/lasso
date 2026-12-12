@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "cvxcla==2.7.1",
+#     "cvxcla==3.0.1",
 #     "numpy==2.4.6",
 #     # scikit-base (a PyPortfolioOpt dependency) imports packaging without declaring it.
 #     "packaging==26.3",
