@@ -22,6 +22,6 @@ once, the gain over the dense backend is about $1.4\times$, and the same grid ta
 than twenty times as long as the exact trace.
 
 Three limitations remain. Below about $200$ assets the per-step overhead of
-\proglang{Python} dominates, and \pkg{qpOASES}, which follows the same path, is faster.
+Python dominates, and \pkg{qpOASES}, which follows the same path, is faster.
 A change in $\mu$ or $\Sig$ needs a full new trace, with no warm start from the old one.
 And the KKT certificate belongs to the replication script, not yet to the package.

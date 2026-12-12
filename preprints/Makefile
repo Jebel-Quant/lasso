@@ -21,10 +21,10 @@
 # script with the same line runs last, with Rscript, for a check written in R; the R
 # packages it needs are installed beforehand (CI installs them from a CRAN snapshot).
 #
-# A preprint may also be written for a journal, as preprints/cla/ is for the Journal of
-# Statistical Software: its body in sections/*.tex, its bibliography in refs/*.bib, which
+# A preprint may also be written for a journal, as preprints/cla/ is for Mathematical
+# Programming Computation: its body in sections/*.tex, its bibliography in refs/*.bib, which
 # BibTeX turns into a .bbl, and the journal's class and BibTeX style bundled with it, in
-# any folder of the preprint (cla/cls/jss/). TeX and BibTeX search every folder that holds
+# any folder of the preprint (cla/cls/sn/). TeX and BibTeX search every folder that holds
 # a .cls or .bst, and the arXiv source carries those files at its root, where arXiv looks.
 
 LATEX     := pdflatex

@@ -19,5 +19,5 @@ figures/
 arxiv-src/
 arxiv-build/
 
-# the JSS submission tree that make jss builds (cla/)
-jss-submission/
+# the submission tree that make mpc builds (cla/)
+mpc-submission/

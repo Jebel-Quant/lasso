@@ -2,7 +2,7 @@
 \label{sec:usage}
 
 The package \citep{cvxcla} is installed with \code{pip install cvxcla}; it is pure
-\proglang{Python} and needs \pkg{NumPy}, \pkg{SciPy} and \pkg{cvx-linalg}
+Python and needs \pkg{NumPy}, \pkg{SciPy} and \pkg{cvx-linalg}
 (Computational details). The workflow goes through a single class, \code{CLA}. The user supplies $\mu$, the
 covariance (a dense array or any backend of Section~\ref{sec:operators}), the bounds, and
 the constraints; constructing the object traces the whole frontier. The example traces
@@ -11,8 +11,8 @@ Its covariance $\Sig = \operatorname{diag}(d) + U \Delta U\trans$ is a dense two
 model, with idiosyncratic variances $d$ and factor loadings $U$, and the single equality
 row \code{a}, \code{b} makes the weights sum to one.
 
-\begin{CodeChunk}
-\begin{CodeInput}
+\begin{codeblock}
+\begin{codeinput}
 import numpy as np
 from cvxcla import CLA, FactorCovariance
 
@@ -33,19 +33,19 @@ print("turning points:", len(cla.turning_points))
 sr, w = cla.frontier.max_sharpe
 print("max Sharpe:", round(sr, 4))
 print("weights:", np.round(w, 3))
-\end{CodeInput}
-\begin{CodeOutput}
+\end{codeinput}
+\begin{codeoutput}
 turning points: 7
 max Sharpe: 2.4037
 weights: [0.    0.    0.704 0.296 0.    0.   ]
-\end{CodeOutput}
-\end{CodeChunk}
+\end{codeoutput}
+\end{codeblock}
 
 Switching to a structured backend changes only the covariance argument; because the
 factor backend represents the \emph{same} $\Sig$, it returns the same frontier to round-off.
 
-\begin{CodeChunk}
-\begin{CodeInput}
+\begin{codeblock}
+\begin{codeinput}
 factor = FactorCovariance(d=d, u=U, delta=Delta)
 cla_factor = CLA(
     mean=mean, covariance=factor,
@@ -55,11 +55,11 @@ cla_factor = CLA(
 w_dense = np.array([t.weights for t in cla.turning_points])
 w_factor = np.array([t.weights for t in cla_factor.turning_points])
 print("identical frontier:", np.allclose(w_dense, w_factor))
-\end{CodeInput}
-\begin{CodeOutput}
+\end{codeinput}
+\begin{codeoutput}
 identical frontier: True
-\end{CodeOutput}
-\end{CodeChunk}
+\end{codeoutput}
+\end{codeblock}
 
 A fluent builder, \code{CLA.problem}, assembles the same arguments step by step through
 methods such as \code{.budget}, \code{.equality} and \code{.inequality}; an extra \code{.equality} row,
@@ -109,8 +109,7 @@ where the path leaves it, so that every pair of consecutive turning points bound
 segment of the path, the first being the constant stretch above the first finite
 $\lambda$; \code{len(cla)} is the number of turning points, which counts that vertex
 twice, so the number of distinct portfolios is \code{len(cla) - 1}. Software that lists
-each turning point once, such as the \proglang{R} package \pkg{CLA}, reports one fewer
-(Section~\ref{sec:exactness}).
+each turning point once reports one fewer.
 \code{cla.frontier} wraps them as a \code{Frontier}
 (\srcfile{src/cvxcla/types.py}{types.py}), which exposes the \code{weights},
 \code{returns}, \code{variance}, \code{volatility} and \code{sharpe\_ratio} of the
@@ -165,8 +164,8 @@ Four days of returns on the six assets give a sample covariance of rank three. A
 ridged Gram backend (Section~\ref{sec:gram}) traces a different, regularized frontier:
 
 \noindent\begin{minipage}{\textwidth}
-\begin{CodeChunk}
-\begin{CodeInput}
+\begin{codeblock}
+\begin{codeinput}
 from cvxcla import GramCovariance
 
 returns = 0.01 * rng.standard_normal((4, n)) + 0.001
@@ -177,11 +176,11 @@ cla = CLA(mean=returns.mean(axis=0),
 ridged = CLA(mean=returns.mean(axis=0),
              covariance=GramCovariance(returns, ridge=1e-4), **long_only)
 print("turning points:", len(cla), "| with a ridge:", len(ridged))
-\end{CodeInput}
-\begin{CodeOutput}
+\end{codeinput}
+\begin{codeoutput}
 turning points: 5 | with a ridge: 7
-\end{CodeOutput}
-\end{CodeChunk}
+\end{codeoutput}
+\end{codeblock}
 \end{minipage}
 
 Every turning point of the trace above matches an interior-point solve of the same
@@ -245,8 +244,8 @@ each stock, \code{.budget} adds the budget row, \code{.inequality} adds the grou
 cap as one row of $G w \le h$ and \code{.leverage} the gross cap, which
 \pkg{cvxcla} lifts (Section~\ref{sec:leverage}).
 
-\begin{CodeChunk}
-\begin{CodeInput}
+\begin{codeblock}
+\begin{codeinput}
 import numpy as np
 import pandas as pd
 from cvxcla import CLA
@@ -258,13 +257,13 @@ Sigma = 252 * returns.cov().to_numpy()
 tech = ["AAPL", "MSFT", "NVDA", "GOOGL", "META",
         "AMZN", "AVGO", "ORCL", "ADBE", "CRM"]
 in_tech = returns.columns.isin(tech).astype(float)
-\end{CodeInput}
-\end{CodeChunk}
+\end{codeinput}
+\end{codeblock}
 
 The book is then stated and traced in one expression:
 
-\begin{CodeChunk}
-\begin{CodeInput}
+\begin{codeblock}
+\begin{codeinput}
 book = (
     CLA.problem(mu, Sigma)
     .bounds(-0.03, 0.05)
@@ -280,12 +279,12 @@ print(len(book), "turning points; the cap binds at", binds,
 _, w = book.frontier.max_sharpe
 print(f"max Sharpe: gross {abs(w).sum():.2f}, the ten names {in_tech @ w:.3f},",
       (w > 1e-9).sum(), "long,", (w < -1e-9).sum(), "short")
-\end{CodeInput}
-\begin{CodeOutput}
+\end{codeinput}
+\begin{codeoutput}
 250 turning points; the cap binds at 95 and the gross cap at 250
 max Sharpe: gross 1.30, the ten names 0.044, 47 long, 9 short
-\end{CodeOutput}
-\end{CodeChunk}
+\end{codeoutput}
+\end{codeblock}
 
 The group cap binds over part of the frontier and is released elsewhere, both events of
 Section~\ref{sec:ineq}; the gross cap binds at every turning point. The data carry the
@@ -299,8 +298,8 @@ limit, traced by \code{.bounds(0.0, 0.05)} in place of the last three constraint
 problem with no feasible point is refused before the walk starts, with the exception of
 Table~\ref{tab:errors}:
 
-\begin{CodeChunk}
-\begin{CodeInput}
+\begin{codeblock}
+\begin{codeinput}
 fine = book.frontier.interpolate(20)
 print(len(fine.weights), "portfolios on the exact frontier")
 
@@ -309,12 +308,12 @@ try:
     CLA.problem(mu, Sigma).bounds(0.0, 0.001).budget().trace()
 except InfeasibleProblemError as err:
     print(type(err).__name__ + ":", err)
-\end{CodeInput}
-\begin{CodeOutput}
+\end{codeinput}
+\begin{codeoutput}
 4731 portfolios on the exact frontier
 InfeasibleProblemError: Could not construct a fully invested portfolio
-\end{CodeOutput}
-\end{CodeChunk}
+\end{codeoutput}
+\end{codeblock}
 
 \begin{figure}[t]
 \centering

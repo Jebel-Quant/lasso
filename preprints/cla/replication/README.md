@@ -35,14 +35,6 @@ uv run custom_backend.py              # the backend of Section 5.2 against the d
 Inputs are drawn from fixed seeds and the returns are committed, so after the packages
 are installed nothing is downloaded.
 
-One step, `r-cla`, compares the turning points with the R package `CLA`. It needs R
-(4.6.1 was used) and that package from CRAN, and is skipped without them:
-
-```sh
-Rscript -e 'install.packages("CLA", repos = "https://cloud.r-project.org")'
-uv run make_figures.py r-cla
-```
-
 ## Expected runtime and output
 
 The paper's results were computed on an Apple M4 Pro (14 cores, 48 GB) under macOS 15.6.1
@@ -59,8 +51,8 @@ the machine and the BLAS. Elsewhere the absolute numbers will differ, but the ra
 between backends should be similar.
 
 `output.txt` is the console output of `make_figures.py all` and `custom_backend.py`, run
-on 3 December 2026 from these materials on the same machine, by then upgraded to macOS
-26.6.2. `all` took 47 minutes and every step passed. The turning-point counts, KKT
+on 12 December 2026 from these materials on the same machine, by then upgraded to macOS
+26.6.2. `all` took 43 minutes and every step passed. The turning-point counts, KKT
 certificates and worked-example output equal the paper's; the times differ within the
-run-to-run spread the paper states (the factor backend's advantage at n = 2560 is 35.9
+run-to-run spread the paper states (the factor backend's advantage at n = 2560 is 33.8
 times, against 32 to 36 times over the paper's three runs).

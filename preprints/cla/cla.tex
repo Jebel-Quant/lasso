@@ -1,36 +1,43 @@
-% The Critical Line Algorithm as implemented in cvxcla
+% cvxcla: an operator-based Critical Line Algorithm
 %
-% This paper documents the algorithm implemented in src/cvxcla/cla.py
-% (with supporting modules first.py, operators.py and types.py).
-%
-% JSS submission. Build with:
-%   pdflatex cla.tex; bibtex cla; pdflatex cla.tex; pdflatex cla.tex
-% The class/style files jss.cls, jss.bst and jsslogo.jpg are vendored under
-% cls/jss/ (they are not on CTAN / in TeX Live; the journal distributes them);
-% the shared Makefile puts that folder on TEXINPUTS/BSTINPUTS, so a plain `make
-% pdf` is the reliable way to build this file.
-% Code is set in the plain CodeChunk/CodeInput/CodeOutput environments of jss.cls.
+% Written for Mathematical Programming Computation, in the Springer Nature journal
+% template (sn-jnl.cls, December 2024, with the sn-mathphys-num reference style). The
+% class and the BibTeX style are vendored under cls/sn/; the shared Makefile puts that
+% folder on TEXINPUTS and BSTINPUTS, so build with `make pdf`. The body is in sections/;
+% `make arxiv` packages it with the figures, class and style into a tree that compiles
+% on its own.
 
-\documentclass[article]{jss}
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
 
-%% --- packages not already loaded by jss.cls --------------------------------
-%% jss.cls provides: graphicx, xcolor, fancyvrb, fontenc(T1), upquote, lmodern,
-%% hyperref and natbib(authoryear,round). Do NOT reload those.
-\usepackage{amsmath, amssymb}
-\usepackage{amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{upquote}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit}
-\newtheorem{proposition}{Proposition}
 \usepackage{bm}
 \usepackage{booktabs}
 \usepackage{array}
 
-\graphicspath{{figures/}}
-\raggedbottom % unbreakable code boxes leave short pages, not stretched gaps
+\theoremstyle{thmstyleone}
+\newtheorem{proposition}{Proposition}
 
-% The algorithm listing is typeset with only base LaTeX (a boxed minipage plus
-% nested enumerate), so the paper builds without the algorithm/algorithmicx
-% packages, which are not present in every TeX distribution.
+\graphicspath{{figures/}}
+\raggedbottom
+
+% Software names and code.
+\newcommand{\pkg}[1]{\textsf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\makeatletter
+\providecommand*{\doi}{}\renewcommand*{\doi}{\begingroup\catcode`\_=12 \cla@doi}
+\newcommand*{\cla@doi}[1]{\href{https://doi.org/#1}{doi:#1}\endgroup}
+\makeatother
+\newenvironment{codeblock}{\par\medskip}{\par\medskip}
+\DefineVerbatimEnvironment{codeinput}{Verbatim}{fontsize=\small,formatcom=\color[rgb]{0,0,0.56}}
+\DefineVerbatimEnvironment{codeoutput}{Verbatim}{fontsize=\small}
 
 % --- notation shortcuts -------------------------------------------------
 \newcommand{\R}{\mathbb{R}}
@@ -63,17 +70,15 @@
 \newcommand{\linalgfile}[2]{\href{\linalgurl/blob/\linalgref/#1}{\texttt{#2}}}
 \newcommand{\target}[1]{\srcfile{experiments/make_figures.py}{make\_figures.py~#1}}
 
-%% --- JSS front matter ------------------------------------------------------
-\author{Thomas Schmelzer\\Jebel Quant Research}
-\Plainauthor{Thomas Schmelzer}
+\begin{document}
 
-\title{\pkg{cvxcla}: An Operator-Based Critical Line Algorithm in
-  \proglang{Python}}
-\Plaintitle{cvxcla: An Operator-Based Critical Line Algorithm in Python}
-\Shorttitle{\pkg{cvxcla}: The Critical Line Algorithm in \proglang{Python}}
+\title[cvxcla: An Operator-Based Critical Line Algorithm]{\pkg{cvxcla}: An Operator-Based Critical Line Algorithm}
 
-\Abstract{
-\pkg{cvxcla} is an open-source \proglang{Python} implementation of Markowitz's
+\author*{\fnm{Thomas} \sur{Schmelzer}}\email{thomas@jqr.ae}
+\affil*{\orgname{Jebel Quant Research}, \orgaddress{\city{Abu Dhabi}, \country{United Arab Emirates}}}
+
+\abstract{
+\pkg{cvxcla} is an open-source Python implementation of Markowitz's
 Critical Line Algorithm (CLA), which returns the \emph{entire} mean--variance efficient
 frontier as a finite list of turning points, exact up to floating-point round-off. The turning
 points are Markowitz's; the package adds an interface to the covariance and a wider
@@ -94,24 +99,12 @@ once, the gain is about 1.4 times, and the exact frontier costs an order of magn
 less than a grid of 100 portfolios from a general solver.
 }
 
+\keywords{Critical Line Algorithm, mean--variance optimization, efficient frontier,
+  parametric quadratic programming, active-set method, factor covariance models}
 
-\Keywords{Critical Line Algorithm, mean--variance optimization, efficient
-  frontier, parametric quadratic programming, active-set method, factor
-  covariance models, \proglang{Python}}
-\Plainkeywords{Critical Line Algorithm, mean-variance optimization, efficient
-  frontier, parametric quadratic programming, active-set method, factor
-  covariance models, Python}
+\pacs[MSC Classification]{90C20, 90C31, 90C90, 91G10, 65K05}
 
-\Address{
-  Thomas Schmelzer\\
-  Jebel Quant Research\\
-  Abu Dhabi, United Arab Emirates\\
-  E-mail: \email{thomas@jqr.ae}\\
-  URL: \url{https://github.com/cvxgrp/cvxcla}\\
-  Preprint: \doi{10.2139/ssrn.7583179}
-}
-
-\begin{document}
+\maketitle
 
 % --- body sections (one file per section, see sections/) ---------------
 \input{sections/introduction}
@@ -123,12 +116,17 @@ less than a grid of 100 portfolios from a general solver.
 \input{sections/numerical-experiment}
 \input{sections/conclusion}
 \input{sections/computational-details}
-\input{sections/acknowledgements}
 
-\appendix
+\backmatter
+
+\input{sections/acknowledgements}
+\input{sections/declarations}
+
+\begin{appendices}
 \input{sections/appendix-details}
 \input{sections/appendix-degeneracy}
 \input{sections/appendix-proof}
+\end{appendices}
 
 \bibliography{refs/references}
 

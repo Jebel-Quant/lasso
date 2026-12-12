@@ -1,7 +1,8 @@
-# cvxcla: the Critical Line Algorithm with an operator interface in Python
+# cvxcla: an operator-based Critical Line Algorithm
 
-The LaTeX source of the software paper for [`cvxcla`](https://github.com/cvxgrp/cvxcla),
-written for the *Journal of Statistical Software*, and the scripts behind its figures and
+The LaTeX source of the paper on [`cvxcla`](https://github.com/cvxgrp/cvxcla), written
+for *Mathematical Programming Computation* (MPC) in the Springer Nature journal template,
+and the scripts behind its figures and
 checks. The preprint is on SSRN,
 [doi:10.2139/ssrn.7583179](https://doi.org/10.2139/ssrn.7583179). It moved here from
 [`Jebel-Quant/homotopy`](https://github.com/Jebel-Quant/homotopy), where its history
@@ -13,12 +14,12 @@ before the move remains.
 cla.tex                  main file: preamble and an \input of each section
 sections/                one .tex per section
 refs/references.bib      the BibTeX database
-cls/jss/                 the JSS class, bibliography style and logo, bundled
+cls/sn/                  the Springer Nature class (sn-jnl, December 2024) and BibTeX style, bundled
 figures/                 the figure PDFs the paper includes, committed
 figures/data/            the frozen S&P 500 returns the data-driven figures use
 make_figures.py          redraws the figures and runs the numerical checks
 make_figures.py.lock     the script's locked environment
-replication/README.md    the README of the JSS replication materials
+replication/README.md    the README of the replication materials
 replication/output.txt   the output of the full replication run, shipped with them
 ```
 
@@ -28,21 +29,23 @@ replication/output.txt   the output of the full replication run, shipped with th
 make reproduce      # every figure and check, then the PDF and the arXiv source
 make pdf            # cla.pdf only: pdflatex, BibTeX, pdflatex, pdflatex
 make arxiv-check    # package the arXiv source and compile it on its own
-make jss            # the JSS submission: PDF, source, package sdist, replication materials
+make mpc            # the MPC submission: PDF and the flat LaTeX source
 ```
 
 `make figures` runs `make_figures.py all`; `make reproduce` runs it, then builds the PDF
 and checks the arXiv source.
 
-`make jss` builds `jss-submission/` and `cla-jss-submission.zip`. They hold `cla.pdf`, the flat
-LaTeX source, the `cvxcla` 2.7.1 sdist from PyPI (checked against its SHA-256), and
-`replication/`: the script, its lock file and the returns snapshot, laid out as the
-script expects to find them. Code is set in the plain `CodeChunk`/`CodeInput`/`CodeOutput`
-environments of `jss.cls`, and the class runs without `nojss`.
+`make mpc` builds `mpc-submission/` and `cla-mpc-submission.zip`: `cla.pdf` and the
+LaTeX source tree that `make arxiv` builds, which compiles on its own. The Springer Nature
+template asks for one `.tex` file; the sections are still `\input`, so flatten them before
+uploading if the submission system insists. MPC's technical
+editor reviews the code from the package's GitHub repository, so no package or
+replication bundle is built. The JSS version of the paper, rejected without review in
+December 2026, is in the git history up to commit `cfdb4f3`.
 
-The shared rules in [`../Makefile`](../Makefile) put `cls/jss/` on TeX's and BibTeX's
-search paths, so no system install of the JSS files is needed, and the arXiv source
-carries them at its root.
+The shared rules in [`../Makefile`](../Makefile) put `cls/sn/` on TeX's and BibTeX's
+search paths, so no system install of the template is needed, and the arXiv source
+carries the class and style at its root.
 
 ## Figures and checks
 
