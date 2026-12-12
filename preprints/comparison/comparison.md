@@ -69,65 +69,63 @@ inverse once *outside* its loop, so the per-candidate rebuild is specific to the
 
 [`python/bldp_gap.py`](python/bldp_gap.py) re-measures the gap and
 breaks it down. It uses PyPortfolioOpt 1.6.0, numpy 2.4.6 (Accelerate) and
-cvxcla 2.6.0 on an Apple M4 Pro, with the factor-model problems of the paper's
-scaling figure (K = 10, long-only, budget), 3 seeds × 3 repeats per size, and
+cvxcla 3.0.1 on Python 3.12 and an Apple M4 Pro, with the factor-model problems of the paper's
+scaling figure (K = 10, long-only, budget), n = 20 to 320, 3 seeds × 3 repeats per size, and
 each measurement in a fresh process. Ratios are medians over seeds; the spread
 over seeds is within ±10%.
 
 - **Code reading confirmed.** In PyPortfolioOpt's `_solve` (verified by parsing
   the shipped source, not the paper's snippet numbering), the only
-  `np.linalg.inv` inside a loop is the addition branch's `for i in b`. At n = 640
-  a trace performs 321 inverses per turning point, about n/2.
-- **The gap grows with n, with no plateau.** BLdP/cvxcla is 2.8× at n = 20,
-  16× at 80, 146× at 320 and **418×** at 640, against the ≈340× reported. Over
-  the last doubling, BLdP scales like n^3.7 and cvxcla like n^2.1.
+  `np.linalg.inv` inside a loop is the addition branch's `for i in b`. At n = 320
+  a trace performs 164 inverses per turning point, about n/2.
+- **The gap grows with n, with no plateau.** BLdP/cvxcla is 2.9× at n = 20,
+  16× at 80 and **145×** at 320 (cvxcla's paper reports ≈340× at n = 640, which is
+  not timed here). Over the last doubling, BLdP scales like n^3.5 and cvxcla like n^1.7.
 - **The gap breaks into three factors**, each from changing one thing at a time:
 
   | n | inverse → bordered update, loop kept | Python loop → vectorised search | minimal vectorised CLA → cvxcla | total |
   |---:|---:|---:|---:|---:|
-  | 20 | 0.9× | 12× | 0.3× | 2.8× |
+  | 20 | 0.9× | 13× | 0.2× | 2.9× |
   | 80 | 1.0× | 37× | 0.4× | 16× |
-  | 320 | 1.3× | 86× | 1.3× | 146× |
-  | 640 | 1.6× | 141× | 1.9× | 418× |
+  | 320 | 1.4× | 85× | 1.2× | 145× |
 
   Replacing each candidate's fresh O(n_F³) inverse with an O(n_F²) bordered
-  update, while keeping the loop, buys at most 1.6×. Most of the gap comes from
+  update, while keeping the loop, buys at most 1.4×. Most of the gap comes from
   evaluating O(n) candidates one at a time. (Track 3 below shows that this cost is
   the per-candidate *formula*, not the Python loop: the loop itself costs
-  1.2–1.5×.) Each evaluation re-slices
+  1.1–1.5×.) Each evaluation re-slices
   `covarF`/`covarFB` and re-runs the λ formula, so it costs O(n·n_F) with or
   without an inverse. A phase profile of the shipped code agrees: the
-  addition-branch inverses take 8% of the trace at n = 20 and 41% at n = 640. The
-  slicing takes 27–40%, and the λ formula plus the removal branch most of the
+  addition-branch inverses take 9% of the trace at n = 20 and 35% at n = 320. The
+  slicing takes 26–39%, and the λ formula plus the removal branch most of the
   rest. The last factor is cvxcla's own cost relative to a minimal vectorised
-  CLA: cvxcla is 3× *slower* at n = 20 (validation and guards), and 1.9× faster at
-  n = 640 (a block-eliminated solve instead of an explicit inverse).
+  CLA: cvxcla is about 4× *slower* at n = 20 (validation and guards), and 1.2× faster at
+  n = 320 (a block-eliminated solve instead of an explicit inverse).
 - **Maintaining the inverse pays off at scale, in both codes.** Updating the
   free-block inverse by rank-one steps instead of rebuilding it makes the
-  minimal CLA 3.9× faster at n = 640, and makes cvxcla 2.5× faster with
+  minimal CLA 2.8× faster at n = 320, and makes cvxcla 1.6× faster with
   `IncrementalDenseCovariance` instead of the default dense backend (no gain
   below n = 80). With matching linear algebra, cvxcla's incremental backend is
-  3× slower than the minimal CLA at n = 20 but 1.25× *faster* at n = 640
-  (204 ms against 247 ms), and it scales better (n^1.7 against n^2.3 over the
-  last doubling). These numbers come from a separate run of the four fast
-  variants; the BLdP columns above were not re-timed with it.
+  3× slower than the minimal CLA at n = 20 and still 1.4× slower at n = 320
+  (65 ms against 47 ms), but it scales better (n^1.4 against n^1.9 over the
+  last doubling).
 - **BLdP can cycle.** Its re-entry test `lam < self.ls[-1]` has no tolerance and
   its loop has no iteration cap. With bordered updates, which change λ by about
   1e-15, an asset alternately leaves and re-enters at the same λ forever: 5 of
-  the 18 runs of that variant never terminate. The shipped code finished on all
-  18 problems, but only by the luck of its rounding. (While checking the
+  the 15 runs of that variant never terminate. The shipped code finished on all
+  15 problems, but only by the luck of its rounding. (While checking the
   vectorised variants against cvxcla, the experiment also found that
   `python/inverse_cla.py` used an absolute 1e-5 tie window on λ that
   stepped past turning points from n = 160 on, with weights down to −5e-6 under
   a zero bound. It now uses 1e-9.)
-- **Not measured:** other CPUs or BLAS builds (`--threads` is available but was
-  not swept), n > 640, other problem families, memory, or the original BLdP
+- **Not measured:** other CPUs or BLAS builds (only the default and a single BLAS
+  thread, see track 3), n > 320, other problem families, memory, or the original BLdP
   code as published rather than PyPortfolioOpt's descendant of it.
 
 ### Measured: do they compute the same frontier? (#869, track 2)
 
 [`python/bldp_agree.py`](python/bldp_agree.py) feeds the same `mean`,
-`covariance`, `lB` and `uB` to PyPortfolioOpt 1.6.0's `CLA` and to cvxcla 2.7.0. It
+`covariance`, `lB` and `uB` to PyPortfolioOpt 1.6.0's `CLA` and to cvxcla 3.0.1. It
 checks each trace on its own against CVXPY 1.9.3 / Clarabel 0.11.1 at tolerance
 1e-12, at every turning point and every segment midpoint, and compares the two
 paths `w(λ)` exactly. Both use the same λ convention. There are 90 problems in
@@ -246,43 +244,43 @@ stack. It asks which parts of the gap are cvxcla's to claim.
 
 - **Correcting BLdP does not shrink the gap.** With both track-2 fixes, BLdP
   is 4–9% *slower* than as shipped, because it keeps the turning points the purges
-  used to delete. The gap against a correct BLdP is 3.5× at n = 20 and 150× at
-  n = 320, against 3.1× and 144× for the shipped code. Track 1's ratios therefore
+  used to delete. The gap against a correct BLdP is 3.2× at n = 20 and 150× at
+  n = 320, against 3.0× and 142× for the shipped code. Track 1's ratios therefore
   stand, but they were measured against code that returns a wrong frontier on many
   of these problems (exact distance to cvxcla's path up to 1e-2).
-- **The gap is algorithmic, not Python.** Track 1's 12–141× "vectorised event
+- **The gap is algorithmic, not Python.** Track 1's 13–85× "vectorised event
   search" rung changed two things at once. A new rung, `loop` (an option of
   `InverseCLA`), keeps the reduced-cost formula of the vectorised code but visits
   the assets one at a time in a Python loop. That splits the rung in two:
 
   | n | bug fixes | formula | interpreter | cvxcla vs minimal | total |
   |---:|---:|---:|---:|---:|---:|
-  | 20 | 0.91× | 11× | 1.22× | 0.23× | 3.1× |
-  | 80 | 0.92× | 27× | 1.50× | 0.44× | 16× |
-  | 320 | 0.96× | 83× | 1.45× | 1.24× | 144× |
+  | 20 | 0.91× | 10× | 1.12× | 0.26× | 3.0× |
+  | 80 | 0.92× | 27× | 1.49× | 0.44× | 16× |
+  | 320 | 0.96× | 83× | 1.44× | 1.23× | 142× |
 
-  The *formula* factor grows like n^0.96. BLdP re-derives each candidate's λ from
+  The *formula* factor grows like n^0.98. BLdP re-derives each candidate's λ from
   its own bordered system, re-slicing Σ and recomputing the shared products each
   time: O(n) candidates × O(n_F³ + n·n_F) work per turning point. Reading every
   candidate's λ off one solve of the current segment (`-γ_i/δ_i`) costs O(n)
   per candidate. That is a change in complexity, and it accounts for almost all of
-  the gap. It includes the per-candidate inverse, which track 1 put at ≤ 1.6×.
+  the gap. It includes the per-candidate inverse, which track 1 put at ≤ 1.4×.
   The *interpreter* factor, the same flops dispatched once per asset instead of
-  once per step, is flat at 1.2–1.5× (n^−0.1). A Python loop is not what makes
+  once per step, is flat at 1.1–1.5× (n^−0.1). A Python loop is not what makes
   BLdP slow.
 - **What cvxcla's architecture is entitled to claim.** None of the formula factor
   is specific to cvxcla: a minimal vectorised CLA (`vec-fresh`, in
   `python/inverse_cla.py`) has it too.
-  cvxcla's own contribution is the last column. It is 4.3× *slower* than the
-  minimal code at n = 20 and 1.24× faster at n = 320, crossing over near n = 250.
+  cvxcla's own contribution is the last column. It is 3.8× *slower* than the
+  minimal code at n = 20 and 1.23× faster at n = 320, crossing over near n = 250.
   A cProfile of cvxcla shows where its extra time goes:
-  - *Guards* take 48% of its trace at n = 20 (1.3 ms) and 25% at n = 320 (26 ms).
+  - *Guards* take 46% of its trace at n = 20 (1.3 ms) and 25% at n = 320 (27 ms).
     These are the feasibility checks and projection, held-bound checks, active-row
     guards, the multipliers' round-off level, the mean shift and tied-start
     handling.
   - *Generality* (the inequality-row event search, idle here) takes ≤ 1%.
-  - The *core* (75% at n = 320, 79 ms) is faster than the minimal code's whole
-    trace (131 ms): a block-eliminated Cholesky solve rather than an explicit
+  - The *core* (74% at n = 320, 79 ms) is faster than the minimal code's whole
+    trace (132 ms): a block-eliminated Cholesky solve rather than an explicit
     inverse.
 
   So on BLdP's problem class, supporting arbitrary `A w = b` and `G w ≤ h` costs
@@ -290,7 +288,8 @@ stack. It asks which parts of the gap are cvxcla's to claim.
   algebra wins at scale.
 - **The environment does not explain the gap.** Both codes ran on the same
   machine and stack, so hardware cancels in every ratio. Single-threaded BLAS
-  changes no timing by more than 7%, presumably because the blocks are too small
+  changes no median timing by more than 10% (none from n = 80 on by more than 5%,
+  and no total by more than 2%), presumably because the blocks are too small
   for threads to help. The shipped BLdP code at n = 160 takes about 1.43 s on
   Python 3.12, 3.13 and 3.14 alike (numpy 2.4.6). It takes **3.83 s** under numpy
   1.26.4, 2.6× slower. A newer numpy *narrows* the gap, so the ratios above are,
@@ -301,7 +300,7 @@ stack. It asks which parts of the gap are cvxcla's to claim.
   reference implementation, as shipped and widely used, has a per-step complexity
   a factor of about n above what the algorithm needs.* That is a property of the
   code's formulation, not of the CLA, not of Python, and mostly not of cvxcla's
-  architecture: the formula factor (11–83×) belongs to any vectorised CLA. cvxcla
+  architecture: the formula factor (10–83×) belongs to any vectorised CLA. cvxcla
   can claim the last column, robustness at a constant cost, and the features
   outside BLdP's class (general constraints, factor backends). It cannot claim
   the 100× headline over BLdP.
@@ -382,6 +381,6 @@ backends and hardened degeneracy handling.
 
 `cvxcla`'s characterization of BLdP is accurate. If anything, it is too narrow
 about the cause of the gap. It blames the inverse inside the candidate loop,
-which accounts for at most 1.6×, where tracks 1 and 3 locate the gap in the
+which accounts for at most 1.4×, where tracks 1 and 3 locate the gap in the
 per-candidate formulation as a whole. §8 could now also note that the reference
 code returns wrong frontiers on ordinary problems (track 2).
