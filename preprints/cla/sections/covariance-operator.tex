@@ -191,8 +191,8 @@ complete class, with the check below, is \code{custom\_backend.py} in the replic
 materials and is also in the package documentation
 (\srcfile{docs/custom-backend.md}{docs/custom-backend.md}).
 
-\begin{CodeChunk}
-\begin{CodeInput}
+\begin{codeblock}
+\begin{codeinput}
 class BlockDiagonalCovariance(QuadraticForm):
     def solve_free(self, free, rhs):
         out = np.empty_like(rhs, dtype=float)
@@ -205,8 +205,8 @@ class BlockDiagonalCovariance(QuadraticForm):
             [np.linalg.eigvalsh(sub) for _, sub in self._free_blocks(free)]
         )
         return eig.min() / eig.max()
-\end{CodeInput}
-\end{CodeChunk}
+\end{codeinput}
+\end{codeblock}
 
 \code{CLA} runs on it unchanged: on four groups of five assets it traces the same $19$
 turning points as the dense matrix. The package's test suite,

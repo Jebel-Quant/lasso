@@ -28,17 +28,16 @@
 \graphicspath{{figures/}}
 \raggedbottom
 
-% Software names, languages and code, set as in the earlier JSS version of this paper.
+% Software names and code.
 \newcommand{\pkg}[1]{\textsf{#1}}
-\newcommand{\proglang}[1]{#1}
 \newcommand{\code}[1]{\texttt{#1}}
 \makeatletter
 \providecommand*{\doi}{}\renewcommand*{\doi}{\begingroup\catcode`\_=12 \cla@doi}
 \newcommand*{\cla@doi}[1]{\href{https://doi.org/#1}{doi:#1}\endgroup}
 \makeatother
-\newenvironment{CodeChunk}{\par\medskip}{\par\medskip}
-\DefineVerbatimEnvironment{CodeInput}{Verbatim}{fontsize=\small,formatcom=\color[rgb]{0,0,0.56}}
-\DefineVerbatimEnvironment{CodeOutput}{Verbatim}{fontsize=\small}
+\newenvironment{codeblock}{\par\medskip}{\par\medskip}
+\DefineVerbatimEnvironment{codeinput}{Verbatim}{fontsize=\small,formatcom=\color[rgb]{0,0,0.56}}
+\DefineVerbatimEnvironment{codeoutput}{Verbatim}{fontsize=\small}
 
 % --- notation shortcuts -------------------------------------------------
 \newcommand{\R}{\mathbb{R}}
@@ -79,7 +78,7 @@
 \affil*{\orgname{Jebel Quant Research}, \orgaddress{\city{Abu Dhabi}, \country{United Arab Emirates}}}
 
 \abstract{
-\pkg{cvxcla} is an open-source \proglang{Python} implementation of Markowitz's
+\pkg{cvxcla} is an open-source Python implementation of Markowitz's
 Critical Line Algorithm (CLA), which returns the \emph{entire} mean--variance efficient
 frontier as a finite list of turning points, exact up to floating-point round-off. The turning
 points are Markowitz's; the package adds an interface to the covariance and a wider

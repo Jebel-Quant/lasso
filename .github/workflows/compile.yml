@@ -204,7 +204,7 @@ jobs:
               \fontsize{16}{16}\selectfont\sffamily\color{black!45}%
               ${date}\qquad\detokenize{${STAMP}}\qquad\texttt{${sha}}}}}}
           EOF
-          # A preprint written for a journal bundles its class and BibTeX style (cla/cls/jss/)
+          # A preprint written for a journal bundles its class and BibTeX style (cla/cls/sn/)
           # and takes its bibliography from refs/*.bib, so TeX and BibTeX search the folders
           # that hold a .cls or .bst, and BibTeX runs after the first pass.
           vendor=$(find . \( -path ./arxiv-src -o -path ./arxiv-build \) -prune -o \

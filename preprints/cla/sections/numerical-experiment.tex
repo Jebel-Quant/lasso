@@ -121,7 +121,7 @@ measured and do not extrapolate them. The factor backend is about $3.5\times$ fa
 $n=640$, $10\times$ at $1280$ and $33\times$ at $n=2560$ ($32\times$ to $36\times$ over
 the three runs), where it traces the $2561$ turning points in about $1.2$~s against $39$~s
 (Figure~\ref{fig:scaling}). The ratio depends on the BLAS, and in the factor backend's
-favour: on \proglang{Linux} with the OpenBLAS bundled with \pkg{NumPy}, in a container on
+favour: on Linux with the OpenBLAS bundled with \pkg{NumPy}, in a container on
 the same machine (Computational details), the two traces take $1.5$~s and $234$~s, about
 $160\times$ (\code{make\_figures.py blas}), since the dense free-block solves gain far more
 from Apple's Accelerate than the factor backend's small ones. This market is the favourable case for the factor backend,
@@ -136,7 +136,7 @@ dominates.
 The factor backend also never holds an $n\times n$ matrix. At $n=2560$ its covariance
 takes $0.22$~MiB against $50$~MiB, and the trace's working memory, the
 \code{tracemalloc} peak less what the finished trace retains, is $0.84$~MiB against
-$100$~MiB (\proglang{Python} objects and \pkg{NumPy} buffers; BLAS workspace is not counted). The stored frontier, $n$ weights per turning
+$100$~MiB (Python objects and \pkg{NumPy} buffers; BLAS workspace is not counted). The stored frontier, $n$ weights per turning
 point, is $O(n^2)$, $50$~MiB at $n=2560$, for either backend.
 
 \begin{figure}[t]
@@ -273,7 +273,7 @@ every turning point, takes the covariance as an operator, and performs the lift 
 For speed we compare like with like, both codes on the dense $\Sig$; the time of
 \pkg{qpOASES} includes \pkg{CasADi}'s interface, which we did not separate. On small
 problems \pkg{qpOASES} is faster, by a factor of several up to $n=80$, where
-\pkg{cvxcla}'s \proglang{Python} per-step overhead dominates (the event scan and the
+\pkg{cvxcla}'s Python per-step overhead dominates (the event scan and the
 bookkeeping run in \pkg{NumPy}, with no compiled inner loop, which would remove most of
 that overhead); the two meet near
 $n=200$. Beyond that \pkg{qpOASES} takes about $3\times$ as long as the dense backend at
