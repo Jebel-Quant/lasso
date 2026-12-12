@@ -87,8 +87,7 @@
   checked against an independent convex solver alone, the shipped code returns
   an incomplete frontier on 32 of 57 well-posed problems, missing portfolios by
   up to $0.13$ in a weight, and does not terminate on one more. The cause is a
-  single defect, stale blocked weights, which has also been reported
-  independently to PyPortfolioOpt; a second defect only drops parameter
+  single defect, stale blocked weights; a second defect only drops parameter
   labels. With a two-method fix, every frontier the code returns passes the
   same check, and at condition numbers of $10^{14}$ and above the corrected
   code is more accurate than \cvxcla{}. Third, the shipped code raises errors
@@ -136,6 +135,8 @@ The two defects of Section~\ref{sec:correctness} appear verbatim in the 2013
 listing: \code{getMatrices} reads the blocked weights from \code{self.w[-1]}
 after \code{solve} has set \code{w[i\_in]=bi\_in}, and \code{purgeExcess}
 compares with \code{mu<mu\_}~\cite[Snippets~5 and~8, Appendix~A.1]{bailey2013}.
+We run the code twice: as shipped, and corrected by the changes of
+Section~\ref{sec:correctness}.
 
 \paragraph{Contributions.}
 \begin{itemize}
@@ -515,11 +516,7 @@ makes every frontier the code returns pass the independent check: 56 of the
 57, the last being the cycle at $\kappa = 10^{16}$. That includes the two
 problems at $\kappa \ge 10^{14}$ where \cvxcla{} itself fails
 (Section~\ref{sec:conditioning}). On the other 54 it gives \cvxcla{}'s set of
-portfolios. As paths in $\lambda$, 52 of the 57 are exact. The defect has been reported independently
-in PyPortfolioOpt issue
-\href{https://github.com/PyPortfolio/PyPortfolioOpt/issues/750}{\#750}, where
-it makes \code{max\_sharpe} return a suboptimal portfolio in 22 of 300 random
-problems.
+portfolios. As paths in $\lambda$, 52 of the 57 are exact.
 
 \paragraph{A purge without tolerance.} The method \code{\_purge\_excess}
 removes a turning point whenever a later one has a strictly higher
@@ -533,8 +530,7 @@ points in 17 of the 57 problems, each within $1.1 \times 10^{-11}$ of a kept
 point. No portfolio is lost, and \code{max\_sharpe}, which interpolates in
 weights rather than in $\lambda$, is unaffected. What is lost is the $\lambda$
 at which the weights start to move again. We first described this defect as
-removing true turning points; we thank the reporter of \#750 for showing
-otherwise. With a relative tolerance of $10^{-12}$ in the comparison as well,
+removing true turning points. With a relative tolerance of $10^{-12}$ in the comparison as well,
 56 of the 57 problems are exact as paths in $\lambda$, with gaps at most
 $7 \times 10^{-13}$. The remaining problem cycles at $\kappa = 10^{16}$.
 
@@ -560,13 +556,12 @@ changes, behaves as follows.
   \item \emph{Tied means.} It raises \code{TypeError} on 7 of 9. When the
     denominator $c$ of the event formula is exactly zero,
     \code{\_compute\_lambda} returns \code{None}, and the comparison with the
-    previous $\lambda$ fails under Python~3 (PyPortfolioOpt issue \#738). In one case $c$ was
+    previous $\lambda$ fails under Python~3. In one case $c$ was
     only close to zero and the trace continued along a wrong path: it starts
     at one vertex of the tied face and never frees the other tied assets
     (gap $0.25$). \cvxcla{} starts at the minimiser on that face.
   \item \emph{Duplicated assets and rank-deficient $\Sigma$.} It raises
-    \code{LinAlgError} on 8 of 9 duplicated problems (PyPortfolioOpt issue
-    \#737) and, of the 6 rank-deficient problems, \code{TypeError} on the 3
+    \code{LinAlgError} on 8 of 9 duplicated problems and, of the 6 rank-deficient problems, \code{TypeError} on the 3
     with 8 observations for 20 assets. When an exact duplicate of the top asset enters later, the inverse
     of the singular free block (condition number $1.5 \times 10^{16}$) does
     not raise. Every later point misses the budget and is removed, so the
@@ -688,9 +683,7 @@ The Critical Line Algorithm is fast when each step solves the current segment
 once, reads every event off that solution and compares events with a
 tolerance. BLdP's implementation differs from this mainly in its event search,
 which explains nearly all of the runtime gap. Its one defect that changes the
-result, stale blocked weights, has a two-method fix, now proposed to
-PyPortfolioOpt (pull request
-\href{https://github.com/PyPortfolio/PyPortfolioOpt/pull/776}{\#776}). With it,
+result, stale blocked weights, has a two-method fix. With it,
 BLdP returns the correct turning points on every well-posed problem tested here
 except one at $\kappa = 10^{16}$. We hope these
 measurements, and the scripts that reproduce them, are useful to the
