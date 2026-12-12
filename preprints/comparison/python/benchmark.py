@@ -312,7 +312,7 @@ def environment() -> list[str]:
             with open("/proc/cpuinfo", encoding="utf-8") as f:
                 cpu = next((line.split(":", 1)[1].strip() for line in f if line.startswith("model name")), cpu)
         except OSError:
-            pass
+            pass  # no /proc/cpuinfo: keep the platform's name for the CPU
     blas = np.show_config(mode="dicts")["Build Dependencies"]["blas"]
     threads = ", ".join(f"{k}={os.environ[k]}" for k in THREAD_VARS if k in os.environ) or "default"
     versions = ", ".join(f"{p} {md.version(p)}" for p in ("cvxcla", "pyportfolioopt", "numpy"))
