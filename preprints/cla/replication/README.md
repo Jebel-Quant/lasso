@@ -5,9 +5,8 @@ script of cvxcla 2.7.1 (`experiments/make_figures.py` at tag `v2.7.1`), less one
 external timing baseline and two steps (covariance estimators, resampled frontiers) whose
 results the paper does not use, and extended with the steps and checks listed under
 Computational details in the paper (among them `worked-example`, `threads` and the KKT
-certificate of the largest traces). The steps the paper links to the release, such as
-`make_figures.py scaling`, compute the same results in both; `real-frontier` no longer
-draws a figure, since the paper uses only its numbers.
+certificate of the largest traces). `real-frontier` no longer draws a figure, since the
+paper uses only its numbers. The paper describes cvxcla 3.0.1, and the script pins it.
 
 ```
 make_figures.py                 every figure and every numerical check
@@ -17,12 +16,10 @@ output.txt                      the console output of `all` and of custom_backen
 data/sp500_pct_returns.parquet  the frozen S&P 500 daily returns used by the data-driven steps
 ```
 
-The package source, `cvxcla-2.7.1.tar.gz`, sits one level up. It is the release on PyPI.
-
 ## Running
 
 Install [uv](https://docs.astral.sh/uv/). The script declares its exact dependencies
-(PEP 723 inline metadata, pinned, including `cvxcla==2.7.1`), so `uv run` installs them
+(PEP 723 inline metadata, pinned, including `cvxcla==3.0.1`), so `uv run` installs them
 into an isolated environment:
 
 ```sh
@@ -37,7 +34,7 @@ are installed nothing is downloaded.
 
 ## Expected runtime and output
 
-The paper's results were computed on an Apple M4 Pro (14 cores, 48 GB) under macOS 15.6.1
+The paper's results were computed with cvxcla 2.7.1 on an Apple M4 Pro (14 cores, 48 GB) under macOS 15.6.1
 with Python 3.14.6. On that machine `all` takes under an hour, nearly all of it in the
 two scaling sweeps (Sections 7.2 and 7.4) and the single-thread timings (`threads`);
 `all --quick` skips those three and takes a few minutes.
@@ -50,9 +47,12 @@ only round-off-level counts, such as zero-length segments and projections, moved
 the machine and the BLAS. Elsewhere the absolute numbers will differ, but the ratios
 between backends should be similar.
 
-`output.txt` is the console output of `make_figures.py all` and `custom_backend.py`, run
-on 12 December 2026 from these materials on the same machine, by then upgraded to macOS
-26.6.2. `all` took 43 minutes and every step passed. The turning-point counts, KKT
-certificates and worked-example output equal the paper's; the times differ within the
-run-to-run spread the paper states (the factor backend's advantage at n = 2560 is 33.8
-times, against 32 to 36 times over the paper's three runs).
+`output.txt` is the console output of `make_figures.py all` and `custom_backend.py` with
+cvxcla 3.0.1, run on 12 December 2026 from these materials on the same machine, by then
+upgraded to macOS 26.6.2. `all` took 43 minutes and every step passed. The
+turning-point counts equal the paper's and the KKT residuals agree up to round-off; the
+worked example prints 4732 portfolios, not 4731, because `interpolate` now also returns
+the last turning point. The times lie within the ranges the paper gives over its three
+runs: at n = 2560 the factor backend is 34.2 times faster than the dense one (32 to 36),
+the Clarabel grid takes 1.9 s (1.8 to 3.0) and qpOASES 8.4 times the dense trace (8 to
+12).

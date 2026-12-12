@@ -2,8 +2,8 @@
 \label{sec:usage}
 
 The package \citep{cvxcla} is installed with \code{pip install cvxcla}; it is pure
-Python and needs \pkg{NumPy}, \pkg{SciPy} and \pkg{cvx-linalg}
-(Computational details). The workflow goes through a single class, \code{CLA}. The user supplies $\mu$, the
+Python and needs \pkg{NumPy} and \pkg{highspy}, the Python interface of \pkg{HiGHS};
+\pkg{SciPy}, when installed, factors the dense free blocks (Computational details). The workflow goes through a single class, \code{CLA}. The user supplies $\mu$, the
 covariance (a dense array or any backend of Section~\ref{sec:operators}), the bounds, and
 the constraints; constructing the object traces the whole frontier. The example traces
 a small long-only, fully-invested problem and reads off the maximum-Sharpe portfolio.
@@ -310,7 +310,7 @@ except InfeasibleProblemError as err:
     print(type(err).__name__ + ":", err)
 \end{codeinput}
 \begin{codeoutput}
-4731 portfolios on the exact frontier
+4732 portfolios on the exact frontier
 InfeasibleProblemError: Could not construct a fully invested portfolio
 \end{codeoutput}
 \end{codeblock}

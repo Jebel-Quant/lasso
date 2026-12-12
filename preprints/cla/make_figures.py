@@ -3,8 +3,8 @@
 # dependencies = [
 #     "casadi==3.8.1",
 #     "clarabel==0.11.1",
-#     "cvx-linalg==1.1.2",
-#     "cvxcla==2.7.1",
+#     "cvxcla==3.0.1",
+#     "highspy==1.16.1",
 #     "matplotlib==3.11.0",
 #     "numpy==2.4.6",
 #     "osqp==1.1.3",
@@ -108,7 +108,7 @@ import matplotlib.pyplot as plt
 import cvxcla.cla as cla_module
 from cvxcla import CLA, FactorCovariance, IncrementalDenseCovariance
 
-# Default output directory: ``experiments/figures/``, so artefacts land there
+# Default output directory: ``figures/`` beside this script, so artefacts land there
 # regardless of the working directory the command is run from.
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent / "figures"
 
@@ -245,7 +245,7 @@ class _FactorModel:
     """The parameters of ``Sigma = diag(d) + U diag(delta) U^T``.
 
     Kept here rather than read back off the ``FactorCovariance`` operator, which
-    since cvxcla 2.0 is a ``cvx.linalg.FactorOperator`` with no public ``d``/``u``/``delta``.
+    is a ``FactorOperator`` of the linear-algebra layer with no public ``d``/``u``/``delta``.
     """
 
     d: np.ndarray

@@ -4,7 +4,7 @@ The Critical Line Algorithm computes the whole mean--variance frontier by walkin
 piecewise-linear path from the maximum-return to the minimum-variance portfolio.
 \pkg{cvxcla} implements that walk so that it never needs the covariance as a matrix:
 every step, including the start on a tied face, the gross-exposure lift and the
-singularity guard, reaches $\Sig$ only through the five members of the \pkg{cvx-linalg}
+singularity guard, reaches $\Sig$ only through the five members of the \code{QuadraticForm}
 operator protocol. Dense, factor, data-matrix and user-written backends therefore run
 the same loop and return the same turning points. The loop handles box bounds, general
 linear equalities and inequalities, and a gross-exposure cap that the package lifts
@@ -21,7 +21,7 @@ much, accurate only to its tolerance. On the S\&P~500, where few assets are free
 once, the gain over the dense backend is about $1.4\times$, and the same grid takes more
 than twenty times as long as the exact trace.
 
-Three limitations remain. Below about $200$ assets the per-step overhead of
+Two limitations remain. Below about $200$ assets the per-step overhead of
 Python dominates, and \pkg{qpOASES}, which follows the same path, is faster.
-A change in $\mu$ or $\Sig$ needs a full new trace, with no warm start from the old one.
-And the KKT certificate belongs to the replication script, not yet to the package.
+And a change in $\mu$ or $\Sig$ needs a full new trace, with no warm start from the old
+one.
