@@ -44,12 +44,6 @@ frontier is a $130/30$ book: the budget, shorts down to $-30\%$ per asset, and t
 gross-exposure cap $\lVert w\rVert_1 \le 1.3$ of Section~\ref{sec:leverage}, which binds at
 $32$ of $49$ turning points; it matches to $1.4\times 10^{-12}$. The reference QP models
 the cap with auxiliary variables $t \ge \lvert w\rvert$, independently of the lift.
-An independent implementation of the CLA agrees as well: on the long-only problems of
-Section~\ref{sec:scaling} up to $n = 640$, the \proglang{R} package \pkg{CLA}
-\citep{rcla} returns the same turning points as \pkg{cvxcla}, with the
-maximum-return vertex counted once, each within $5\times10^{-13}$ of its counterpart
-(\code{make\_figures.py r-cla}). It takes $26$~s at $n = 320$ and $12$ minutes at
-$n = 640$, so it is not part of the timing comparison of Section~\ref{sec:scaling}.
 
 A reference solver only shows that two codes agree; a KKT certificate tests the trace
 itself (\target{validate-kkt}). At three interior points of every segment, and at two
@@ -70,8 +64,7 @@ singular sample covariance, with and without a ridge), the general
 constraints, the lifted $130/30$ problem, the $n=2560$ market of
 Section~\ref{sec:scaling} under both backends and the worked example of
 Section~\ref{sec:worked}, no residual exceeds $2\times10^{-13}$ on the machine of
-Computational details. The other sizes of the timing sweeps and the \proglang{R}
-comparison are not certified. The certificate belongs to the replication script, not to the package: at run
+Computational details. The other sizes of the timing sweeps are not certified. The certificate belongs to the replication script, not to the package: at run
 time \pkg{cvxcla} checks each turning point for feasibility only
 (Section~\ref{sec:bland}). The
 test does detect errors: weights shifted by $10^{-3}$ give a residual of

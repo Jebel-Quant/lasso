@@ -26,9 +26,8 @@ deterministically and offline.
 This is the experiment script of cvxcla 2.7.1 (``experiments/make_figures.py`` at tag
 v2.7.1), less the PyPortfolioOpt timing baseline, which the paper does not report, and
 extended for the paper: the worked example of Section 6.4 (``worked-example``), the
-factor-form grids, the comparison with the R package CLA (``r-cla``), the drift of the
-incremental backend (``validate-incremental``), the single-thread timings (``threads``),
-the KKT certificate of the largest traces, and the extended tolerance study.
+factor-form grids, the drift of the incremental backend (``validate-incremental``), the
+single-thread timings (``threads``), the KKT certificate of the largest traces, and the extended tolerance study.
 
     uv run make_figures.py            # choose interactively
     uv run make_figures.py all         # every figure + every check
@@ -63,8 +62,6 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     across the singularity guard, each trace and its reference QP certified (no figure).
   * ``validate-incremental`` -- Section 5: round-off drift of the incremental backend
     against the dense one on the scaling problems (no figure).
-  * ``r-cla``           -- Section 7.1: cvxcla against the R package CLA on the scaling
-    problems; needs R and the CRAN package CLA, and is skipped without them (no figure).
   * ``threads``         -- Section 7: cvxcla's backends on one BLAS thread (no figure).
     SLOW.
   * ``parallel-grid``   -- Section 7.5: the Clarabel factor-form grid split over a warm
@@ -2508,80 +2505,6 @@ def check_validate_incremental(out_dir: Path) -> None:  # noqa: ARG001 - the sha
 
 
 # ======================================================================================
-# Check: r-cla  (Section 1: cvxcla against the R package CLA on the scaling problems)
-# ======================================================================================
-_RCLA_SCRIPT = r"""
-suppressPackageStartupMessages(library(CLA))
-args <- commandArgs(trailingOnly = TRUE)
-mu <- scan(args[1], quiet = TRUE)
-S <- as.matrix(read.csv(args[2], header = FALSE))
-n <- length(mu)
-start <- proc.time()[["elapsed"]]
-r <- CLA(mu, S, rep(0, n), rep(1, n))
-cat(proc.time()[["elapsed"]] - start, "\n", file = args[4])
-write.table(t(r$weights_set), args[3], sep = ",", row.names = FALSE, col.names = FALSE)
-cat(as.character(packageVersion("CLA")), "\n", file = args[4], append = TRUE)
-"""
-
-
-def _rcla_turning_points(mean: np.ndarray, cov: np.ndarray) -> tuple[np.ndarray, float, str]:
-    """Run R's CLA on (mean, cov) long-only with a budget; return (weights, seconds, version)."""
-    import subprocess
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        script = tmp_path / "run.R"
-        script.write_text(_RCLA_SCRIPT)
-        np.savetxt(tmp_path / "mu.txt", mean, fmt="%.17g")
-        np.savetxt(tmp_path / "cov.csv", cov, fmt="%.17g", delimiter=",")
-        subprocess.run(
-            ["Rscript", str(script), str(tmp_path / "mu.txt"), str(tmp_path / "cov.csv"),
-             str(tmp_path / "w.csv"), str(tmp_path / "meta.txt")],
-            check=True,
-            capture_output=True,
-        )
-        weights = np.loadtxt(tmp_path / "w.csv", delimiter=",", ndmin=2)
-        seconds, version = (tmp_path / "meta.txt").read_text().split()
-    return weights, float(seconds), version
-
-
-def _set_distance(a: np.ndarray, b: np.ndarray) -> float:
-    """The largest distance from a point of one set of portfolios to the nearest of the other."""
-    gaps = np.abs(a[:, None, :] - b[None, :, :]).max(axis=2)
-    return float(max(gaps.min(axis=1).max(), gaps.min(axis=0).max()))
-
-
-def check_r_cla(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
-    """Compare cvxcla's turning points with those of the R package CLA on the scaling problems.
-
-    Both trace the long-only, fully-invested frontier of the seed-7 factor models of the
-    scaling sweep, given the dense covariance. The turning points are compared in weight
-    space (the two packages scale lambda differently): their number, and the largest
-    distance from a turning point of either to the nearest of the other. cvxcla lists the
-    maximum-return vertex twice (Section 6.1), so it is counted once here.
-    """
-    import shutil
-
-    if shutil.which("Rscript") is None:
-        print("Rscript not found; skipped")
-        return
-    print(f"{'n':>5} {'cvxcla':>7} {'R CLA':>7} {'max distance':>13} {'R seconds':>10}")
-    version = "?"
-    for n in [20, 40, 80, 160, 320, 640]:
-        dense, _, problem = _scale_make_problem(np.random.default_rng(_SCALE_SEED), n, _SCALE_N_FACTORS)
-        cla = CLA(covariance=dense, **problem)
-        mine = np.array([tp.weights for tp in cla.turning_points[1:]])  # the vertex once
-        try:
-            theirs, seconds, version = _rcla_turning_points(problem["mean"], dense)
-        except Exception as exc:  # noqa: BLE001 - R or its CLA package missing
-            print(f"R CLA failed ({type(exc).__name__}); is the CRAN package CLA installed? skipped")
-            return
-        print(f"{n:5d} {len(mine):7d} {len(theirs):7d} {_set_distance(mine, theirs):13.1e} {seconds:10.2f}")
-    print(f"R package CLA {version}")
-
-
-# ======================================================================================
 # Check: validate-projection  (Appendix A feasibility corrections)
 # ======================================================================================
 def _vproj_trace(mean: np.ndarray, cov: np.ndarray) -> tuple[str, list[tuple[float, float, float]]]:
@@ -2854,7 +2777,6 @@ class Target(enum.StrEnum):
     validate_projection = "validate-projection"
     validate_factor = "validate-factor"
     validate_conditioning = "validate-conditioning"
-    r_cla = "r-cla"
     validate_incremental = "validate-incremental"
     threads = "threads"
     parallel_grid = "parallel-grid"
@@ -2882,7 +2804,6 @@ STEPS: list[Step] = [
     Step(Target.validate_projection, "Appendix B: feasibility corrections", check_validate_projection, False),
     Step(Target.validate_factor, "Section 5: factor-model conditioning", check_validate_factor, False),
     Step(Target.validate_conditioning, "Appendix B: conditioning study", check_validate_conditioning, False),
-    Step(Target.r_cla, "Section 7.1: cvxcla against the R package CLA", check_r_cla, False),
     Step(Target.validate_incremental, "Section 5: drift of the incremental backend", check_validate_incremental, False),
     Step(Target.threads, "Section 7: cvxcla's backends on one BLAS thread", check_threads, True),
     Step(Target.parallel_grid, "Section 7.5: the Clarabel grid on a process pool", check_parallel_grid, False),
@@ -2910,7 +2831,6 @@ _CHECK_TARGETS = [
     Target.validate_projection,
     Target.validate_factor,
     Target.validate_conditioning,
-    Target.r_cla,
     Target.validate_incremental,
     Target.threads,
     Target.parallel_grid,

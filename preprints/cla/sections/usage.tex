@@ -109,8 +109,7 @@ where the path leaves it, so that every pair of consecutive turning points bound
 segment of the path, the first being the constant stretch above the first finite
 $\lambda$; \code{len(cla)} is the number of turning points, which counts that vertex
 twice, so the number of distinct portfolios is \code{len(cla) - 1}. Software that lists
-each turning point once, such as the \proglang{R} package \pkg{CLA}, reports one fewer
-(Section~\ref{sec:exactness}).
+each turning point once reports one fewer.
 \code{cla.frontier} wraps them as a \code{Frontier}
 (\srcfile{src/cvxcla/types.py}{types.py}), which exposes the \code{weights},
 \code{returns}, \code{variance}, \code{volatility} and \code{sharpe\_ratio} of the
