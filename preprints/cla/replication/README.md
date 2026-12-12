@@ -49,10 +49,10 @@ between backends should be similar.
 
 `output.txt` is the console output of `make_figures.py all` and `custom_backend.py` with
 cvxcla 3.0.1, run on 12 December 2026 from these materials on the same machine, by then
-upgraded to macOS 26.6.2. `all` took 43 minutes and every step passed. The
+upgraded to macOS 26.6.2. `all` took 60 minutes and every step passed. The
 turning-point counts equal the paper's and the KKT residuals agree up to round-off; the
 worked example prints 4732 portfolios, not 4731, because `interpolate` now also returns
 the last turning point. The times lie within the ranges the paper gives over its three
-runs: at n = 2560 the factor backend is 34.2 times faster than the dense one (32 to 36),
-the Clarabel grid takes 1.9 s (1.8 to 3.0) and qpOASES 8.4 times the dense trace (8 to
+runs: at n = 2560 the factor backend is 33.9 times faster than the dense one (32 to 36),
+the Clarabel grid takes 1.9 s (1.8 to 3.0) and qpOASES 8.9 times the dense trace (8 to
 12).
