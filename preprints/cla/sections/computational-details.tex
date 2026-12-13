@@ -1,20 +1,10 @@
 \section*{Computational details}
 \addcontentsline{toc}{section}{Computational details}
 
-This paper describes \pkg{cvxcla}~3.0.1 \citep{cvxcla}. Its results were computed with
-release~2.7.1, which took its linear-algebra layer from the separate package
-\pkg{cvx-linalg}~1.1.2 \citep{cvxlinalg} and found the first turning point under a
-general equality system through \code{scipy.optimize.linprog}, on Python~3.14.6 and an
-Apple M4 Pro (14 cores, 48~GB of memory) running macOS~15.6.1, with \pkg{NumPy}~2.4.6
-and \pkg{SciPy}~1.17.1 linked against Apple's Accelerate BLAS. Release~3.0.0 moved that
-layer into the package, called \pkg{HiGHS} through \pkg{highspy} instead, and added
-\code{cvxcla.certify}. Rerun in full with release~3.0.1 and \pkg{highspy}~1.16.1, the
-script reproduces every turning-point count of the paper, every step passes, and the
-KKT residuals of Table~\ref{tab:kkt} agree up to round-off. One printed output
-changes: \code{interpolate} now also returns the last turning point, so the worked
-example of Section~\ref{sec:worked} prints $4732$ portfolios where release~2.7.1
-printed $4731$. The timings of that run lie within the ranges over
-three runs that Section~\ref{sec:scaling} and the sections after it state. The
+This paper describes \pkg{cvxcla}~3.0.1 \citep{cvxcla}, and every result in it was
+computed with that release and \pkg{highspy}~1.16.1, on Python~3.12.13 and an Apple
+M4 Pro (14 cores, 48~GB of memory) running macOS~26.6.2, with \pkg{NumPy}~2.4.6 and
+\pkg{SciPy}~1.17.1 linked against Apple's Accelerate BLAS. The
 comparisons use
 \pkg{OSQP}~1.1.3, \pkg{Clarabel}~0.11.1, the \pkg{qpOASES} bundled with
 \pkg{CasADi}~3.8.1. The figures use \pkg{matplotlib}~3.11.0, and the return data are
@@ -70,5 +60,5 @@ Appendix~\ref{sec:details} find the same turning points; the worst KKT residual 
 $3.5\times10^{-13}$ against $1.1\times10^{-13}$, and only round-off-level counts move,
 such as which zero-length segments of the $130/30$ trace occur and how often the
 projection of Appendix~\ref{sec:degeneracy} fires. In the same container the step
-\code{blas} times the $n=2560$ traces of Section~\ref{sec:scaling} (dense $234$~s,
+\code{blas} times the $n=2560$ traces of Section~\ref{sec:scaling} (dense $260$~s,
 factor $1.5$~s); these are the only timings not taken on macOS.

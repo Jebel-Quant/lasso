@@ -15,10 +15,10 @@ was run on, up to $2560$ assets.
 
 A structured backend pays where the free set is large. On a factor market of $2560$
 assets in which every asset is free at some point, the factor backend traces the
-frontier about $30$ times faster than the dense one, in under $1$~MiB of working memory,
+frontier about $35$ times faster than the dense one, in under $1$~MiB of working memory,
 and an interior-point grid of $100$ portfolios on the same factor form costs about as
 much, accurate only to its tolerance. On the S\&P~500, where few assets are free at
-once, the gain over the dense backend is about $1.4\times$, and the same grid takes more
+once, the gain over the dense backend is about $1.5\times$, and the same grid takes more
 than twenty times as long as the exact trace.
 
 Two limitations remain. Below about $200$ assets the per-step overhead of
