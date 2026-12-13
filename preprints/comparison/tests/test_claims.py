@@ -117,7 +117,7 @@ def _capped() -> type:
 # ======================================================================================
 def test_listings_1_and_2_return_the_same_ten_turning_points_and_maximum_sharpe() -> None:
     """Section 2: on the instance of Listing 1, both libraries return the same ten
-    turning points and the same maximum Sharpe ratio."""
+    turning points, to 1.4e-14, and the same maximum Sharpe ratio."""
     from cvxcla import CLA
     from pypfopt.cla import CLA as PyPfOptCLA
 
@@ -136,7 +136,7 @@ def test_listings_1_and_2_return_the_same_ten_turning_points_and_maximum_sharpe(
     traced = np.array([w.ravel() for w in theirs.w])
 
     assert ours.shape == traced.shape == (10, n)
-    assert np.abs(ours - traced).max() < 1e-13
+    assert np.abs(ours - traced).max() < 2e-14  # the note: "to 1.4e-14"
     assert theirs.ls[0] is None  # the first stored lambda stands for infinity
     assert mu @ weights / np.sqrt(weights @ sigma @ weights) == pytest.approx(sharpe, rel=1e-12)
 
@@ -273,17 +273,63 @@ def test_all_four_long_only_failures_come_from_stale_weights() -> None:
     assert all(_agreement("generic", i, "bldp-fix-w")["same_set"] for i in failing)
 
 
+def _purging(base: type) -> type:
+    """``base`` with ``_purge_excess`` recording how many points it deletes and how far
+    each lies from the nearest point it keeps."""
+
+    class Purging(base):
+        def _purge_excess(self) -> None:
+            before = [w.ravel().copy() for w in self.w]
+            super()._purge_excess()
+            kept = np.array([w.ravel() for w in self.w])
+            self.purged = len(before) - len(self.w)
+            # A deleted exact copy matches a kept point and counts here at distance 0.
+            self.distances = [float(np.abs(kept - w).max(axis=1).min()) for w in before]
+
+    return Purging
+
+
+@cache
+def _purge(family: str, index: int) -> tuple[int, float] | None:
+    """(points deleted, largest distance of any of them to a kept point) for the
+    zero-tolerance purge with the stale-weight fix, or None if the trace raised."""
+    _, p = _problems(family)[index]
+    try:
+        cla = _solved(_purging(ba._fixed(_capped())), p)
+    except Exception:  # noqa: BLE001 -- infeasible bounds, cycles: no purge to measure
+        return None
+    return cla.purged, max(cla.distances)
+
+
+def test_the_zero_tolerance_purge_deletes_77_points_in_29_problems() -> None:
+    """Section 4: with the first defect fixed, the purge removes 77 points in 29 of the
+    57 problems."""
+    deleted = [r[0] for f in WELL_POSED for i in range(len(_problems(f))) if (r := _purge(f, i))]
+    assert sum(deleted) == 77
+    assert sum(d > 0 for d in deleted) == 29
+
+
+def test_the_zero_tolerance_purge_deletes_only_copies_of_kept_points() -> None:
+    """Section 4: every deleted point lies within 1.1e-11 of a kept point, except on one
+    problem at kappa = 1e14, where cvxcla is off too and the distance is 1.5e-10."""
+    far = {}
+    for f in WELL_POSED:
+        for i, (seed, p) in enumerate(_problems(f)):
+            if (r := _purge(f, i)) and r[0] and r[1] > 1.2e-11:
+                far[(f, seed, p["label"])] = r[1]
+    assert list(far) == [("conditioning", 0, "cond=1e14")]
+    assert far[("conditioning", 0, "cond=1e14")] == pytest.approx(1.5e-10, rel=0.05)
+
+
 @pytest.mark.parametrize("family", WELL_POSED)
-def test_the_zero_tolerance_purge_deletes_only_copies_of_kept_points(family: str) -> None:
-    """Section 4, a purge without tolerance: every point _purge_excess deletes lies
-    within 1.1e-11 of a turning point that is kept, so no portfolio is lost."""
+def test_a_tolerant_purge_keeps_the_same_set_of_portfolios(family: str) -> None:
+    """Section 4: no portfolio is lost to the purge: with a 1e-12 tolerance in its
+    comparison, the corrected code gives the same set of portfolios."""
     for i in range(len(_problems(family))):
         a, b = _trace(family, i, "bldp-fix-w"), _trace(family, i, "bldp-fix-wp")
         if isinstance(a, str) or isinstance(b, str):
             continue
         assert len(b[0]) >= len(a[0])
-        nearest = np.abs(b[0][:, None, :] - a[0][None, :, :]).max(axis=2).min(axis=1)
-        assert nearest.max() <= 1.1e-11
         assert ba.agreement(a, b)["same_set"]
 
 

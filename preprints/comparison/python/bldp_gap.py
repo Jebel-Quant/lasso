@@ -9,7 +9,7 @@
 # ///
 r"""Reproduce and attribute the runtime gap between BLdP's CLA and cvxcla (issue #869, track 1).
 
-``comparison.md`` and the paper attribute a large runtime gap (about 340x at
+The cvxcla paper attributes a large runtime gap (about 340x at
 n = 640) between the Bailey--Lopez de Prado (BLdP) CLA, as shipped by
 PyPortfolioOpt, and cvxcla's dense backend to one structural fact: the branch
 that decides which blocked asset re-enters the free set calls

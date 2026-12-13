@@ -76,7 +76,7 @@ points, weights and lambdas can be compared directly. This script does three thi
    near-null direction of Sigma, where the excess falls below the tolerance.
 
 3. **Degenerate inputs.** Beyond generic problems, families aimed at the weak spots
-   ``comparison.md`` names: all-equal and tied expected returns, duplicated assets,
+   the note names: all-equal and tied expected returns, duplicated assets,
    rank-deficient sample covariances, a conditioning sweep (``cond(Sigma)`` from
    ``1e2`` to ``1e16``), and bounds that bind exactly, including a budget that
    ``uB = 1/k`` fills in exact (k = 4) and in rounded (k = 5) arithmetic, a feasible

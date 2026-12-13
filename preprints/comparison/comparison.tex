@@ -199,7 +199,7 @@ Listing~\ref{lst:pypfopt} states the same problem in PyPortfolioOpt. Its
 cannot be added. The turning points are traced as a side effect of
 \code{max\_sharpe} (or \code{efficient\_frontier}) and are available only as
 the internal attributes \code{w} and \code{ls}. On this instance both
-libraries return the same ten turning points, to $1.3 \times 10^{-15}$, and
+libraries return the same ten turning points, to $1.4 \times 10^{-14}$, and
 the same maximum Sharpe ratio.
 
 \begin{figure}[ht]
@@ -525,9 +525,10 @@ $10^{-14}$. Along an exact trace, however, $\mu^\top w$ is flat only where the
 weights are constant, since
 $\dd(\mu^\top w)/\dd\lambda = \mu^\top (\dd w/\dd\lambda)$ vanishes only when
 $\dd w/\dd\lambda = 0$. Every point this purge removes is therefore a copy of
-a turning point that is kept. With the first defect fixed, it removes 34
-points in 17 of the 57 problems, each within $1.1 \times 10^{-11}$ of a kept
-point. No portfolio is lost, and \code{max\_sharpe}, which interpolates in
+a turning point that is kept. With the first defect fixed, it removes 77
+points in 29 of the 57 problems, each within $1.1 \times 10^{-11}$ of a kept
+point, except on one problem at $\kappa = 10^{14}$, where \cvxcla{} is off too
+(Section~\ref{sec:conditioning}) and the distance is $1.5 \times 10^{-10}$. No portfolio is lost, and \code{max\_sharpe}, which interpolates in
 weights rather than in $\lambda$, is unaffected. What is lost is the $\lambda$
 at which the weights start to move again. We first described this defect as
 removing true turning points. With a relative tolerance of $10^{-12}$ in the comparison as well,

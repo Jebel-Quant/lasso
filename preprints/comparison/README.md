@@ -1,7 +1,6 @@
 # cvxcla and the CLA of Bailey and López de Prado
 
-The note [`comparison.tex`](comparison.tex), its Markdown counterpart
-[`comparison.md`](comparison.md), and the experiments behind them. They compare
+The note [`comparison.tex`](comparison.tex) and the experiments behind it. They compare
 cvxcla with the open-source Critical Line Algorithm of Bailey and López de Prado
 (BLdP, 2013), in the form PyPortfolioOpt 1.6.0 ships it, on three questions:
 where the runtime gap comes from, whether both compute the same frontier, and how
