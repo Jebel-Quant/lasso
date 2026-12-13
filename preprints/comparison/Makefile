@@ -4,7 +4,7 @@
 # and checks its claims against cvxcla, after `make figures` (so in CI) and as `make test`.
 #
 #   make              the tests, every experiment behind the note, and the PDF
-#   make test         check_listing.py and the offline tests of python/ (seconds)
+#   make test         check_listing.py, the offline tests of python/ and of the note's claims (~30 s)
 #   make experiments  the five experiments of README.md, reports in results/
 #   make pdf          comparison.pdf
 #
@@ -19,7 +19,7 @@
 # the first run everything is in uv's cache and the tests need no network
 # (`uv run --offline tests/test_scripts.py`).
 
-TEST := uv run --locked python/check_listing.py && uv run --locked tests/test_scripts.py
+TEST := uv run --locked python/check_listing.py && uv run --locked tests/test_scripts.py && uv run --locked tests/test_claims.py
 
 EXPERIMENTS := bldp_gap bldp_agree bldp_fair markowitz_todd inverse_cla
 RESULTS     := results
