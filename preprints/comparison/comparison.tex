@@ -327,6 +327,15 @@ discussed in Section~\ref{sec:degenerate}. The last four families contain the
 probes numerical robustness; covariance matrices estimated from returns with
 $\kappa \ge 10^{12}$ would be regularised before use, not optimised over.
 
+\paragraph{Determinism.} Every problem is drawn from a recorded seed: seeds 0
+to 2 for the correctness experiments and 7 to 9 for the runtime ones. On a
+fixed platform the turning points of both implementations reproduce bit for
+bit, and with them every count in Sections~\ref{sec:correctness}
+to~\ref{sec:conditioning}; only the timings vary from run to run. On another
+CPU, distances and residuals near rounding may differ in their last digits.
+\repofile{tests/test_claims.py} reruns the problems behind these claims,
+checks each one and checks that the traces reproduce exactly.
+
 \section{Runtime}\label{sec:runtime}
 
 \subsection{Size of the gap}
@@ -518,7 +527,8 @@ makes every frontier the code returns pass the independent check: 56 of the
 57, the last being the cycle at $\kappa = 10^{16}$. That includes the two
 problems at $\kappa \ge 10^{14}$ where \cvxcla{} itself fails
 (Section~\ref{sec:conditioning}). On the other 54 it gives \cvxcla{}'s set of
-portfolios. As paths in $\lambda$, 52 of the 57 are exact.
+portfolios. As paths in $\lambda$, 52 of the 57 are exact. The fix has been
+offered to the maintainers of PyPortfolioOpt.
 
 \paragraph{A purge without tolerance.} The method \code{\_purge\_excess}
 removes a turning point whenever a later one has a strictly higher
