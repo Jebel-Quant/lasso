@@ -90,8 +90,10 @@
   single defect, stale blocked weights; a second defect only drops parameter
   labels. With a two-method fix, every frontier the code returns passes the
   same check, and at condition numbers of $10^{14}$ and above the corrected
-  code is more accurate than \cvxcla{}. Third, the shipped code raises errors
-  or returns incomplete frontiers on degenerate inputs that \cvxcla{} handles.
+  code is more accurate than \cvxcla{}. Third, on degenerate inputs the
+  shipped code raises errors or returns incomplete frontiers where \cvxcla{}
+  does not; most of these errors come from running the 2013 code under
+  Python~3. The defects are in the implementation, not in the algorithm.
 \end{abstract}
 
 \begin{flushleft}
@@ -131,8 +133,8 @@ of turning points that are kept (Section~\ref{sec:correctness}).
 \paragraph{What is tested.} We run PyPortfolioOpt~1.6.0's \code{CLA}, the
 version of the BLdP code that users install. It is the 2013 code ported from
 Python~2 to Python~3, with minor corrections; we write \emph{BLdP} for both.
-The two defects of Section~\ref{sec:correctness} appear verbatim in the 2013
-listing: \code{getMatrices} reads the blocked weights from \code{self.w[-1]}
+The two defects of Section~\ref{sec:correctness} are already present in the
+2013 listing: \code{getMatrices} reads the blocked weights from \code{self.w[-1]}
 after \code{solve} has set \code{w[i\_in]=bi\_in}, and \code{purgeExcess}
 compares with \code{mu<mu\_}~\cite[Snippets~5 and~8, Appendix~A.1]{bailey2013}.
 We run the code twice: as shipped, and corrected by the changes of
@@ -461,7 +463,7 @@ Checked against the solver alone, the shipped BLdP code returns the
 efficient frontier on 24 of the 57 problems. On 32 a chord cuts a corner of
 the frontier, and on one ($\kappa = 10^{16}$) the code does not terminate; no
 error is raised. Table~\ref{tab:families} breaks the result down by family.
-Even among plain long-only problems, 4 of 12 fail ($n = 10$ to 100). \cvxcla{}
+Among plain long-only problems, 4 of 12 fail ($n = 10$ to 100). \cvxcla{}
 passes the same check on 55 of the 57, failing two at $\kappa \ge 10^{14}$
 (Section~\ref{sec:conditioning}).
 
@@ -544,7 +546,11 @@ implementation, not in the algorithm.
 
 \cvxcla{} is exact on all 30 problems with all-equal means, tied means,
 duplicated assets or rank-deficient covariances. BLdP, with or without the two
-changes, behaves as follows.
+changes, behaves as follows. Every \code{TypeError} below comes from comparing
+\code{None} with a number, which Python~3 forbids. The 2013 code was written for
+Python~2, where \code{None} compares below every number and the code
+proceeds, so these errors come with the port to Python~3; what the 2013 code
+returns there was not tested (Section~\ref{sec:limitations}).
 
 \begin{itemize}
   \item \emph{All-equal means.} It raises \code{TypeError} on all 6 problems.
@@ -616,12 +622,11 @@ correctness, handling of degenerate inputs, problem scope and speed at scale,
 and validates against an independent solver rather than a single reference
 example. Its formulation, the KKT system of a parametric quadratic program, is
 the one used in the parametric-programming and homotopy literature, including
-the LASSO path~\cite{schmelzer2026}. It is also the shorter one: written with
-the KKT conditions, a complete CLA for BLdP's problem class takes 39 lines of
-NumPy (Appendix~\ref{app:kktcla}), against about 180 for the trace in
-PyPortfolioOpt.
-The \cvxcla{} package itself is larger, because of its checks, backends and
-constraint classes.
+the LASSO path~\cite{schmelzer2026}, and written with the KKT conditions, a
+complete CLA for BLdP's problem class fits in 39 lines of NumPy
+(Appendix~\ref{app:kktcla}). BLdP's code was written to be read alongside its
+paper, and the \cvxcla{} package is larger than either, because of its checks,
+backends and constraint classes.
 
 \begin{table}[ht]
   \centering
@@ -630,14 +635,15 @@ constraint classes.
   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm}
       >{\raggedright\arraybackslash}p{2.2cm}L}
     \toprule
-    Criterion & Stronger & Basis \\
+    Criterion & Assessment & Basis \\
     \midrule
-    Correctness & \cvxcla{}
-      & Stale blocked weights lose turning points in BLdP
-        (Section~\ref{sec:correctness}). \\
+    Correctness & \cvxcla{}; BLdP once fixed
+      & Stale blocked weights lose turning points in BLdP; a two-method fix
+        corrects every frontier it returns (Section~\ref{sec:correctness}). \\
     Degenerate inputs & \cvxcla{}
       & BLdP raises or truncates the frontier on tied, duplicated and
-        rank-deficient problems (Section~\ref{sec:degenerate}). \\
+        rank-deficient problems, many of the errors under Python~3 only
+        (Section~\ref{sec:degenerate}). \\
     Termination & \cvxcla{}
       & BLdP has no tolerance on $\lambda$ and no iteration limit
         (Section~\ref{sec:conditioning}). \\
@@ -649,15 +655,14 @@ constraint classes.
     Small problems & comparable
       & \cvxcla{}'s checks cost about $4\times$ against a minimal
         implementation at $n = 20$; it is still faster than BLdP. \\
-    Extreme conditioning & BLdP, corrected
+    Extreme conditioning & BLdP, once fixed
       & More accurate at $\kappa \ge 10^{14}$
         (Section~\ref{sec:conditioning}). \\
     Availability & BLdP
       & First open-source CLA in Python; widely used through PyPortfolioOpt. \\
-    Code size & KKT formulation
-      & 39 lines of NumPy for BLdP's problem class, against about 180 for
-        PyPortfolioOpt's trace (Appendix~\ref{app:kktcla}); the \cvxcla{}
-        package is larger because of its checks and features. \\
+    Formulation & KKT system
+      & Reads every event off one solve per step; a complete CLA for BLdP's
+        problem class fits in 39 lines of NumPy (Appendix~\ref{app:kktcla}). \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -665,7 +670,7 @@ constraint classes.
 \section{Limitations}\label{sec:limitations}
 
 The code run is the Python~3 port in PyPortfolioOpt~1.6.0. The two defects
-are in the 2013 listing verbatim, but some failures on degenerate inputs are
+are in the 2013 listing too, but the \code{TypeError}s on degenerate inputs are
 specific to Python~3: there, comparing \code{None} with a number raises
 \code{TypeError}, while under Python~2, where \code{None} compares below every
 number, the 2013 code proceeds; what it then returns was not tested. All
