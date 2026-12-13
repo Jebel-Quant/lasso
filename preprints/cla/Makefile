@@ -12,11 +12,14 @@ FIGURES_ARGS := all
 TEST         := true
 include ../Makefile
 
-# The MPC submission: the PDF and the LaTeX source (the arXiv tree, which compiles on its
-# own). MPC's technical editor takes the code from the
-# GitHub repository of the package, so no package or replication bundle is built here.
-MPC_DIR := mpc-submission
-MPC_ZIP := cla-mpc-submission.zip
+# The MPC submission: the PDF, the LaTeX source (the arXiv tree, which compiles on its
+# own) and REPLICATION.txt. The replication materials are not copied: they are this
+# folder at the git tag the paper cites (\replref in cla.tex), and REPLICATION.txt says
+# where. Create and push that tag on main before uploading.
+MPC_DIR  := mpc-submission
+MPC_ZIP  := cla-mpc-submission.zip
+REPL_TAG := $(shell sed -n 's/^\\newcommand{\\replref}{\(.*\)}$$/\1/p' $(MAIN).tex)
+REPL_URL := https://github.com/Jebel-Quant/lasso/tree/$(REPL_TAG)/preprints/cla
 
 .PHONY: mpc
 mpc: $(MAIN).pdf $(ARXIV_TARBALL)
@@ -24,5 +27,14 @@ mpc: $(MAIN).pdf $(ARXIV_TARBALL)
 	mkdir -p $(MPC_DIR)
 	cp $(MAIN).pdf $(MPC_DIR)/
 	cp -R $(ARXIV_SRC) $(MPC_DIR)/source
+	@test -n "$(REPL_TAG)" || { echo "no \\replref in $(MAIN).tex" >&2; exit 1; }
+	printf '%s\n' \
+	  'The replication materials of this article (make_figures.py, its lock file,' \
+	  'custom_backend.py, the S&P 500 returns snapshot and the output of a full run)' \
+	  'are the folder' '' '  $(REPL_URL)' '' \
+	  'of the git tag $(REPL_TAG). replication/README.md there says how to run them.' \
+	  > $(MPC_DIR)/REPLICATION.txt
+	@git rev-parse -q --verify 'refs/tags/$(REPL_TAG)' >/dev/null \
+	  || echo 'warning: tag $(REPL_TAG) does not exist yet; create it on main before uploading' >&2
 	cd $(MPC_DIR) && zip -qr ../$(MPC_ZIP) . -x '.*' -x '__MACOSX/*'
 	unzip -l $(MPC_ZIP)

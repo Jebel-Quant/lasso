@@ -35,12 +35,14 @@ make mpc            # the MPC submission: PDF and the flat LaTeX source
 `make figures` runs `make_figures.py all`; `make reproduce` runs it, then builds the PDF
 and checks the arXiv source.
 
-`make mpc` builds `mpc-submission/` and `cla-mpc-submission.zip`: `cla.pdf` and the
-LaTeX source tree that `make arxiv` builds, which compiles on its own. The Springer Nature
+`make mpc` builds `mpc-submission/` and `cla-mpc-submission.zip`: `cla.pdf`, the
+LaTeX source tree that `make arxiv` builds, which compiles on its own, and
+`REPLICATION.txt`. The Springer Nature
 template asks for one `.tex` file; the sections are still `\input`, so flatten them before
-uploading if the submission system insists. MPC's technical
-editor reviews the code from the package's GitHub repository, so no package or
-replication bundle is built. The JSS version of the paper, rejected without review in
+uploading if the submission system insists. The replication materials are not
+bundled: they are this folder at the git tag `cla-mpc-v1`, which the paper cites
+(`\replref` in `cla.tex`) and `REPLICATION.txt` names. Create and push the tag on
+`main` once this folder is final, before uploading; `make mpc` warns while it is missing. The JSS version of the paper, rejected without review in
 December 2026, is in the git history up to commit `cfdb4f3`.
 
 The shared rules in [`../Makefile`](../Makefile) put `cls/sn/` on TeX's and BibTeX's

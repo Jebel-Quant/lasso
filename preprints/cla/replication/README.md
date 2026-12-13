@@ -8,17 +8,28 @@ Computational details in the paper (among them `worked-example`, `threads` and t
 certificate of the largest traces). `real-frontier` no longer draws a figure, since the
 paper uses only its numbers. The paper describes cvxcla 3.0.1, and the script pins it.
 
+The materials are the folder `preprints/cla/` of
+[Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v1`
+freezes them as submitted. Paths below are relative to that folder:
+
 ```
-make_figures.py                 every figure and every numerical check
-make_figures.py.lock            the script's locked environment
-custom_backend.py               the complete block-diagonal backend of Section 5.2
-output.txt                      the console output of `all` and of custom_backend.py, for comparison
-data/sp500_pct_returns.parquet  the frozen S&P 500 daily returns used by the data-driven steps
+make_figures.py                          every figure and every numerical check
+make_figures.py.lock                     the script's locked environment
+replication/custom_backend.py            the complete block-diagonal backend of Section 5.2
+replication/custom_backend.py.lock       its locked environment
+replication/output.txt                   the console output of `all` and of custom_backend.py, for comparison
+figures/data/sp500_pct_returns.parquet   the frozen S&P 500 daily returns used by the data-driven steps
+fetch_sp500.py                           how that snapshot was made, for provenance only
 ```
 
 ## Running
 
-Install [uv](https://docs.astral.sh/uv/). The script declares its exact dependencies
+```sh
+git clone --depth 1 --branch cla-mpc-v1 https://github.com/Jebel-Quant/lasso.git
+cd lasso/preprints/cla
+```
+
+Then install [uv](https://docs.astral.sh/uv/). The script declares its exact dependencies
 (PEP 723 inline metadata, pinned, including `cvxcla==3.0.1`), so `uv run` installs them
 into an isolated environment:
 
@@ -26,7 +37,7 @@ into an isolated environment:
 uv run make_figures.py all            # every figure and every check, writes figures/
 uv run make_figures.py all --quick    # the same, without the three slow steps
 uv run make_figures.py frontier       # one figure; run with no argument for the list
-uv run custom_backend.py              # the backend of Section 5.2 against the dense matrix
+uv run replication/custom_backend.py  # the backend of Section 5.2 against the dense matrix
 ```
 
 Inputs are drawn from fixed seeds and the returns are committed, so after the packages
