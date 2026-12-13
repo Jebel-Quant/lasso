@@ -27,6 +27,9 @@ points, weights and lambdas can be compared directly. This script does three thi
    ``bldp-2013``  the same code with the paper's all-equal-means hack
                   ``mean[-1] += 1e-5`` switched back on (PyPortfolioOpt ships it
                   commented out; it is a no-op unless every mean is equal);
+   ``bldp-purge-2013`` the shipped code with ``_purge_num_err`` as in the 2013 listing,
+                  which checks only the bounds; PyPortfolioOpt also discards points
+                  whose weights do not sum to one (see below);
    ``bldp-fix-w`` the shipped code with the stale-weight bug fixed (see below);
    ``bldp-fix-wp`` and also with a tolerance in ``_purge_excess`` (see below), so the
                   two bugs are attributed separately from each other and from
@@ -87,8 +90,11 @@ vector ``w[i] = bound`` and then rebuilds the free/blocked split with
 ``_get_matrices``, which reads the blocked weights from ``self.w[-1]``: the
 *previous* turning point, where asset ``i`` still has its old free value. The new
 turning point is solved for the wrong blocked weights, so its budget is off by exactly
-``bound - w_prev[i]``. ``_purge_num_err`` then deletes it as infeasible, and with it a
-true turning point; the next step reads the corrected weight and is right again.
+``bound - w_prev[i]``. PyPortfolioOpt's ``_purge_num_err`` then deletes it, and with it
+a true turning point: usually by the budget check it adds to the 2013 ``purgeNumErr``,
+which checks only the bounds, and by both checks where the point also leaves a bound;
+the next step reads the corrected weight and is right again. ``bldp-purge-2013`` runs
+the 2013 check instead, to show what the listing as published returns.
 Sometimes the trace recovers by removing the asset, re-adding it and removing it
 again at the same lambda (three copies of one point); sometimes the vertex is simply
 lost and the frontier interpolates across it. ``bldp-fix-w`` reads the blocked
@@ -131,7 +137,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # for bldp_gap
 from bldp_gap import CycleError, _bldp_classes, environment
 
-IMPLEMENTATIONS = ["bldp", "bldp-2013", "bldp-fix-w", "bldp-fix-wp", "cvxcla"]
+IMPLEMENTATIONS = ["bldp", "bldp-2013", "bldp-purge-2013", "bldp-fix-w", "bldp-fix-wp", "cvxcla"]
 BLDP = [i for i in IMPLEMENTATIONS if i.startswith("bldp")]
 
 FEAS_TOL = 1e-9
@@ -318,6 +324,34 @@ def _fixed(capped: type, purge_tol: float | None = None) -> type:
     return FixedBLdP
 
 
+def _purge_2013(capped: type) -> type:
+    """The capped BLdP copy with ``_purge_num_err`` as in the 2013 listing.
+
+    Bailey and Lopez de Prado (2013, Snippet 18) delete a turning point only when a
+    weight leaves its bounds by more than ``tol``. PyPortfolioOpt 1.6.0 also deletes it
+    when ``abs(sum(w) - 1) > tol``; this class drops that check and changes nothing else.
+    """
+
+    class Purge2013BLdP(capped):
+        def _purge_num_err(self, tol):
+            i = 0
+            while True:
+                flag = False
+                if i == len(self.w):
+                    break
+                # CHANGED: PyPortfolioOpt first tests abs(sum(self.w[i]) - 1) > tol
+                for j in range(self.w[i].shape[0]):
+                    if self.w[i][j] - self.lB[j] < -tol or self.w[i][j] - self.uB[j] > tol:
+                        flag = True
+                        break
+                if flag is True:
+                    del self.w[i], self.ls[i], self.g[i], self.f[i]
+                else:
+                    i += 1
+
+    return Purge2013BLdP
+
+
 def run(impl: str, p: Problem) -> tuple[np.ndarray, np.ndarray]:
     """Trace the frontier; return (turning-point weights as rows, lambdas with inf first)."""
     mean, cov, lb, ub = p["mean"], p["cov"], p["lb"], p["ub"]
@@ -327,7 +361,11 @@ def run(impl: str, p: Problem) -> tuple[np.ndarray, np.ndarray]:
         if impl == "bldp-2013" and np.all(mean == mean.mean()):
             mean[-1] += 1e-5  # Bailey & Lopez de Prado (2013), Snippet 1
         _, capped = _bldp_classes()
-        cls = {"bldp-fix-w": _fixed(capped), "bldp-fix-wp": _fixed(capped, purge_tol=1e-12)}.get(impl, capped)
+        cls = {
+            "bldp-purge-2013": _purge_2013(capped),
+            "bldp-fix-w": _fixed(capped),
+            "bldp-fix-wp": _fixed(capped, purge_tol=1e-12),
+        }.get(impl, capped)
         cla = cls(mean, cov, weight_bounds=(lb, ub))
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)  # 0/0 inside a singular block
@@ -383,6 +421,11 @@ def validate(p: Problem, weights: np.ndarray, lambdas: np.ndarray) -> dict[str, 
     gap, dist = 0.0, 0.0
     for lam, w in probes:
         w_qp = qp(p, lam)
+        if w_qp.ndim == 0:
+            # Clarabel found no solution at this lambda (a kept point at lambda ~ 1e16 can
+            # ask for one): the probe cannot be confirmed, so the trace is not exact.
+            gap = np.inf
+            continue
         f_qp = objective(p, w_qp, lam)
         gap = max(gap, (objective(p, w, lam) - f_qp) / (1 + abs(f_qp)))
         dist = max(dist, float(np.abs(w - w_qp).max()))
@@ -420,6 +463,10 @@ def min_variance_at(p: Problem) -> Callable[[float | None], float]:
             # solver can fail on; lower the floor by a relative 1e-12 and retry.
             r.value = level - 1e-12 * (1 + abs(level))
             prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+        if w.value is None:
+            # No feasible portfolio reaches this return: the probe lies above the frontier,
+            # as a trace point that breaks the budget can.
+            return float("nan")
         return 0.5 * float(w.value @ p["cov"] @ w.value)
 
     return solve
@@ -447,7 +494,7 @@ def efficient(p: Problem, weights: np.ndarray, lambdas: np.ndarray) -> dict[str,
     excess = 0.0
     for w in probes:
         v_star = solve(float(p["mean"] @ w))
-        excess = max(excess, (var(w) - v_star) / (1 + abs(v_star)))
+        excess = np.inf if np.isnan(v_star) else max(excess, (var(w) - v_star) / (1 + abs(v_star)))
     top = float(p["mean"] @ qp(p, np.inf))
     v_min = solve(None)
     reaches_top = float(p["mean"] @ w_all[0]) >= top - FEAS_TOL * (1 + abs(top))
@@ -589,13 +636,24 @@ def report(env: dict[str, object], results: dict[str, list[dict[str, object]]], 
 
     print()
     print("independent of lambda and of cvxcla: traces that are the efficient frontier (Clarabel), of those finished")
-    print(f"  {'family':15s} " + "".join(f"{i:>14s}" for i in IMPLEMENTATIONS))
+    print(f"  {'family':15s} " + "".join(f"{i:>17s}" for i in IMPLEMENTATIONS))
     for family, rows in results.items():
         cells = []
         for impl in IMPLEMENTATIONS:
             done = [r["verdicts"][impl] for r in rows if "efficient" in r["verdicts"][impl]]
             cells.append(f"{sum(v['efficient'] for v in done)} of {len(done)}")
-        print(f"  {family:15s} " + "".join(f"{c:>14s}" for c in cells))
+        print(f"  {family:15s} " + "".join(f"{c:>17s}" for c in cells))
+
+    print()
+    print("of those, traces that are also feasible: weights within their bounds and summing to one, to 1e-9")
+    print(f"  {'family':15s} " + "".join(f"{i:>17s}" for i in IMPLEMENTATIONS))
+    for family, rows in results.items():
+        cells = []
+        for impl in IMPLEMENTATIONS:
+            done = [r["verdicts"][impl] for r in rows if "efficient" in r["verdicts"][impl]]
+            ok = sum(v["efficient"] and v["infeasibility"] <= FEAS_TOL for v in done)
+            cells.append(f"{ok} of {len(done)}")
+        print(f"  {family:15s} " + "".join(f"{c:>17s}" for c in cells))
 
     print()
     print("cases (all of them with --verbose; otherwise only those not exact everywhere or not agreeing)")
