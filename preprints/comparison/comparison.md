@@ -161,11 +161,7 @@ running from ∞ to 0, and a relative objective gap below 1e-8 everywhere.
      blocked weights from the working vector (`bldp-fix-w`, a two-method subclass)
      makes 52 of the 57 exact as λ-paths, and gives cvxcla's set of portfolios on
      every problem that terminates (56 of 57; the two at κ ≥ 1e14 where cvxcla
-     itself is off are the exceptions in the other direction). This bug is
-     user-visible: the PyPortfolioOpt issue
-     [#750](https://github.com/PyPortfolio/PyPortfolioOpt/issues/750) reports it
-     independently, with `max_sharpe` silently suboptimal in 22 of 300 random
-     problems.
+     itself is off are the exceptions in the other direction).
   2. **A zero-tolerance purge, which loses only λ labels.** `_purge_excess` deletes
      a turning point whenever a later one has a strictly higher `μ'w`. Where `μ'w`
      is flat, rounding makes it rise by about 1e-14. Along an exact trace, though,
@@ -178,8 +174,8 @@ running from ∞ to 0, and a relative objective gap below 1e-8 everywhere.
      λ at which the weights stop being constant. The check here reads the path
      in λ, so it scores this as an error; PyPortfolioOpt's
      public methods never see it. This was first reported here as a bug that
-     deletes true vertices; the reporter of #750 showed otherwise, and the
-     correction is posted there. With a 1e-12 relative tolerance as well
+     deletes true vertices; an independent analysis showed otherwise. With a
+     1e-12 relative tolerance as well
      (`bldp-fix-wp`), 56 of 57 are exact as λ-paths with gaps ≤ 7e-13. The
      remaining case cycles at κ = 1e16.
 
