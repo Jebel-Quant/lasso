@@ -62,10 +62,14 @@
 \newcommand{\srcref}{v3.0.1}
 \newcommand{\srcfile}[2]{\href{\repourl/blob/\srcref/#1}{\texttt{#2}}}
 % \replfile{url-path}{display}: the same for a file of the replication materials, kept
-% with this paper's sources. Pin \replref to this repository's tag at submission time.
+% with this paper's sources in preprints/cla/ and frozen by the tag \replref of this
+% repository. The Makefile reads the tag from here; \repltree spells it out in its
+% display text, so change both together.
 \newcommand{\replurl}{https://github.com/Jebel-Quant/lasso}
-\newcommand{\replref}{main}
+\newcommand{\replref}{cla-mpc-v1}
 \newcommand{\replfile}[2]{\href{\replurl/blob/\replref/preprints/cla/#1}{\texttt{#2}}}
+% \repltree: the folder of the replication materials at that tag.
+\newcommand{\repltree}{\href{\replurl/tree/\replref/preprints/cla}{\nolinkurl{https://github.com/Jebel-Quant/lasso/tree/cla-mpc-v1/preprints/cla}}}
 % \target{name}: one step of the reproduction script, run as
 % `uv run make_figures.py name`.
 \newcommand{\target}[1]{\replfile{make_figures.py}{make\_figures.py~#1}}

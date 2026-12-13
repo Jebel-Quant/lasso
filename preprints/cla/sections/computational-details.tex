@@ -34,8 +34,10 @@ the library.
 
 \paragraph{Reproducing the results.}
 Every figure, table, and number is produced by one script, \code{make\_figures.py},
-which the replication materials of this article hold together with the returns
-snapshot. It is the experiment script of release~2.7.1
+which the replication materials of this article hold together with its locked
+environment, the returns snapshot and the console output of a full run. They are the
+folder \repltree{} of the paper's repository; the tag \code{\replref} freezes them as
+submitted, and its \code{replication/README.md} says how to run them. The script is the experiment script of release~2.7.1
 (\href{\repourl/blob/v2.7.1/experiments/make_figures.py}{\texttt{make\_figures.py}} in the
 \pkg{cvxcla} repository, which no longer carries it), less the timing of the \pkg{PyPortfolioOpt} CLA, which this paper does not
 report and the separate note \citep{schmelzer2026comparison} takes up, and less two
@@ -47,8 +49,8 @@ Gram backend's certificate and timing, the KKT certificate of the largest traces
 wrong-start test of Appendix~\ref{sec:degeneracy}, and the tolerance study of
 Appendix~\ref{sec:guards}; the dense \pkg{OSQP} grid of the release, which this paper
 does not use, is removed. Every step named in the text is run by this script against
-the released package, unchanged; the links on step names point to this script, kept
-with the paper's sources at \url{https://github.com/Jebel-Quant/lasso}. The script declares the versions above as
+the released package, unchanged; the links on step names point to this script at that
+tag. The script declares the versions above as
 inline (PEP~723) metadata, so with \pkg{uv} installed
 \begin{codeblock}
 \begin{codeinput}
