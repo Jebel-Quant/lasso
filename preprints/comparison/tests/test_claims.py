@@ -239,8 +239,10 @@ def _recording(base: type) -> type:
 
 def test_stale_blocked_weights_put_the_lost_point_off_budget_by_the_bound_step() -> None:
     """Section 4, stale blocked weights: the lost turning point misses the budget by
-    exactly u_i - w_prev,i (for example -4.1e-2), and _purge_num_err deletes it as
-    infeasible. Reading the blocked weights from the working vector deletes nothing."""
+    exactly u_i - w_prev,i (for example -4.1e-2), and _purge_num_err deletes it. The
+    first such point is within its bounds, which are all the 2013 purgeNumErr checks, so
+    only the budget check PyPortfolioOpt adds deletes it. Reading the blocked weights from
+    the working vector deletes nothing."""
     _, p = _problems("generic")[_index("generic", 0, "n=25")]
     shipped = _solved(_recording(_capped()), p)
     assert shipped.deleted
@@ -250,8 +252,46 @@ def test_stale_blocked_weights_put_the_lost_point_off_budget_by_the_bound_step()
         moved = np.flatnonzero(((w == p["lb"]) | (w == p["ub"])) & (np.abs(w - prev) > 1e-12))
         assert len(moved) == 1  # one weight was just set to its bound ...
         assert off == pytest.approx(w[moved[0]] - prev[moved[0]], rel=1e-9)  # ... and that step is the error
-    assert shipped.deleted[0][0].sum() - 1.0 == pytest.approx(-4.1e-2, abs=1e-3)
+    first = shipped.deleted[0][0]
+    assert first.sum() - 1.0 == pytest.approx(-4.1e-2, abs=1e-3)
+    assert np.all(first >= p["lb"] - 1e-9) and np.all(first <= p["ub"] + 1e-9)  # only the budget check fires
     assert _solved(_recording(ba._fixed(_capped())), p).deleted == []
+
+
+def test_with_the_2013_cleanup_33_traces_break_the_budget_by_up_to_1() -> None:
+    """Section 4, stale blocked weights: with purgeNumErr as in the 2013 listing, which
+    checks only the bounds, 33 of the 57 traces contain portfolios whose weights do not
+    sum to one, by between 2.0e-4 and 1.0; one more cycles at kappa = 1e16."""
+    off = []
+    for family in WELL_POSED:
+        for t, c in zip(_outcomes(family, "bldp-purge-2013"), _outcomes(family, "cvxcla"), strict=True):
+            if c == "InfeasibleProblemError":
+                continue
+            if isinstance(t, str):
+                assert t == "cycled"
+                continue
+            off.append(float(np.abs(t[0].sum(axis=1) - 1).max()))
+    assert len(off) == 56
+    broken = [x for x in off if x > ba.FEAS_TOL]
+    assert len(broken) == 33
+    assert min(broken) == pytest.approx(2.0e-4, rel=0.05)
+    assert max(broken) == pytest.approx(1.0, abs=1e-6)
+
+
+@pytest.mark.parametrize("family", WELL_POSED)
+def test_with_the_fix_both_clean_ups_return_identical_traces(family: str) -> None:
+    """Section 4, stale blocked weights: the fix corrects the defect under either
+    clean-up, PyPortfolioOpt's or the 2013 one, which then return identical traces."""
+    clean_up_2013 = ba._purge_2013(ba._fixed(_capped()))
+    for (_, p), shipped in zip(_problems(family), _outcomes(family, "bldp-fix-w"), strict=True):
+        try:
+            cla = _solved(clean_up_2013, p)
+        except Exception as exc:  # noqa: BLE001 -- must fail the same way
+            assert isinstance(shipped, str)
+            assert shipped == ("cycled" if isinstance(exc, ba.CycleError) else type(exc).__name__)
+            continue
+        assert not isinstance(shipped, str)
+        assert np.array_equal(np.array([w.ravel() for w in cla.w]), shipped[0])
 
 
 @pytest.mark.parametrize("family", ["generic", "shorting", "binding"])

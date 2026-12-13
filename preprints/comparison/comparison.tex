@@ -133,12 +133,16 @@ of turning points that are kept (Section~\ref{sec:correctness}).
 \paragraph{What is tested.} We run PyPortfolioOpt~1.6.0's \code{CLA}, the
 version of the BLdP code that users install. It is the 2013 code ported from
 Python~2 to Python~3, with minor corrections; we write \emph{BLdP} for both.
+One correction matters here: PyPortfolioOpt's \code{\_purge\_num\_err} also
+discards turning points whose weights do not sum to one, while the 2013
+\code{purgeNumErr} checks only the bounds~\cite[Appendix~A.1]{bailey2013}.
 The two defects of Section~\ref{sec:correctness} are already present in the
 2013 listing: \code{getMatrices} reads the blocked weights from \code{self.w[-1]}
 after \code{solve} has set \code{w[i\_in]=bi\_in}, and \code{purgeExcess}
 compares with \code{mu<mu\_}~\cite[Snippets~5 and~8, Appendix~A.1]{bailey2013}.
-We run the code twice: as shipped, and corrected by the changes of
-Section~\ref{sec:correctness}.
+We run the code as shipped and corrected by the changes of
+Section~\ref{sec:correctness}, and, to show what the first defect does in the
+2013 listing, with the 2013 \code{purgeNumErr} in place of PyPortfolioOpt's.
 
 \paragraph{Contributions.}
 \begin{itemize}
@@ -479,8 +483,9 @@ passes the same check on 55 of the 57, failing two at $\kappa \ge 10^{14}$
 Comparing the two traces in weight space shows what goes wrong. On all 32
 failing problems the shipped code skips turning points of \cvxcla{}'s
 frontier, by between $2.7 \times 10^{-4}$ and $0.13$ in a weight. Every point
-it returns lies on that frontier: the code loses turning points but does not
-add wrong ones. The comparison finds lost turning points on five more
+it returns lies on that frontier: as PyPortfolioOpt~1.6.0 ships it, the code
+loses turning points but does not add wrong ones. Under the 2013 clean-up it
+does add wrong ones (below). The comparison finds lost turning points on five more
 problems, at $\kappa \ge 10^{10}$, where the corrected BLdP code agrees with
 \cvxcla{}. There the skipped corners move the weights by about $0.02$, but
 along near-null directions of $\Sigma$, so the excess variance stays below the
@@ -490,12 +495,14 @@ tolerance of the independent test, which counts these five as efficient.
   \centering
   \small
   \caption{Traces that are the efficient frontier, checked against the
-    solver alone (``efficient''), and, for shipped BLdP, traces that give
-    \cvxcla{}'s set of portfolios.}\label{tab:families}
+    solver alone (``efficient''), and, for BLdP as shipped in
+    PyPortfolioOpt~1.6.0, traces that give \cvxcla{}'s set of portfolios.
+    PyPortfolioOpt's clean-up also checks that the weights sum to one, which
+    the 2013 listing does not (see text).}\label{tab:families}
   \begin{tabular}{lrrrr}
     \toprule
-    & \multicolumn{2}{c}{BLdP as shipped}
-    & \shortstack[r]{BLdP with\\stale-weight fix}
+    & \multicolumn{2}{c}{\shortstack{BLdP as shipped in\\PyPortfolioOpt~1.6.0}}
+    & \shortstack[r]{PyPortfolioOpt~1.6.0\\with stale-weight fix}
     & \cvxcla{} \\
     \cmidrule(lr){2-3}
     Family & efficient & as \cvxcla{} & efficient & efficient \\
@@ -520,10 +527,24 @@ defects. Only the first one loses portfolios.
 the \emph{previous} turning point, where asset $i$ still has its old value. The
 new turning point is solved with the wrong blocked weights, and its budget is
 off by exactly $u_i - w_{\text{prev},i}$ (for example $-4.1 \times 10^{-2}$).
-The method \code{\_purge\_num\_err} then removes it as infeasible, and a true
+PyPortfolioOpt's \code{\_purge\_num\_err} then removes it, and a true
 turning point is lost. All four long-only failures come from this defect.
+
+What removes the point is PyPortfolioOpt's check that the weights sum to one.
+The 2013 \code{purgeNumErr} checks only the bounds, and the stale point
+usually stays within them. Run with the 2013 clean-up in its place, the code
+returns portfolios whose weights do not sum to one on 33 of the 57 problems,
+by between $2.0 \times 10^{-4}$ and $1.0$, and a feasible efficient frontier
+on only 17. Of the 32 problems where the shipped code fails the independent
+check, the 2013 clean-up keeps such a point on 26; on the other six the stale
+point also leaves a bound, and both clean-ups remove it. In the 2013 listing
+the defect therefore returns wrong portfolios; the budget check that
+PyPortfolioOpt added turns them into lost turning points.
+
 Reading the blocked weights from the working vector, a change to two methods,
-makes every frontier the code returns pass the independent check: 56 of the
+fixes the defect under either clean-up, which then return identical traces on
+every problem. It makes every frontier the code returns pass the
+independent check: 56 of the
 57, the last being the cycle at $\kappa = 10^{16}$. That includes the two
 problems at $\kappa \ge 10^{14}$ where \cvxcla{} itself fails
 (Section~\ref{sec:conditioning}). On the other 54 it gives \cvxcla{}'s set of
@@ -648,8 +669,9 @@ backends and constraint classes.
     Criterion & Assessment & Basis \\
     \midrule
     Correctness & \cvxcla{}; BLdP once fixed
-      & Stale blocked weights lose turning points in BLdP; a two-method fix
-        corrects every frontier it returns (Section~\ref{sec:correctness}). \\
+      & Stale blocked weights lose turning points in PyPortfolioOpt~1.6.0 and
+        break the budget under the 2013 clean-up; a two-method fix corrects
+        every frontier the code returns (Section~\ref{sec:correctness}). \\
     Degenerate inputs & \cvxcla{}
       & BLdP raises or truncates the frontier on tied, duplicated and
         rank-deficient problems, many of the errors under Python~3 only
@@ -680,7 +702,10 @@ backends and constraint classes.
 \section{Limitations}\label{sec:limitations}
 
 The code run is the Python~3 port in PyPortfolioOpt~1.6.0. The two defects
-are in the 2013 listing too, but the \code{TypeError}s on degenerate inputs are
+are in the 2013 listing too; with the 2013 clean-up the first returns
+portfolios that miss the budget rather than losing turning points
+(Section~\ref{sec:correctness}), and only that clean-up, not the rest of the
+2013 code, was run. The \code{TypeError}s on degenerate inputs are
 specific to Python~3: there, comparing \code{None} with a number raises
 \code{TypeError}, while under Python~2, where \code{None} compares below every
 number, the 2013 code proceeds; what it then returns was not tested. All
@@ -707,7 +732,9 @@ maintainers and users of both packages.
 \section*{Acknowledgements}
 
 We thank David H. Bailey and Marcos López de Prado for publishing their
-implementation, which made this comparison possible, the maintainers of
+implementation, which made this comparison possible, Marcos López de Prado
+for pointing out that PyPortfolioOpt's clean-up, unlike the 2013 one, checks
+the budget, the maintainers of
 PyPortfolioOpt, and a PyPortfolioOpt user whose independent analysis
 corrected our account of the purge.
 
