@@ -63,12 +63,17 @@ on other machines, and the same conclusions.
 
 ```bash
 make              # all three below
-make test         # the Appendix A listing against cvxcla, and tests/test_scripts.py
+make test         # the Appendix A listing, tests/test_scripts.py and tests/test_claims.py
 make experiments  # every script of the table above, reports in results/ (~25 min)
 make pdf          # comparison.pdf
 ```
 
 `tests/test_scripts.py` exercises the scripts' building blocks on small problems in a
 few seconds. Once uv has cached the dependencies it needs no network:
-`uv run --offline tests/test_scripts.py`. An experiment reruns only when its script,
+`uv run --offline tests/test_scripts.py`. `tests/test_claims.py` checks what the note says: each test
+names a section and asserts its claim on the problems and seeds behind it (the counts of
+Table 3's "as cvxcla" column, how each defect loses or relabels points, the errors on
+degenerate inputs, the cycle at κ = 1e16, the Markowitz–Todd example and the listings),
+in about half a minute. The CVXPY efficiency check and the timings are left to
+`make experiments`. An experiment reruns only when its script,
 or one it imports, is newer than its report in `results/`.
