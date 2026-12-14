@@ -21,6 +21,8 @@ SUPP := supplement/supplement
 supplement: $(SUPP).pdf
 
 $(SUPP).pdf: $(SUPP).tex $(MAIN).pdf figures/degeneracy.pdf
+	@test "$$(grep '^\\newcommand{\\replref}' $(SUPP).tex)" = "$$(grep '^\\newcommand{\\replref}' $(MAIN).tex)" \
+	  || { echo "$(SUPP).tex and $(MAIN).tex name different tags in \\replref" >&2; exit 1; }
 	cd $(dir $(SUPP)) && TEXINPUTS=.:../cls/sn/: $(LATEX) $(LATEXOPTS) $(notdir $(SUPP)).tex >/dev/null
 	cd $(dir $(SUPP)) && TEXINPUTS=.:../cls/sn/: $(LATEX) $(LATEXOPTS) $(notdir $(SUPP)).tex
 	@! grep -q -E 'Reference .* undefined' $(SUPP).log || { echo "$(SUPP): undefined references"; exit 1; }

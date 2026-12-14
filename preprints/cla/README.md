@@ -13,6 +13,7 @@ before the move remains.
 ```
 cla.tex                  main file: preamble and an \input of each section
 sections/                one .tex per section
+supplement/supplement.tex  the supplementary material: the full robustness studies of Appendix B
 refs/references.bib      the BibTeX database
 cls/sn/                  the Springer Nature class (sn-jnl, December 2024) and BibTeX style, bundled
 figures/                 the figure PDFs the paper includes, committed
@@ -29,18 +30,19 @@ replication/output.txt   the output of the full replication run, shipped with th
 make reproduce      # every figure and check, then the PDF and the arXiv source
 make pdf            # cla.pdf only: pdflatex, BibTeX, pdflatex, pdflatex
 make arxiv-check    # package the arXiv source and compile it on its own
-make mpc            # the MPC submission: PDF and the flat LaTeX source
+make supplement     # supplement/supplement.pdf, after the paper (it cites the paper's labels)
+make mpc            # the MPC submission: PDF, supplement and the flat LaTeX source
 ```
 
 `make figures` runs `make_figures.py all`; `make reproduce` runs it, then builds the PDF
 and checks the arXiv source.
 
-`make mpc` builds `mpc-submission/` and `cla-mpc-submission.zip`: `cla.pdf`, the
-LaTeX source tree that `make arxiv` builds, which compiles on its own, and
+`make mpc` builds `mpc-submission/` and `cla-mpc-submission.zip`: `cla.pdf`,
+`supplementary-material.pdf`, the LaTeX source tree that `make arxiv` builds, which compiles on its own, and
 `REPLICATION.txt`. The Springer Nature
 template asks for one `.tex` file; the sections are still `\input`, so flatten them before
 uploading if the submission system insists. The replication materials are not
-bundled: they are this folder at the git tag `cla-mpc-v2`, which the paper cites
+bundled: they are this folder at the git tag `cla-mpc-v3`, which the paper cites
 (`\replref` in `cla.tex`) and `REPLICATION.txt` names. Create and push the tag on
 `main` once this folder is final, before uploading; `make mpc` warns while it is missing. The JSS version of the paper, rejected without review in
 December 2026, is in the git history up to commit `cfdb4f3`.

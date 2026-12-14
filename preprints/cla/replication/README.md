@@ -9,7 +9,7 @@ certificate of the largest traces). `real-frontier` no longer draws a figure, si
 paper uses only its numbers. The paper describes cvxcla 3.0.1, and the script pins it.
 
 The materials are the folder `preprints/cla/` of
-[Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v2`
+[Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v3`
 freezes them as submitted. Paths below are relative to that folder:
 
 ```
@@ -25,7 +25,7 @@ fetch_sp500.py                           how that snapshot was made, for provena
 ## Running
 
 ```sh
-git clone --depth 1 --branch cla-mpc-v2 https://github.com/Jebel-Quant/lasso.git
+git clone --depth 1 --branch cla-mpc-v3 https://github.com/Jebel-Quant/lasso.git
 cd lasso/preprints/cla
 ```
 
