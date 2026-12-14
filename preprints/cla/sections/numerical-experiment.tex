@@ -7,25 +7,16 @@ solve rather than from bookkeeping (Sections~\ref{sec:scaling}--\ref{sec:ranksca
 how it compares with the alternatives, a QP swept over a grid and a parametric QP solver
 (Sections~\ref{sec:clarabel} and~\ref{sec:qpoases}). A real S\&P 500 frontier closes the section
 (Section~\ref{sec:empirical}); further checks are in Appendices~\ref{sec:details} and~\ref{sec:degeneracy}. Timings are
-the median of eleven repetitions up to $n = 160$, where traces are short, and of three
-above, the $6$-minute \pkg{qpOASES} runs at $n=2560$ included (bands span their range),
-each method and size in a freshly spawned interpreter, on the machine of Computational
-details. All methods run with their default threading: the dense backends call a
-multithreaded BLAS, \pkg{OSQP} and \pkg{Clarabel} solve on one thread, and the points
-of a grid are solved one after another. Restricting \pkg{cvxcla} to one BLAS thread as
-well (\code{make\_figures.py threads}) changes its times at $n=640$ by at most $11\%$, so the ratios to
-the grids there stand; at $n=2560$ it leaves the factor backend unchanged and slows the
-dense backend by $1.24\times$ and the incremental one by $1.46\times$, so on one
-thread each the factor backend's advantage over them is larger than reported below
-($43\times$ over the dense backend). Within a run, the repetitions above $n=160$
-agree to within $8\%$ (\pkg{qpOASES} at $n=2560$ to $13\%$). Across three
-complete runs, made one after another on one day, the medians moved by up to $10\%$ for
-\pkg{cvxcla}'s backends (the factor trace at $n=320$ took $63$, $58$ and $63$~ms) and
-by up to $7\%$ for the external solvers (\pkg{qpOASES} at $n=2560$ took $352$, $369$
-and $363$~s). We report the third run,
-which Figure~\ref{fig:scaling} shows, and give the range over the three where a ratio
-the text relies on moved; the ratios are indicative to that extent, and those at small
-$n$ only roughly.
+the median of eleven repetitions up to $n = 160$ and of three above (bands span their
+range), each method and size in a freshly spawned interpreter on the machine of
+Computational details, with each method's default threading: a multithreaded BLAS for
+the dense backends, one thread for \pkg{OSQP} and \pkg{Clarabel}, the points of a grid
+one after another. On one BLAS thread (\code{make\_figures.py threads}) \pkg{cvxcla}'s
+times at $n=640$ change by at most $11\%$, so the ratios to the grids stand, and at
+$n=2560$ the factor backend's advantage over the dense one grows to $43\times$.
+Above $n=160$ repetitions agree to within $13\%$, and the medians of three complete runs
+to within $10\%$; we report the third run, so the ratios are indicative to that extent, and
+those at small $n$ only roughly.
 
 \subsection{Correctness: a reference solver and a KKT certificate}
 \label{sec:exactness}
@@ -277,8 +268,7 @@ problems \pkg{qpOASES} is faster, by a factor of several up to $n=80$, where
 bookkeeping run in \pkg{NumPy}, with no compiled inner loop, which would remove most of
 that overhead); the two meet near
 $n=200$. Beyond that \pkg{qpOASES} takes about $3\times$ as long as the dense backend at
-$n=640$ ($1.7$~s) and $9\times$ at $n=2560$ ($363$~s; $8.8\times$ to $9.0\times$ over the
-three runs).
+$n=640$ ($1.7$~s) and $9\times$ at $n=2560$ ($363$~s).
 
 \subsection[Empirical example: the SP 500 frontier]{Empirical example: the S\&P 500 frontier}
 \label{sec:empirical}
