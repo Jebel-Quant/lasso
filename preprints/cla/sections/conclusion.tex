@@ -8,7 +8,8 @@ singularity guard, reaches $\Sig$ only through the five members of the \code{Qua
 operator protocol. Dense, factor, data-matrix and user-written backends therefore run
 the same loop and return the same turning points. The loop handles box bounds, general
 linear equalities and inequalities, and a gross-exposure cap that the package lifts
-itself; a least-index tie-break makes it terminate provably under standard assumptions;
+itself; a least-index tie-break makes it terminate provably under standard nondegeneracy
+assumptions, which the lift, a singular $\Sig$ and dependent ties do not meet;
 every turning point is checked for feasibility; and an independent KKT certificate,
 which trusts neither the code's partition nor its multipliers, passes on every completed
 trace it was run on, up to $2560$ assets.

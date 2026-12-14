@@ -59,7 +59,10 @@ asset (Section~\ref{sec:scaling}).
 equalities $A w = b$ and inequalities $G w \le h$ (Section~\ref{sec:ineq}) and a
 gross-exposure cap $\lVert w\rVert_1 \le c$ (Section~\ref{sec:leverage}).
 \item \textbf{A tested implementation.} A least-index tie-break makes the trace
-deterministic and provably finite under standard assumptions (Section~\ref{sec:bland});
+deterministic and provably finite under standard nondegeneracy assumptions, a positive
+definite $\Sig$ and linearly independent active constraints (Section~\ref{sec:bland}); the
+gross-exposure lift, a singular $\Sig$ and dependent ties fall outside them and are
+bounded only by an iteration cap (Table~\ref{tab:coverage});
 every turning point is checked for feasibility as it is found, and an independent KKT
 certificate in the replication script certifies thirteen traces, among them the largest
 timed one ($n = 2560$) and the worked example (Section~\ref{sec:exactness}); inputs
