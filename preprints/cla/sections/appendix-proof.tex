@@ -190,13 +190,83 @@ same $\lambda$, which leaves a segment of zero length.
 \paragraph{(iv) Termination.}
 The argument of Appendix~\ref{sec:proof} that leaving is permanent uses only that every
 condition is affine in $\lambda$, so it holds for (L) unchanged. A partition can recur
-only within a tie, and there are finitely many partitions.
+only within a tie, and there are finitely many partitions. It remains to show that the
+walk leaves every tie after finitely many steps.
 
-\paragraph{What is not proved.}
-The least-index argument of Appendix~\ref{sec:proof} does not carry over to ties in
-(L). Its direction problem is not strictly convex in the legs: raising both legs of an
-asset held at zero leaves the objective unchanged. And such ties are common. By
-\eqref{eq:legsum}, when the cap releases, both legs of every asset held at zero have zero
-multipliers at once. Whether the walk leaves every such tie without revisiting a
-partition is open, and it is the one point at which the lifted walk relies on the
-iteration cap.
+Fix a tie $\lambda^\star$. By (iii), every partition visited there has the same solution
+and multipliers at $\lambda^\star$, so the same constraints are tied throughout: tight,
+with a zero multiplier. Only these change status. As in Appendix~\ref{sec:proof}, the
+slope system of a visited partition solves the \emph{direction problem}
+\[
+\min_d\; \tfrac12\, (Pd)\trans \Sig\, (Pd) + \mu\trans P d
+\]
+subject to: the constraints that hold with a nonzero multiplier, and the equality rows,
+as equalities $e\trans d = 0$; the enforced tied constraints as equalities
+$c_t\trans d = 0$; and the legs whose events are dropped fixed at $d_k = 0$. The released
+tied constraints are left out. An event fires at $\lambda^\star$ exactly when a released
+tied constraint has $c_t\trans d > 0$ or an enforced one has a negative multiplier
+(Table~\ref{tab:pivots}).
+
+Call a tied constraint a \emph{unit}, with two states, released and enforced, with one
+exception. The two legs of an asset held at zero whose leg multipliers are both zero form
+one unit with three states: both legs at zero, the long leg free, or the short leg free.
+By (i) both legs are never free. Order the units with the cap first, if it is tied, and
+the others by coordinate; the two legs of an asset are adjacent coordinates. This is the
+code's tie order, so at every step the walk flips the first violated unit in it, ignoring
+dropped events. An idle leg whose live leg has $x^\star_{k'} > 0$ is dropped for the
+whole tie, since $x_{k'}$ cannot reach zero at $\lambda^\star$. Such legs stay fixed and
+are not units.
+
+\emph{A lemma.} Let $Q$ be the direction problem with some constraints fixed, written
+with homogeneous rows ($c_j\trans d \le 0$ or $=0$), and let $c\trans d \le 0$ be one more
+row. Let $Q_R$ be $Q$ without that row and $Q_E$ be $Q$ with $c\trans d = 0$. If $d_R$
+minimizes $Q_R$ and $d_E$ is a KKT point of $Q_E$ with multiplier $\nu$ for $c\trans d = 0$,
+then $\nu < 0$ and $c\trans d_R > 0$ cannot both hold. Indeed, $d_E$ minimizes the
+Lagrangian $\mathcal{L}(d) = f(d) + \nu\, c\trans d + \sum_j \rho_j\, c_j\trans d$, where
+$f$ is the convex objective and $\rho_j \ge 0$ for the inequality rows, and
+$\mathcal{L}(d_E) = f(d_E)$. Since $d_R$ satisfies the rows of $Q$,
+$f(d_R) + \nu\, c\trans d_R \ge \mathcal{L}(d_R) \ge f(d_E)$. And $d_E$ is feasible for
+$Q_R$, so $f(d_R) \le f(d_E)$. Together these give $\nu\, c\trans d_R \ge 0$. In the
+walk's terms: a constraint cannot be violated both when it is released and when it is
+enforced. The lemma needs only convexity.
+
+\emph{No cycle.} Suppose the walk cycles at $\lambda^\star$. Let $t$ be the last unit, in
+the order above, that changes state in the cycle. The units after $t$ keep their states
+throughout. The states of $t$ form a path (released--enforced, or
+short free--both at zero--long free), so in the cycle $t$ crosses some edge $\{a, b\}$
+in both directions. Let $S_1$ be the step where it leaves $a$ for $b$, and $S_2$ the step
+where it leaves $b$ for $a$. At both, $t$ is the first violated unit, so every unit
+before $t$ holds.
+
+At $S_1$ the solution is a KKT point of the convex problem $Q_a$. This is the direction
+problem with the units after $t$ frozen in their states, $t$ frozen in $a$, and the
+units before $t$ as inequalities on both of their legs. Stationarity and the frozen
+constraints hold by construction, and the conditions of the units before $t$ hold. The
+one sign not yet checked is that of a leg held at zero whose event is dropped, the other
+leg of its asset being free. Differentiating \eqref{eq:legsum} gives the slope of its
+multiplier as $2\eta'$, where $\eta'$ is the slope of the cap's, since the free leg's
+reduced gradient is zero along the segment. There are three cases.
+\begin{itemize}
+\item The cap is slack. Then $\eta' = 0$.
+\item The cap holds with a positive multiplier. Then, by \eqref{eq:legsum}, no asset at
+zero has two tied legs, and the leg in question is fixed for the whole tie rather than a
+unit.
+\item The cap is tied. Then it is the first unit. Either $t$ is the cap, so there are no
+units before $t$, or the cap's condition holds at $S_1$: $\eta' \ge 0$ if it is enforced
+and $\eta' = 0$ if it is released.
+\end{itemize}
+In every case $2\eta' \ge 0$, so the solution at $S_1$ is a KKT point of the convex
+$Q_a$, hence a minimizer of it. Likewise, the solution at $S_2$ is a KKT point of $Q_b$.
+
+$Q_a$ and $Q_b$ differ only in the state of $t$. For a two-state unit, one of them is
+$Q_R$ and the other $Q_E$ for the row of $t$. For the three-state unit, the edge joins
+``both at zero'' to one free leg. Both states hold the other leg at zero, and they differ
+only in whether the free leg's bound is enforced, so the same holds with that bound as
+the row. But $t$ is violated at $S_1$ in state $a$ and at $S_2$ in state $b$, which the
+lemma excludes. So the walk does not cycle at $\lambda^\star$. It visits finitely many
+partitions there and leaves after finitely many steps.
+
+The argument uses neither linear independence of the constraints nor a P-matrix. What
+it needs is the cap's precedence in the tie order. With the cap last, a unit before $t$
+could be a leg with a dropped event and a negative multiplier at a moment when the cap,
+not yet reached in the order, is violated.

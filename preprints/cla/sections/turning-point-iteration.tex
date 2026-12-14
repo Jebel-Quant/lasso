@@ -109,7 +109,8 @@ On degenerate problems (tied returns, exchangeable assets, several constraints a
 once) several events can share $\lambda^{\star}$, and a naive rule can cycle. Among all
 events within tolerance of $\lambda^{\star}$ the implementation picks the lowest
 coordinate index, and within it the lowest event column, and flips that coordinate
-alone. Call a partition (free set, blocked bounds, active rows $\Sset$) \emph{valid} at
+alone; under the gross-exposure lift the cap's events come first
+(Section~\ref{sec:leverage}). Call a partition (free set, blocked bounds, active rows $\Sset$) \emph{valid} at
 $\lambda$ when its segment respects the bounds and the inactive rows there and its
 multipliers have the right signs.
 
@@ -167,7 +168,7 @@ optima & as above \\
 Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
 semidefinite & finite frontier; cap \\
 Singular $\Sig$, solved on the null space (Appendix~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
-Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost; cap at ties \\
+Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift} \\
 \bottomrule
 \end{tabular}
 \caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
@@ -209,7 +210,8 @@ asset leaves $w$ unchanged. The loop never meets that singularity. Call a leg
 drops the leave-a-bound events of idle legs, so both legs of an asset are never free
 together. Every free block is then a signed principal submatrix of $\Sig$, served
 through the operator interface without forming $P\trans\Sig P$, and a factor backend
-keeps its Woodbury solve. Dropping these events loses nothing:
+keeps its Woodbury solve. In a tie the cap's events take precedence over every other
+event. Dropping events loses nothing, and the walk is finite:
 
 \begin{proposition}\label{prop:lift}
 Let $\Sig \succ 0$. Start the walk on the lifted problem from a valid partition in which
@@ -223,15 +225,20 @@ $\lambda$;
 (iii) every segment of positive length is optimal for the lifted problem, its image under
 $P$ is the frontier of \eqref{eq:qp} under the cap, and every turning point of that
 frontier is a turning point of the trace; and
-(iv) if the walk leaves every tie after finitely many steps, it reaches $\lambda = 0$
-after finitely many turning points.
+(iv) the walk leaves every tie after finitely many steps, and it reaches
+$\lambda = 0$ after finitely many turning points.
 \end{proposition}
 
 Appendix~\ref{sec:liftproof} gives the proof. It shows that the multiplier of an idle
 leg is $2\eta + \pi$, where $\eta$ is the cap's multiplier and $\pi$ that of the other
 leg's upper bound. That sum can reach zero only where $\eta$ or $\pi$ does, so the idle
-leg's event is always tied with the release of the cap or of the other leg. What (iv)
-leaves open is the same as for Proposition~\ref{prop:termination} outside its
-hypotheses: that the walk leaves every tie without revisiting a partition. Here the
-iteration cap covers it (Table~\ref{tab:coverage}). Appendix~\ref{sec:liftdetail}
-treats two edge cases of the first vertex.
+leg's event is always tied with the release of the cap or of the other leg. The
+argument for (iv) does not use Murty's rule, which fails here: at a tie, raising both
+legs of an asset held at zero leaves the objective unchanged, so the complementarity
+problem of Appendix~\ref{sec:proof} is not a P-matrix one. It shows instead that a
+constraint cannot be violated both when it is released and when it is enforced, and
+applies this to the last constraint in the tie order that a cycle would change. The
+cap's precedence makes that work: a dropped leg's multiplier changes at twice the
+rate of the cap's, so it has the right sign whenever the cap's does. No hypothesis on
+the independence of the constraints is needed. Appendix~\ref{sec:liftdetail} treats
+two edge cases of the first vertex.
