@@ -4,3 +4,5 @@
 
 # The supplementary material is built by `make supplement`, like the paper.
 supplement/*.pdf
+# The listings' printed output, which the paper includes (not hyperref's .out).
+!listings/*.out

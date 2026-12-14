@@ -12,6 +12,13 @@ FIGURES_ARGS := all
 TEST         := true
 include ../Makefile
 
+# The code listings of Sections 5 and 6 are files in listings/, included verbatim with
+# \VerbatimInput (make_figures.py article-code runs them). The arXiv source is flat, so
+# they are copied to its root, where cla.tex looks when listings/ is absent.
+LISTINGS := $(wildcard listings/*.py listings/*.out)
+INCLUDED += $(LISTINGS)
+$(MAIN).pdf $(ARXIV_TARBALL): $(LISTINGS)
+
 # The supplementary material: the full results of the robustness studies that Appendix B
 # summarizes. It cites the paper's labels through xr-hyper, so it is built after the paper
 # and from its own folder, with the bundled class on the search path.
@@ -46,7 +53,8 @@ mpc: $(MAIN).pdf $(SUPP).pdf $(ARXIV_TARBALL)
 	@test -n "$(REPL_TAG)" || { echo "no \\replref in $(MAIN).tex" >&2; exit 1; }
 	printf '%s\n' \
 	  'The replication materials of this article (make_figures.py, its lock file,' \
-	  'custom_backend.py, the S&P 500 returns snapshot and the output of a full run)' \
+	  'the code listings, custom_backend.py, the S&P 500 returns snapshot and the' \
+	  'output of a full run)' \
 	  'are the folder' '' '  $(REPL_URL)' '' \
 	  'of the git tag $(REPL_TAG). replication/README.md there says how to run them.' \
 	  > $(MPC_DIR)/REPLICATION.txt
