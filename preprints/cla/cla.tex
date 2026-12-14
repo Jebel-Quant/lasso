@@ -96,9 +96,10 @@ turning point is checked for feasibility as it is found, an independent
 Karush--Kuhn--Tucker certificate passes on thirteen traces of up to 2560 assets, and
 inputs outside the supported domain stop with an error that names the cause. A
 structured backend pays where the free set is large and the solve dominates: on a
-synthetic factor market of 2560 assets where every asset is free at some point, the
-factor backend traces the frontier about 35 times faster than the dense one in under a
-hundredth of the memory. On a factor model of the S\&P~500, where few assets are free at
+synthetic factor market of 2560 assets where every asset becomes free, the most
+favourable case, the factor backend traces the frontier about 35 times faster than the
+dense one and 6 times faster than an incremental dense trace, in under a hundredth of
+the memory. On a factor model of the S\&P~500, where few assets are free at
 once, the gain is about 1.5 times, and the exact frontier costs an order of magnitude
 less than a serial grid of 100 portfolios from a general solver.
 }

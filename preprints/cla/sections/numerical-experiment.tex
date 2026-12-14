@@ -37,8 +37,9 @@ $32$ of $49$ turning points; it matches to $1.4\times 10^{-12}$. The reference Q
 the cap with auxiliary variables $t \ge \lvert w\rvert$, independently of the lift.
 
 A reference solver only shows that two codes agree; a KKT certificate tests the trace
-itself (\target{validate-kkt}). At three interior points of every segment, and at two
-values of $\lambda$ above the first turning point, the active set is read off the
+itself (\target{validate-kkt}). At three interior points of every segment of nonzero length (a
+tie, several events at one $\lambda$, leaves a segment with no interior, which is
+skipped), and at two values of $\lambda$ above the first turning point, the active set is read off the
 interpolated weights (within $10^{-9}$ of a bound or of $h$), the multipliers are solved
 from stationarity on the free coordinates, and primal feasibility, stationarity, dual
 feasibility and complementary slackness are each measured. Neither the multipliers nor
@@ -120,7 +121,7 @@ from Apple's Accelerate than the factor backend's small ones. This market is the
 since every asset is free at some point. On a rank-$20$ factor model of the S\&P~500
 (Section~\ref{sec:empirical}), where at most $55$ of $494$ assets are free at once, both
 backends trace the same $89$ turning points, the factor backend about $1.5\times$ faster
-($16$ against $24$~ms; \code{make\_figures.py osqp}). On that model's version of the $130/30$ book of
+($16$ against $25$~ms; Section~\ref{sec:empirical}). On that model's version of the $130/30$ book of
 Section~\ref{sec:worked}, whose free set reaches $88$ assets, the factor and dense backends take $88$ and
 $93$~ms for $238$ turning points: there the per-step overhead, not the solve,
 dominates.
@@ -216,7 +217,7 @@ to $10^{-12}$ brings weights and variances to $2\times10^{-5}$ and $4\times10^{-
 $1.1\times$ the time.
 
 On real data the picture changes with the free set. On the rank-$20$ factor model of
-the S\&P~500 (Section~\ref{sec:empirical}), whose free set stays below $56$ of $494$
+the S\&P~500 (Section~\ref{sec:empirical}), whose free set is at most $55$ of $494$
 assets, the factor trace takes $16$~ms for $89$ turning points, while the \pkg{Clarabel}
 grid of $100$ points takes $0.41$~s, $25\times$ as long, with variances off by a relative
 $1.5\times10^{-3}$, and the \pkg{OSQP} grid $1.6$~s, $100\times$ as long, accurate to round-off
