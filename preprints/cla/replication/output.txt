@@ -1,75 +1,73 @@
 # uv run make_figures.py all; uv run custom_backend.py
-# started 2026-12-12 18:51 UTC on Apple M4 Pro, macOS 26.6.2
-
-Installed 34 packages in 261ms
+# started 2026-12-13 18:06 UTC on Apple M4 Pro, macOS 26.6.2
 
 === frontier  ->  Figure 1 (frontier.pdf) ===
 problem                 : 20 assets x 50 days, 5-factor model
 covariance condition no.: 42.1
 turning points          : 21, 20 distinct  (dense and factor agree)
-dense trace  (median)   : 2.8 ms  (0.13 ms/point)
+dense trace  (median)   : 2.7 ms  (0.13 ms/point)
 factor trace (median)   : 3.0 ms  (0.14 ms/point)
-factor speedup          : 0.96x
+factor speedup          : 0.91x
 expected-return range   : [0.4857, 1.1416]
 volatility range        : [0.2639, 2.1181]
 max Sharpe (model units): 2.0821
-wrote /private/tmp/claude-501/s/547816307063/scratchpad/cla-full/figures/frontier.pdf
+wrote figures/frontier.pdf
 [ok] frontier
 
 === scaling  ->  Figure 4 (scaling.pdf), Sections 7.2-7.6 ===
-n=  20  points=  21  dense=     2.5 ms  factor=     2.9 ms  speedup= 0.86x  |F| max=  18 median=  11.0  inverse=      2.3 ms  qpoases=      0.5 ms (21 working-set changes, endpoint gap 1.1e-16)
-        factor form: osqp=      6.4 ms (max |dw| 1.7e-15)  clarabel=     12.3 ms (max |dw| 8.1e-05)  vs cvxcla factor: osqp 2.2x, clarabel 4.2x
+n=  20  points=  21  dense=     2.8 ms  factor=     3.0 ms  speedup= 0.92x  |F| max=  18 median=  11.0  inverse=      2.6 ms  qpoases=      0.2 ms (21 working-set changes, endpoint gap 1.1e-16)
+        factor form: osqp=      5.3 ms (max |dw| 1.7e-15)  clarabel=     13.0 ms (max |dw| 8.1e-05)  vs cvxcla factor: osqp 1.7x, clarabel 4.3x
         factor form, relative return / variance error: osqp 2.8e-16 / 4.4e-15, clarabel 9.9e-06 / 2.1e-04;  iterations per grid point: osqp 51, clarabel 8
-        spread (max-min)/median: dense 5%, factor 5%, inverse 6%, qpoases 187%, osqp-f 112%, clarabel-f 79%
-n=  40  points=  42  dense=     6.2 ms  factor=     5.8 ms  speedup= 1.08x  |F| max=  39 median=  19.5  inverse=      5.9 ms  qpoases=      0.6 ms (42 working-set changes, endpoint gap 2.9e-16)
-        factor form: osqp=     10.1 ms (max |dw| 6.6e-15)  clarabel=     21.6 ms (max |dw| 1.3e-04)  vs cvxcla factor: osqp 1.8x, clarabel 3.7x
+        spread (max-min)/median: dense 5%, factor 11%, inverse 14%, qpoases 786%, osqp-f 13%, clarabel-f 7%
+n=  40  points=  42  dense=     6.5 ms  factor=     6.1 ms  speedup= 1.07x  |F| max=  39 median=  19.5  inverse=      6.5 ms  qpoases=      0.6 ms (42 working-set changes, endpoint gap 2.9e-16)
+        factor form: osqp=     11.0 ms (max |dw| 6.6e-15)  clarabel=     22.3 ms (max |dw| 1.3e-04)  vs cvxcla factor: osqp 1.8x, clarabel 3.7x
         factor form, relative return / variance error: osqp 1.2e-15 / 1.1e-14, clarabel 6.4e-06 / 1.7e-04;  iterations per grid point: osqp 96, clarabel 9
-        spread (max-min)/median: dense 3%, factor 7%, inverse 4%, qpoases 34%, osqp-f 10%, clarabel-f 6%
-n=  80  points=  81  dense=    14.0 ms  factor=    11.3 ms  speedup= 1.24x  |F| max=  78 median=  39.0  inverse=     12.0 ms  qpoases=      3.0 ms (81 working-set changes, endpoint gap 2.9e-16)
-        factor form: osqp=     19.6 ms (max |dw| 8.0e-14)  clarabel=     42.0 ms (max |dw| 3.6e-04)  vs cvxcla factor: osqp 1.7x, clarabel 3.7x
+        spread (max-min)/median: dense 17%, factor 8%, inverse 42%, qpoases 29%, osqp-f 6%, clarabel-f 6%
+n=  80  points=  81  dense=    12.1 ms  factor=    12.3 ms  speedup= 0.99x  |F| max=  78 median=  39.0  inverse=     12.0 ms  qpoases=      2.6 ms (81 working-set changes, endpoint gap 2.9e-16)
+        factor form: osqp=     21.0 ms (max |dw| 8.0e-14)  clarabel=     46.5 ms (max |dw| 3.6e-04)  vs cvxcla factor: osqp 1.7x, clarabel 3.8x
         factor form, relative return / variance error: osqp 1.1e-14 / 8.5e-14, clarabel 4.6e-06 / 7.0e-04;  iterations per grid point: osqp 119, clarabel 10
-        spread (max-min)/median: dense 14%, factor 4%, inverse 2%, qpoases 8%, osqp-f 6%, clarabel-f 12%
-n= 160  points= 159  dense=    31.9 ms  factor=    26.1 ms  speedup= 1.22x  |F| max= 156 median=  80.0  inverse=     25.3 ms  qpoases=     19.0 ms (159 working-set changes, endpoint gap 2.7e-16)
-        factor form: osqp=     62.3 ms (max |dw| 2.7e-14)  clarabel=     86.8 ms (max |dw| 2.0e-04)  vs cvxcla factor: osqp 2.4x, clarabel 3.3x
+        spread (max-min)/median: dense 3%, factor 10%, inverse 20%, qpoases 17%, osqp-f 22%, clarabel-f 3%
+n= 160  points= 159  dense=    31.7 ms  factor=    25.6 ms  speedup= 1.24x  |F| max= 156 median=  80.0  inverse=     25.3 ms  qpoases=     19.2 ms (159 working-set changes, endpoint gap 2.7e-16)
+        factor form: osqp=     67.6 ms (max |dw| 2.7e-14)  clarabel=     92.4 ms (max |dw| 2.0e-04)  vs cvxcla factor: osqp 2.6x, clarabel 3.6x
         factor form, relative return / variance error: osqp 6.0e-15 / 5.2e-14, clarabel 6.7e-06 / 7.0e-04;  iterations per grid point: osqp 236, clarabel 10
-        spread (max-min)/median: dense 10%, factor 3%, inverse 3%, qpoases 6%, osqp-f 7%, clarabel-f 7%
-n= 320  points= 323  dense=   107.1 ms  factor=    61.0 ms  speedup= 1.76x  |F| max= 320 median= 160.0  inverse=     64.9 ms  qpoases=    161.9 ms (323 working-set changes, endpoint gap 2.1e-16)
-        factor form: osqp=    783.4 ms (max |dw| 1.3e-08)  clarabel=    167.8 ms (max |dw| 1.7e-03)  vs cvxcla factor: osqp 12.8x, clarabel 2.8x
+        spread (max-min)/median: dense 14%, factor 9%, inverse 11%, qpoases 7%, osqp-f 4%, clarabel-f 2%
+n= 320  points= 323  dense=   107.0 ms  factor=    63.0 ms  speedup= 1.70x  |F| max= 320 median= 160.0  inverse=     66.7 ms  qpoases=    173.7 ms (323 working-set changes, endpoint gap 2.1e-16)
+        factor form: osqp=    848.5 ms (max |dw| 1.3e-08)  clarabel=    186.1 ms (max |dw| 1.7e-03)  vs cvxcla factor: osqp 13.5x, clarabel 3.0x
         factor form, relative return / variance error: osqp 2.3e-08 / 6.7e-10, clarabel 2.0e-06 / 3.4e-03;  iterations per grid point: osqp 748, clarabel 9
-        spread (max-min)/median: dense 3%, factor 2%, inverse 1%, qpoases 1%, osqp-f 1%, clarabel-f 2%
-n= 640  points= 641  dense=   516.2 ms  factor=   151.1 ms  speedup= 3.42x  |F| max= 640 median= 321.0  inverse=    199.2 ms  qpoases=   1544.8 ms (641 working-set changes, endpoint gap 2.1e-16)
-        factor form: osqp=   3875.5 ms (max |dw| 3.4e-08)  clarabel=    416.0 ms (max |dw| 2.2e-03)  vs cvxcla factor: osqp 25.7x, clarabel 2.8x
+        spread (max-min)/median: dense 3%, factor 8%, inverse 3%, qpoases 0%, osqp-f 1%, clarabel-f 1%
+n= 640  points= 641  dense=   535.1 ms  factor=   147.0 ms  speedup= 3.64x  |F| max= 640 median= 321.0  inverse=    197.8 ms  qpoases=   1665.0 ms (641 working-set changes, endpoint gap 2.1e-16)
+        factor form: osqp=   4147.6 ms (max |dw| 3.4e-08)  clarabel=    423.8 ms (max |dw| 2.2e-03)  vs cvxcla factor: osqp 28.2x, clarabel 2.9x
         factor form, relative return / variance error: osqp 2.1e-08 / 1.4e-10, clarabel 1.0e-06 / 4.3e-03;  iterations per grid point: osqp 1867, clarabel 10
-        spread (max-min)/median: dense 2%, factor 3%, inverse 1%, qpoases 4%, osqp-f 2%, clarabel-f 3%
-n=1280  points=1281  dense=  4380.1 ms  factor=   423.9 ms  speedup=10.33x  |F| max=1280 median= 641.0  inverse=    917.4 ms  qpoases=  14650.8 ms (1281 working-set changes, endpoint gap 1.8e-16)
-        factor form: osqp=   4119.1 ms (max |dw| 9.5e-12)  clarabel=    892.3 ms (max |dw| 7.0e-04)  vs cvxcla factor: osqp 9.7x, clarabel 2.1x
+        spread (max-min)/median: dense 1%, factor 5%, inverse 2%, qpoases 1%, osqp-f 1%, clarabel-f 1%
+n=1280  points=1281  dense=  4499.5 ms  factor=   406.5 ms  speedup=11.07x  |F| max=1280 median= 641.0  inverse=    914.9 ms  qpoases=  15074.9 ms (1281 working-set changes, endpoint gap 1.8e-16)
+        factor form: osqp=   4239.9 ms (max |dw| 9.5e-12)  clarabel=    941.0 ms (max |dw| 7.0e-04)  vs cvxcla factor: osqp 10.4x, clarabel 2.3x
         factor form, relative return / variance error: osqp 1.8e-11 / 2.1e-11, clarabel 1.5e-06 / 1.1e-03;  iterations per grid point: osqp 948, clarabel 12
-        spread (max-min)/median: dense 10%, factor 0%, inverse 2%, qpoases 3%, osqp-f 2%, clarabel-f 2%
-n=2560  points=2561  dense= 38864.4 ms  factor=  1148.1 ms  speedup=33.85x  |F| max=2560 median=1281.0  inverse=   6814.1 ms  qpoases= 347118.4 ms (2561 working-set changes, endpoint gap 2.3e-16)
-        factor form: osqp=  17879.3 ms (max |dw| 3.7e-09)  clarabel=   1853.3 ms (max |dw| 1.7e-03)  vs cvxcla factor: osqp 15.6x, clarabel 1.6x
+        spread (max-min)/median: dense 2%, factor 0%, inverse 1%, qpoases 1%, osqp-f 0%, clarabel-f 1%
+n=2560  points=2561  dense= 41146.2 ms  factor=  1186.7 ms  speedup=34.67x  |F| max=2560 median=1281.0  inverse=   6877.6 ms  qpoases= 363096.4 ms (2561 working-set changes, endpoint gap 2.3e-16)
+        factor form: osqp=  18581.7 ms (max |dw| 3.7e-09)  clarabel=   1866.9 ms (max |dw| 1.7e-03)  vs cvxcla factor: osqp 15.7x, clarabel 1.6x
         factor form, relative return / variance error: osqp 8.3e-10 / 2.9e-09, clarabel 1.0e-06 / 4.1e-03;  iterations per grid point: osqp 2166, clarabel 11
-        spread (max-min)/median: dense 0%, factor 0%, inverse 10%, qpoases 14%, osqp-f 1%, clarabel-f 1%
+        spread (max-min)/median: dense 3%, factor 1%, inverse 8%, qpoases 13%, osqp-f 1%, clarabel-f 1%
 
-at n=2560: incremental inverse is 5.70x the speed of the dense fresh-solve backend; factor/dense = 33.9x
+at n=2560: incremental inverse is 5.98x the speed of the dense fresh-solve backend; factor/dense = 34.7x
 
-dense   exponent p (time ~ n^p): 2.86 over the largest four sizes, 3.15 last doubling
-factor  exponent p (time ~ n^p): 1.42 over the largest four sizes, 1.44 last doubling
-inverse exponent p (time ~ n^p): 2.23 over the largest four sizes, 2.89 last doubling
-qpoases exponent p (time ~ n^p): 3.64 over the largest four sizes, 4.57 last doubling
-osqp-f  exponent p (time ~ n^p): 1.36 over the largest four sizes, 2.12 last doubling
-clar-f  exponent p (time ~ n^p): 1.15 over the largest four sizes, 1.05 last doubling
-at n=20: qpoases/dense = 0.2x, qpoases/factor = 0.2x
+dense   exponent p (time ~ n^p): 2.88 over the largest four sizes, 3.19 last doubling
+factor  exponent p (time ~ n^p): 1.42 over the largest four sizes, 1.55 last doubling
+inverse exponent p (time ~ n^p): 2.23 over the largest four sizes, 2.91 last doubling
+qpoases exponent p (time ~ n^p): 3.63 over the largest four sizes, 4.59 last doubling
+osqp-f  exponent p (time ~ n^p): 1.34 over the largest four sizes, 2.13 last doubling
+clar-f  exponent p (time ~ n^p): 1.11 over the largest four sizes, 0.99 last doubling
+at n=20: qpoases/dense = 0.1x, qpoases/factor = 0.1x
 at n=40: qpoases/dense = 0.1x, qpoases/factor = 0.1x
-at n=80: qpoases/dense = 0.2x, qpoases/factor = 0.3x
+at n=80: qpoases/dense = 0.2x, qpoases/factor = 0.2x
 at n=160: qpoases/dense = 0.6x, qpoases/factor = 0.7x
-at n=320: qpoases/dense = 1.5x, qpoases/factor = 2.7x
-at n=640: qpoases/dense = 3.0x, qpoases/factor = 10.2x
-at n=1280: qpoases/dense = 3.3x, qpoases/factor = 34.6x
-at n=2560: qpoases/dense = 8.9x, qpoases/factor = 302.3x
+at n=320: qpoases/dense = 1.6x, qpoases/factor = 2.8x
+at n=640: qpoases/dense = 3.1x, qpoases/factor = 11.3x
+at n=1280: qpoases/dense = 3.4x, qpoases/factor = 37.1x
+at n=2560: qpoases/dense = 8.8x, qpoases/factor = 306.0x
 
 Clarabel factor-form grid against its tolerance (time; largest weight, return, variance error):
-n= 640  default:   414.3 ms, 2.2e-03, 1.0e-06, 4.3e-03   1e-10:   440.4 ms, 2.0e-04, 9.1e-08, 3.9e-04   1e-12:   457.4 ms, 1.8e-05, 8.4e-09, 3.6e-05   1e-14:   506.1 ms, 1.1e-05, 1.3e-05, 5.1e-06
-n=2560  default:  1861.8 ms, 1.7e-03, 1.0e-06, 4.1e-03   1e-10:  1957.3 ms, 1.5e-04, 9.1e-08, 3.7e-04   1e-12:  2047.4 ms, 9.4e-06, 5.9e-09, 2.4e-05   1e-14:  2353.1 ms, 1.1e-05, 5.9e-05, 1.3e-04
+n= 640  default:   435.5 ms, 2.2e-03, 1.0e-06, 4.3e-03   1e-10:   470.3 ms, 2.0e-04, 9.1e-08, 3.9e-04   1e-12:   491.8 ms, 1.8e-05, 8.4e-09, 3.6e-05   1e-14:   545.9 ms, 1.1e-05, 1.3e-05, 5.1e-06
+n=2560  default:  1875.3 ms, 1.7e-03, 1.0e-06, 4.1e-03   1e-10:  1982.3 ms, 1.5e-04, 9.1e-08, 3.7e-04   1e-12:  2102.0 ms, 9.4e-06, 5.9e-09, 2.4e-05   1e-14:  2404.4 ms, 1.1e-05, 5.9e-05, 1.3e-04
 
 memory: covariance storage and trace working memory (beyond the stored frontier), MiB
 n=  20  dense: storage=    0.00 working=    0.02   factor: storage= 0.002 working=  0.013
@@ -80,16 +78,16 @@ n= 320  dense: storage=    0.78 working=    1.61   factor: storage= 0.027 workin
 n= 640  dense: storage=    3.12 working=    6.35   factor: storage= 0.054 working=  0.249
 n=1280  dense: storage=   12.50 working=   25.19   factor: storage= 0.107 working=  0.457
 n=2560  dense: storage=   50.00 working=  100.37   factor: storage= 0.215 working=  0.844
-wrote /private/tmp/claude-501/s/547816307063/scratchpad/cla-full/figures/scaling.pdf
+wrote figures/scaling.pdf
 [ok] scaling
 
 === rank-scaling  ->  Figure 5 (rank_scaling.pdf), Section 7.4 ===
-K=  20  points= 323  dense=   104.2 ms  factor=    59.5 ms  speedup= 1.75x
-K=  40  points= 334  dense=   105.9 ms  factor=    73.3 ms  speedup= 1.44x
-K=  80  points= 348  dense=   101.6 ms  factor=    76.9 ms  speedup= 1.32x
-K= 160  points= 338  dense=    85.4 ms  factor=    94.0 ms  speedup= 0.91x
-K= 320  points= 303  dense=    83.7 ms  factor=   157.7 ms  speedup= 0.53x
-wrote /private/tmp/claude-501/s/547816307063/scratchpad/cla-full/figures/rank_scaling.pdf
+K=  20  points= 323  dense=   104.2 ms  factor=    61.2 ms  speedup= 1.70x
+K=  40  points= 334  dense=   104.6 ms  factor=    68.5 ms  speedup= 1.53x
+K=  80  points= 348  dense=   100.8 ms  factor=    75.5 ms  speedup= 1.33x
+K= 160  points= 338  dense=    89.1 ms  factor=    93.4 ms  speedup= 0.95x
+K= 320  points= 303  dense=    86.2 ms  factor=   157.6 ms  speedup= 0.55x
+wrote figures/rank_scaling.pdf
 [ok] rank-scaling
 
 === validate-exact  ->  Section 7.1: the frontier against a reference QP ===
@@ -135,11 +133,11 @@ worst discrepancy across scenarios: 1.39e-12  ->  EXACT (matches QP to solver to
 === real-frontier  ->  Section 7.7: the S&P 500 frontier ===
 universe                : 494 assets x 1213 days (2021-07-30 -> 2026-05-29)
 covariance condition no.: 106,037
-dense frontier          : 96 turning points in 25.2 ms (median)
-factor (K=20) approx    : 89 turning points in 16.5 ms (median)
-same rank-20 matrix, dense: 89 turning points in 23.9 ms (median); factor backend 1.45x faster
-last 300 days, no ridge    : dense 81 points in 34.3 ms, Gram 81 points in 42.5 ms (median), max |dw| 2.3e-14
-last 300 days, ridge 1e-05 : dense 81 points in 22.1 ms, Gram 81 points in 21.9 ms (median), max |dw| 2.4e-15
+dense frontier          : 96 turning points in 24.5 ms (median)
+factor (K=20) approx    : 89 turning points in 16.4 ms (median)
+same rank-20 matrix, dense: 89 turning points in 24.8 ms (median); factor backend 1.51x faster
+last 300 days, no ridge    : dense 81 points in 29.6 ms, Gram 81 points in 41.7 ms (median), max |dw| 2.3e-14
+last 300 days, ridge 1e-05 : dense 81 points in 21.0 ms, Gram 81 points in 21.6 ms (median), max |dw| 2.4e-15
 annualised return range : [0.144, 0.892]
 annualised vol range    : [0.103, 0.865]
 max Sharpe (annualised) : 2.672
@@ -152,7 +150,7 @@ max Sharpe: gross 1.30, the ten names 0.044, 47 long, 9 short
 4732 portfolios on the exact frontier
 InfeasibleProblemError: Could not construct a fully invested portfolio
 155 turning points for the long-only book with the same 5% cap
-wrote /private/tmp/claude-501/s/547816307063/scratchpad/cla-full/figures/worked_example.pdf
+wrote figures/worked_example.pdf
 [ok] worked-example
 
 === degeneracy  ->  Appendix B, Figure 6 (degeneracy.pdf) ===
@@ -173,7 +171,7 @@ universe n = 120; singularity guard (cond) = 1e+12
    20    19 completed    29    4.62e+16    2.10e+03    5.35e-16
    15    14 completed    24    1.33e+17    1.15e+03    2.49e-15
 
-wrote /private/tmp/claude-501/s/547816307063/scratchpad/cla-full/figures/degeneracy.pdf
+wrote figures/degeneracy.pdf
 [ok] degeneracy
 
 === tie-degeneracy  ->  Appendix B: tie-heavy stress families ===
@@ -198,15 +196,15 @@ exchangeable pairs               0    0       32        0
 
 === osqp  ->  Sections 7.2 and 7.5: the S&P 500 trace against QP grids ===
 universe                : 494 assets x 1213 days
-cvxcla exact trace      : 96 turning points in 24.7 ms (median)
+cvxcla exact trace      : 96 turning points in 24.4 ms (median)
 free sets, sample covariance  : |F| max 55, median 38 of n = 494
-rank-20 factor model (Section 7.7): 89 turning points in 17.7 ms (median), |F| max 55, median 41
-same rank-20 matrix, dense backend: 89 turning points in 23.7 ms (median); factor backend 1.34x faster
+rank-20 factor model (Section 7.7): 89 turning points in 16.0 ms (median), |F| max 55, median 41
+same rank-20 matrix, dense backend: 89 turning points in 23.7 ms (median); factor backend 1.48x faster
 130/30 book, sample covariance: |F| max 86, median 40 of n = 494
-130/30 book, rank-20 model, dense : 238 turning points in 94.9 ms (median), |F| max 88, median 34
-130/30 book, rank-20 model, factor: 238 turning points in 87.9 ms (median), |F| max 88, median 34
-osqp     grid, factor form : 100 solves in 1617.6 ms (median), 91.6x the factor trace; max|w - w*| = 1.6e-14, relative return / variance error 1.5e-14 / 2.7e-14, 656 iterations per point
-clarabel grid, factor form : 100 solves in 398.1 ms (median), 22.5x the factor trace; max|w - w*| = 9.0e-04, relative return / variance error 1.2e-04 / 1.5e-03, 8 iterations per point
+130/30 book, rank-20 model, dense : 238 turning points in 93.1 ms (median), |F| max 88, median 34
+130/30 book, rank-20 model, factor: 238 turning points in 87.8 ms (median), |F| max 88, median 34
+osqp     grid, factor form : 100 solves in 1618.9 ms (median), 100.9x the factor trace; max|w - w*| = 1.6e-14, relative return / variance error 1.5e-14 / 2.7e-14, 656 iterations per point
+clarabel grid, factor form : 100 solves in 405.2 ms (median), 25.2x the factor trace; max|w - w*| = 9.0e-04, relative return / variance error 1.2e-04 / 1.5e-03, 8 iterations per point
 [ok] osqp
 
 === validate-kkt  ->  Section 7.1, Table 5: the KKT certificate ===
@@ -361,23 +359,23 @@ to OSQP's own solutions, so a large value means the reference, not the trace, is
 
 === threads  ->  Section 7: cvxcla's backends on one BLAS thread ===
 method         n     default    1 thread   ratio
-dense        640     516.9ms     546.9ms    1.06
-inverse      640     197.5ms     167.1ms    0.85
-factor       640     138.8ms     138.9ms    1.00
-dense       2560   38793.6ms   47643.5ms    1.23
-inverse     2560    6579.7ms    9394.9ms    1.43
-factor      2560    1120.7ms    1129.4ms    1.01
+dense        640     537.3ms     533.6ms    0.99
+inverse      640     195.6ms     174.8ms    0.89
+factor       640     145.6ms     143.0ms    0.98
+dense       2560   40096.5ms   49886.5ms    1.24
+inverse     2560    6674.8ms    9745.5ms    1.46
+factor      2560    1169.4ms    1154.7ms    0.99
 [ok] threads
 
 === parallel-grid  ->  Section 7.5: the Clarabel grid on a process pool ===
-synthetic factor market, n=2560         : factor trace   1136.5 ms; Clarabel grid serial   1858.9 ms, on 14 processes    197.0 ms (9.4x; 0.17x the trace)
-S&P 500, rank-20 factor model           : factor trace     15.6 ms; Clarabel grid serial    412.8 ms, on 14 processes     44.7 ms (9.2x; 2.87x the trace)
+synthetic factor market, n=2560         : factor trace   1174.1 ms; Clarabel grid serial   1906.3 ms, on 14 processes    197.9 ms (9.6x; 0.17x the trace)
+S&P 500, rank-20 factor model           : factor trace     15.9 ms; Clarabel grid serial    410.9 ms, on 14 processes     57.0 ms (7.2x; 3.59x the trace)
 [ok] parallel-grid
 
 === blas  ->  Section 7.2: the n=2560 traces and the BLAS they ran on ===
 numpy 2.4.6, BLAS accelerate unknown
-dense  n=2560: 2561 turning points, median 39.370 s (39.243-43.435)
-factor n=2560: 2561 turning points, median 1.171 s (1.167-1.251)
+dense  n=2560: 2561 turning points, median 40.022 s (39.378-40.954)
+factor n=2560: 2561 turning points, median 1.166 s (1.162-1.195)
 factor backend 34x faster
 [ok] blas
 
@@ -401,10 +399,8 @@ factor backend 34x faster
   ok    threads
   ok    parallel-grid
   ok    blas
-uv run make_figures.py all  (exit 0, 60 minutes)
-
 # custom_backend.py
-Installed 4 packages in 42ms
+Installed 2 packages in 3ms
 19 turning points; same as the dense matrix: True
 
-# finished 2026-12-12 20:06 UTC
+# finished 2026-12-13 18:50 UTC
