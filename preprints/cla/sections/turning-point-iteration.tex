@@ -102,31 +102,6 @@ complement is singular, as when several caps bind at once in the same direction.
 each solve the rows are tested, and a dependent set is refused with a
 \code{DegenerateProblemError} at that $\lambda$.
 
-\subsection{Gross-exposure caps}
-\label{sec:leverage}
-
-A cap $\lVert w\rVert_1 \le c$ on gross exposure (under a full budget, $c = 1.3$ is a
-130/30 book) is polyhedral but not a single row of $G$. The code lifts it, as
-\citet{jacobs2005} lift long--short problems under the Regulation~T margin constraint,
-the same cap with $c = 2$. Each asset
-whose box straddles zero is split into a long and a short leg, $w_i = x_i^+ - x_i^-$
-with $x_i^+\in[0,\ub_i]$ and $x_i^-\in[0,-\lb_i]$; a long-only or short-only asset keeps one
-leg, so a long-only problem is not enlarged. With $w = Px$ for the signed
-leg-to-asset map, the cap becomes the one row $\mathbf{1}\trans x \le c$ appended to
-$GP$, the other constraints carry over as $AP$ and $GP$, and the mean becomes
-$P\trans\mu$. The lifted program is an instance of \eqref{eq:qp} with the same
-$\lambda$, traced by the loop above and mapped back through $P$ (validated in
-Section~\ref{sec:exactness}).
-
-The lifted covariance $P\trans\Sig P$ is singular, since raising both legs of one
-asset leaves $w$ unchanged. The loop never meets that singularity: its event search
-never frees both legs of an asset together, so every free block is a signed principal
-submatrix of $\Sig$, served through the operator interface without forming
-$P\trans\Sig P$, and a factor backend keeps its Woodbury solve. That this rule loses no
-turning point is argued in Appendix~\ref{sec:liftdetail}, not proved, and only the
-iteration cap bounds the lifted walk (Table~\ref{tab:coverage}); the appendix also
-treats two edge cases of the first vertex.
-
 \subsection{Anti-cycling and termination}
 \label{sec:bland}
 
@@ -192,7 +167,7 @@ optima & as above \\
 Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
 semidefinite & finite frontier; cap \\
 Singular $\Sig$, solved on the null space (Appendix~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
-Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & finite frontier in $w$; cap \\
+Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost; cap at ties \\
 \bottomrule
 \end{tabular}
 \caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
@@ -211,3 +186,52 @@ against the bounds, $A w = b$ and $G w \le h$ before it is accepted, and the KKT
 certificate of Section~\ref{sec:exactness} checks the traces of Table~\ref{tab:kkt}
 and Appendix~\ref{sec:degeneracy} for optimality.
 Appendix~\ref{sec:degeneracy} lists which test families satisfy the hypotheses.
+
+\subsection{Gross-exposure caps}
+\label{sec:leverage}
+
+A cap $\lVert w\rVert_1 \le c$ on gross exposure (under a full budget, $c = 1.3$ is a
+130/30 book) is polyhedral but not a single row of $G$. The code lifts it, as
+\citet{jacobs2005} lift long--short problems under the Regulation~T margin constraint,
+the same cap with $c = 2$. Each asset
+whose box straddles zero is split into a long and a short leg, $w_i = x_i^+ - x_i^-$
+with $x_i^+\in[0,\ub_i]$ and $x_i^-\in[0,-\lb_i]$; a long-only or short-only asset keeps one
+leg, so a long-only problem is not enlarged. With $w = Px$ for the signed
+leg-to-asset map, the cap becomes the one row $\mathbf{1}\trans x \le c$ appended to
+$GP$, the other constraints carry over as $AP$ and $GP$, and the mean becomes
+$P\trans\mu$. The lifted program is an instance of \eqref{eq:qp} with the same
+$\lambda$, traced by the loop above and mapped back through $P$ (validated in
+Section~\ref{sec:exactness}).
+
+The lifted covariance $P\trans\Sig P$ is singular, since raising both legs of one
+asset leaves $w$ unchanged. The loop never meets that singularity. Call a leg
+\emph{idle} when the other leg of its asset is off its lower bound; the event search
+drops the leave-a-bound events of idle legs, so both legs of an asset are never free
+together. Every free block is then a signed principal submatrix of $\Sig$, served
+through the operator interface without forming $P\trans\Sig P$, and a factor backend
+keeps its Woodbury solve. Dropping these events loses nothing:
+
+\begin{proposition}\label{prop:lift}
+Let $\Sig \succ 0$. Start the walk on the lifted problem from a valid partition in which
+no asset has both legs off zero, and suppose that the active rows stay linearly
+independent on the free legs, which the code checks (Section~\ref{sec:ineq}). Then, in
+exact arithmetic,
+(i) no asset ever has both legs off their lower bound, so every free block is positive
+definite;
+(ii) whenever a dropped event would fire, an event that is not dropped fires at the same
+$\lambda$;
+(iii) every segment of positive length is optimal for the lifted problem, its image under
+$P$ is the frontier of \eqref{eq:qp} under the cap, and every turning point of that
+frontier is a turning point of the trace; and
+(iv) if the walk leaves every tie after finitely many steps, it reaches $\lambda = 0$
+after finitely many turning points.
+\end{proposition}
+
+Appendix~\ref{sec:liftproof} gives the proof. It shows that the multiplier of an idle
+leg is $2\eta + \pi$, where $\eta$ is the cap's multiplier and $\pi$ that of the other
+leg's upper bound. That sum can reach zero only where $\eta$ or $\pi$ does, so the idle
+leg's event is always tied with the release of the cap or of the other leg. What (iv)
+leaves open is the same as for Proposition~\ref{prop:termination} outside its
+hypotheses: that the walk leaves every tie without revisiting a partition. Here the
+iteration cap covers it (Table~\ref{tab:coverage}). Appendix~\ref{sec:liftdetail}
+treats two edge cases of the first vertex.
