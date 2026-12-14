@@ -84,18 +84,17 @@
 \abstract{
 \pkg{cvxcla} is an open-source Python implementation of Markowitz's
 Critical Line Algorithm (CLA), which returns the \emph{entire} mean--variance efficient
-frontier as a finite list of turning points, exact up to floating-point round-off. The turning
+frontier as a finite list of turning points, exact to round-off. The turning
 points are Markowitz's; the package adds an interface to the covariance and a wider
 range of constraints. The algorithm reaches the covariance only through a small
 operator protocol, so a dense matrix, a diagonal-plus-low-rank risk model, a data
-matrix, or a user-written backend can be exchanged without touching the loop, and
-the same covariance yields the same turning points. Box bounds, linear equalities and inequalities, and a
+matrix, or a user-written backend can be exchanged without touching the loop. Box bounds, linear equalities and inequalities, and a
 cap on gross exposure are supported, the last through a lift the package performs
 itself. The walk provably terminates under standard nondegeneracy assumptions, every
 turning point is checked for feasibility as it is found, an independent
 Karush--Kuhn--Tucker certificate passes on thirteen traces of up to 2560 assets, and
-inputs outside the supported domain stop with an error that names the cause. A
-structured backend pays where the free set is large and the solve dominates: on a
+unsupported inputs stop with an error that names the cause. A
+structured backend pays where the free set is large: on a
 synthetic factor market of 2560 assets where every asset becomes free, the most
 favourable case, the factor backend traces the frontier about 35 times faster than the
 dense one and 6 times faster than an incremental dense trace, in under a hundredth of
