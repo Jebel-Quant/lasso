@@ -428,3 +428,24 @@ listings/worked_infeasible.py:
 InfeasibleProblemError: Could not construct a fully invested portfolio
 listings/block_diagonal.py: verbatim in replication/custom_backend.py: True
 [ok] article-code
+
+# uv run make_figures.py existing-cla
+# added 2026-12-14 on the same Apple M4 Pro, after the run of record above, when the
+# step was introduced; the steps above are unchanged
+
+=== existing-cla  ->  Section 7.8: PyPortfolioOpt's CLA on this paper's problems ===
+PyPortfolioOpt          : 1.6.0 (pypfopt.cla.CLA, as shipped)
+both traced from a dense covariance; times are medians over 11 traces (cvxcla) and
+over 11 or, from n = 320, 3 traces (PyPortfolioOpt),
+each measurement in a fresh process; a turning point is on a frontier within 1e-08;
+counts are distinct portfolios (len(cla) - 1 for cvxcla, Section 6.1)
+problem                    cvxcla    PyPortfolioOpt   ratio    missed     extra  verdict
+S&P 500, n=40      28 in     4.2 ms    26 in     31.7 ms    7.5x   1.1e-03   5.0e-16  frontiers differ
+S&P 500, n=494     95 in    27.0 ms    82 in   6104.0 ms  226.4x   2.5e-03   1.4e-15  frontiers differ
+factor, n=20       20 in     2.8 ms    18 in      8.1 ms    2.8x   6.5e-03   6.1e-16  frontiers differ
+factor, n=40       41 in     6.8 ms    41 in     41.5 ms    6.1x   2.6e-15   2.4e-15  same frontier
+factor, n=80       80 in    12.9 ms    80 in    206.4 ms   16.0x   1.1e-14   9.7e-15  same frontier
+factor, n=160     158 in    32.0 ms   157 in   1455.8 ms   45.5x   7.6e-05   2.4e-14  frontiers differ
+factor, n=320     322 in   107.7 ms   322 in  15369.2 ms  142.7x   4.1e-14   8.1e-14  same frontier
+missed: cvxcla's turning points off PyPortfolioOpt's frontier; extra: the reverse
+[ok] existing-cla

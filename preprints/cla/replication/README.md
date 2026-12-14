@@ -1,11 +1,10 @@
 # Replication materials for "cvxcla: an operator-based critical line algorithm for the exact mean–variance frontier"
 
 This script reproduces every figure, table and number in the paper. It is the experiment
-script of cvxcla 2.7.1 (`experiments/make_figures.py` at tag `v2.7.1`), less one
-external timing baseline and two steps (covariance estimators, resampled frontiers) whose
+script of cvxcla 2.7.1 (`experiments/make_figures.py` at tag `v2.7.1`), less two steps (covariance estimators, resampled frontiers) whose
 results the paper does not use, and extended with the steps and checks listed under
-Computational details in the paper (among them `worked-example`, `threads` and the KKT
-certificate of the largest traces). `real-frontier` no longer draws a figure, since the
+Computational details in the paper (among them `existing-cla`, `worked-example`,
+`threads` and the KKT certificate of the largest traces). `real-frontier` no longer draws a figure, since the
 paper uses only its numbers. The paper describes cvxcla 3.0.1, and the script pins it.
 
 The materials are the folder `preprints/cla/` of
@@ -39,6 +38,7 @@ uv run make_figures.py all            # every figure and every check, writes fig
 uv run make_figures.py all --quick    # the same, without the three slow steps
 uv run make_figures.py frontier       # one figure; run with no argument for the list
 uv run make_figures.py article-code   # the paper's code listings, run as printed
+uv run make_figures.py existing-cla   # PyPortfolioOpt's CLA against cvxcla (Section 7.8), ~2 min
 uv run replication/custom_backend.py  # the backend of Section 5.2 against the dense matrix
 ```
 
@@ -71,8 +71,8 @@ the machine and the BLAS. Elsewhere the absolute numbers will differ, but the ra
 between backends should be similar.
 
 `output.txt` is the console output of `make_figures.py all` and `custom_backend.py` for
-the run the paper reports, followed by that of `article-code`, which was added on
-14 December 2026 and run on its own, so that the timings of the run of record stay the
+the run the paper reports, followed by those of `article-code` and `existing-cla`,
+which were added on 14 December 2026 and run on their own on the same machine, so that the timings of the run of record stay the
 ones the paper quotes. The run of record is the third of three complete runs of `all` made one after another
 on 13 December 2026 on that machine. Each took 42 to 43 minutes and every step passed in
 each. Apart from timings, their output is identical. The paper gives the third run's
