@@ -112,8 +112,10 @@ We do \emph{not} claim the fastest solve: on small problems \pkg{qpOASES} is fas
 factorizations (Section~\ref{sec:baseline}), and on a factor model whose free set grows
 to every asset an interior-point solver returns a grid of $100$ approximate frontier
 portfolios at a similar cost, and in parallel faster (Section~\ref{sec:clarabel}). The
-claim is an exact and complete frontier at no more than the cost of a grid; on the
-S\&P~500, with few assets free at once, the grid costs an order of magnitude more.
+claim is an exact and complete frontier at about the cost of a serial grid of $100$
+portfolios where the free set is large; on the S\&P~500, with few assets free at once,
+the serial grid costs an order of magnitude more, and a parallel one more than three
+times as much.
 
 The package \citep{cvxcla}\footnote{\href{\repourl}{\texttt{github.com/cvxgrp/cvxcla}}}
 is built around the class \code{CLA} in \srcfile{src/cvxcla/cla.py}{src/cvxcla/cla.py},
