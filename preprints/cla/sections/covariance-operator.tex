@@ -149,7 +149,8 @@ frontier of the approximation, which is a different frontier
 \label{sec:gram}
 A sample covariance is a Gram matrix: for the column-centred returns
 $X_c\in\R^{T\times n}$, $\Sig = X_c\trans X_c/(T-1)$. \code{GramCovariance} implements
-the protocol straight from $X_c$ in $O(Tn)$ storage. When $T<n$ the matrix is singular,
+the protocol straight from $X_c$ in $O(Tn)$ storage; \citet{jacobs2005} note a fast CLA
+for historical covariances with more securities than periods. When $T<n$ the matrix is singular,
 and once the free set outgrows the data rank the free block is singular too; the active
 rows still hold it on their null space, where it is solved (Appendix~\ref{sec:degeneracy});
 Proposition~\ref{prop:termination} assumes $\Sig \succ 0$, so for such a trace only the
