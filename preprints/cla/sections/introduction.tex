@@ -70,12 +70,17 @@ outside the supported domain are declined with an error that names the cause
 (Section~\ref{sec:errors}); and one script regenerates every figure and number.
 \end{enumerate}
 Table~\ref{tab:compare} sets these capabilities against the software a user would
-otherwise reach for. The R package \pkg{CLA} \citep{rcla}, an open
-implementation of the CLA itself, covers box bounds and one budget row on a dense
-covariance.
+otherwise reach for. The open implementations of the CLA itself, the R package
+\pkg{CLA} \citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, cover box bounds and
+one budget row on a dense covariance, as does the \pkg{MATLAB} package of
+\citet{niedermayer2007}, which wraps compiled Fortran and was available from the authors
+on request. The large-scale methods of \citet{perold1984}, \citet{stein2008} and
+\citet{hirschberger2010} have, as far as we could find, no public implementation, and
+general linear constraints are treated by \citet{markowitz2000}. To our knowledge no
+other openly available CLA accepts a gross-exposure cap or takes the covariance as an
+exchangeable operator.
 The \code{CLA} of \pkg{PyPortfolioOpt} \citep{pyportfolioopt}, derived from the
-open-source implementation of \citet{bailey2013} and with the same scope, is
-compared with \pkg{cvxcla} in a separate note \citep{schmelzer2026comparison}, on the
+open-source implementation of \citet{bailey2013}, is compared with \pkg{cvxcla} in a separate note \citep{schmelzer2026comparison}, on the
 turning points both return, their speed, and how each handles degenerate inputs;
 Section~\ref{sec:existing} summarizes its findings.
 
@@ -90,6 +95,7 @@ Section~\ref{sec:existing} summarizes its findings.
 Software & Output & Covariance & Constraints & Gross cap \\
 \hline
 \pkg{CLA} (R) & turning points & dense matrix & box bounds, one budget row & no \\
+\pkg{PyPortfolioOpt} & turning points & dense matrix & box bounds, one budget row & no \\
 QP over a $\lambda$ grid & one portfolio per grid point & as the solver accepts it & any convex & reformulated \\
 \pkg{qpOASES} via \pkg{CasADi} & path followed, endpoint returned & matrix & general linear & reformulated \\
 \pkg{cvxcla} & every turning point & any operator & box bounds, $Aw=b$, $Gw\le h$ & native lift \\
