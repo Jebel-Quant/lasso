@@ -8,6 +8,7 @@
 #     "matplotlib==3.11.0",
 #     "numpy==2.4.6",
 #     "osqp==1.1.3",
+#     "pyportfolioopt==1.6.0",
 #     "pandas==3.0.3",
 #     "pyarrow==24.0.0",
 #     "scipy==1.17.1",
@@ -24,8 +25,8 @@ the frozen snapshot ``sp500_pct_returns.parquet`` in ``data/`` beside this scrip
 deterministically and offline.
 
 This is the experiment script of cvxcla 2.7.1 (``experiments/make_figures.py`` at tag
-v2.7.1), less the PyPortfolioOpt timing baseline, which the paper does not report, and
-extended for the paper: the worked example of Section 6.4 (``worked-example``), the
+v2.7.1), extended for the paper: a comparison with PyPortfolioOpt's CLA on the paper's
+problems (``existing-cla``), the worked example of Section 6.4 (``worked-example``), the
 factor-form grids, the drift of the incremental backend (``validate-incremental``), the
 single-thread timings (``threads``), the KKT certificate of the largest traces, and the extended tolerance study.
 
@@ -53,6 +54,8 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
   * ``degeneracy``      -- Appendix B, Figure 6: the degeneracy boundary (degeneracy.pdf).
   * ``tie-degeneracy``  -- Appendix B: the tie-heavy stress families (no figure).
   * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
+  * ``existing-cla``    -- Section 7.8: PyPortfolioOpt's CLA against cvxcla on the paper's
+    long-only problems (no figure).
   * ``validate-kkt``    -- Section 7.1, Table 5: the KKT certificate (no figure).
   * ``validate-scaling`` -- Appendix A.1: invariance under a change of units, and the
     sensitivity of the trace to the slope floor (no figure).
@@ -71,14 +74,14 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
   * ``blas``            -- Section 7.2: the n=2560 dense and factor traces, with the BLAS
     they ran on; run under Linux for the OpenBLAS comparison (no figure).  SLOW.
   * ``figures``         -- all five figures.
-  * ``checks``          -- all fifteen numerical checks.
+  * ``checks``          -- all sixteen numerical checks.
   * ``all``             -- every figure and every check.
 
 Beyond ``cvxcla`` itself the steps need a few third-party packages: ``matplotlib`` (all
 figures), ``pandas``/``pyarrow`` (the S&P 500 data), ``osqp`` (the reference QP and the
 warm-started grid baseline), ``casadi`` (the qpOASES parametric QP solver, an external
 baseline in ``scaling``), ``scipy`` (sparse
-matrices). All are pinned in this
+matrices), ``pyportfolioopt`` (the CLA compared in ``existing-cla``). All are pinned in this
 script's inline (PEP 723) metadata, so ``uv run`` provisions them automatically. A step
 whose optional dependency is missing, or which raises, is reported and skipped rather
 than aborting the whole run.
@@ -1205,6 +1208,140 @@ def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared run
         )
     except Exception as exc:  # noqa: BLE001 - a release before 2.6.0 declines it
         print(f"short window W={_REAL_SHORT_WINDOW}     : rank(S)={rank} < N={n}, declined: {type(exc).__name__}")
+
+
+# ======================================================================================
+# Check: existing-cla (Section 7.8: PyPortfolioOpt's CLA on this paper's problems)
+# ======================================================================================
+# PyPortfolioOpt 1.6.0 ships the CLA of Bailey and Lopez de Prado (2013), the open CLA
+# most practitioners use. It accepts box bounds with an implied budget on a dense
+# covariance, so it is run on the long-only problems of this paper: the 40- and
+# 494-asset S&P 500 problems (Sections 7.1 and 7.7) and the seed-7 factor markets of
+# Figure 4 up to n = 320, each as a dense matrix. The comparison note
+# (schmelzer2026comparison) studies the same code in depth; this step reproduces its
+# headline on this paper's problems, inside this paper's replication materials.
+_EXISTING_SIZES = (20, 40, 80, 160, 320)
+_EXISTING_SP500 = (40, 494)
+_EXISTING_TIMEOUT = 600.0  # seconds per trace; PyPortfolioOpt's loop has no iteration cap
+_EXISTING_TOL = 1e-8  # max-norm distance below which a turning point lies on a frontier
+
+
+def _existing_problem(key: str) -> tuple[np.ndarray, np.ndarray]:
+    """Return (mean, dense covariance) of one comparison problem."""
+    kind, size = key.split("-")
+    n = int(size)
+    if kind == "sp500":
+        import pandas as pd
+
+        r = pd.read_parquet(DATA).iloc[:, :n].to_numpy()
+        return r.mean(axis=0), np.cov(r, rowvar=False)
+    dense, _, problem = _scale_make_problem(np.random.default_rng(_SCALE_SEED), n, _SCALE_N_FACTORS)
+    return problem["mean"], dense
+
+
+def _existing_trace(impl: str, mean: np.ndarray, cov: np.ndarray) -> np.ndarray:
+    """Trace the frontier; return its turning points as rows, from lambda = inf down."""
+    n = len(mean)
+    if impl == "cvxcla":
+        cla = CLA(mean=mean, covariance=cov, **_real_problem(n))
+        return np.array([tp.weights for tp in cla.turning_points])
+    import warnings
+
+    from pypfopt.cla import CLA as PyPortfolioOptCLA
+
+    cla = PyPortfolioOptCLA(mean, cov, weight_bounds=(0, 1))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        cla._solve()  # noqa: SLF001 - the full list of turning points, as the comparison note reads it
+    lambdas = np.array([np.inf if lam is None else float(lam) for lam in cla.ls])
+    weights = np.array([np.asarray(w, dtype=float).ravel() for w in cla.w])
+    return weights[np.argsort(-lambdas, kind="stable")]
+
+
+def _existing_measure(impl: str, key: str, queue: object) -> None:
+    """Worker: trace once to warm up, then time repeated traces; put the result on queue."""
+    mean, cov = _existing_problem(key)
+    try:
+        points = _existing_trace(impl, mean, cov)
+        times = []
+        # cvxcla's traces are cheap, so they are timed 11 times at every size for a stable
+        # median; PyPortfolioOpt's take seconds at the larger sizes and keep the scaling rule.
+        repeats = _SCALE_REPEATS_SMALL if impl == "cvxcla" else _scale_repeats(len(mean))
+        for _ in range(repeats):
+            start = time.perf_counter()
+            _existing_trace(impl, mean, cov)
+            times.append(time.perf_counter() - start)
+    except Exception as exc:  # noqa: BLE001 - a raised error is a result
+        queue.put({"status": type(exc).__name__})
+        return
+    queue.put({"status": "ok", "points": points, "median": float(np.median(times))})
+
+
+def _existing_fresh(impl: str, key: str) -> dict:
+    """Run one measurement in a freshly spawned interpreter, with a timeout."""
+    import multiprocessing
+    import queue as queue_module
+
+    ctx = multiprocessing.get_context("spawn")
+    results = ctx.Queue()
+    proc = ctx.Process(target=_existing_measure, args=(impl, key, results))
+    proc.start()
+    try:
+        return results.get(timeout=_EXISTING_TIMEOUT * (1 + _scale_repeats(int(key.split("-")[1]))))
+    except queue_module.Empty:
+        return {"status": "timeout"}
+    finally:
+        proc.terminate()
+        proc.join()
+
+
+def _existing_distinct(points: np.ndarray) -> np.ndarray:
+    """Drop turning points that repeat the previous portfolio (to max-norm 1e-12)."""
+    keep = np.r_[True, np.abs(np.diff(points, axis=0)).max(axis=1) > 1e-12]
+    return points[keep]
+
+
+def _existing_off_frontier(points: np.ndarray, vertices: np.ndarray) -> float:
+    """Largest max-norm distance from any of points to the polyline through vertices."""
+    if len(vertices) == 1:
+        return float(np.abs(points - vertices[0]).max())
+    a, d = vertices[:-1], np.diff(vertices, axis=0)
+    dd = np.einsum("kj,kj->k", d, d)
+    worst = 0.0
+    for p in points:
+        t = np.divide(np.einsum("kj,kj->k", p - a, d), dd, out=np.zeros_like(dd), where=dd > 0)
+        foot = a + np.clip(t, 0.0, 1.0)[:, None] * d
+        worst = max(worst, float(np.abs(p - foot).max(axis=1).min()))
+    return worst
+
+
+def check_existing_cla(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
+    """Time PyPortfolioOpt's CLA against cvxcla's dense backend and compare frontiers (Section 7.8)."""
+    import importlib.metadata
+
+    print(f"PyPortfolioOpt          : {importlib.metadata.version('pyportfolioopt')} (pypfopt.cla.CLA, as shipped)")
+    print("both traced from a dense covariance; times are medians over 11 traces (cvxcla) and")
+    print("over 11 or, from n = 320, 3 traces (PyPortfolioOpt),")
+    print(f"each measurement in a fresh process; a turning point is on a frontier within {_EXISTING_TOL:g};")
+    print("counts are distinct portfolios (len(cla) - 1 for cvxcla, Section 6.1)")
+    print(f"{'problem':<17}{'cvxcla':>16}{'PyPortfolioOpt':>18}{'ratio':>8}{'missed':>10}{'extra':>10}  verdict")
+    keys = [f"sp500-{n}" for n in _EXISTING_SP500] + [f"synthetic-{n}" for n in _EXISTING_SIZES]
+    for key in keys:
+        ours, theirs = _existing_fresh("cvxcla", key), _existing_fresh("pypfopt", key)
+        label = key.replace("sp500-", "S&P 500, n=").replace("synthetic-", "factor, n=")
+        cell = f"{len(_existing_distinct(ours['points'])):>4} in {ours['median'] * 1e3:7.1f} ms"
+        if theirs["status"] != "ok":
+            print(f"{label:<17}{cell:>16}{theirs['status']:>18}  raised or did not finish")
+            continue
+        mine, other = _existing_distinct(ours["points"]), _existing_distinct(theirs["points"])
+        missed = _existing_off_frontier(mine, other)  # cvxcla's points off PyPortfolioOpt's frontier
+        extra = _existing_off_frontier(other, mine)  # PyPortfolioOpt's points off cvxcla's frontier
+        verdict = "same frontier" if max(missed, extra) <= _EXISTING_TOL else "frontiers differ"
+        print(
+            f"{label:<17}{cell:>16}{len(other):>6} in {theirs['median'] * 1e3:8.1f} ms"
+            f"{theirs['median'] / ours['median']:>7.1f}x{missed:>10.1e}{extra:>10.1e}  {verdict}"
+        )
+    print("missed: cvxcla's turning points off PyPortfolioOpt's frontier; extra: the reverse")
 
 
 # ======================================================================================
@@ -2812,6 +2949,7 @@ class Target(enum.StrEnum):
     degeneracy = "degeneracy"
     tie_degeneracy = "tie-degeneracy"
     osqp = "osqp"
+    existing_cla = "existing-cla"
     validate_kkt = "validate-kkt"
     validate_scaling = "validate-scaling"
     validate_projection = "validate-projection"
@@ -2841,6 +2979,7 @@ STEPS: list[Step] = [
     Step(Target.degeneracy, "Appendix B, Figure 6 (degeneracy.pdf)", figure_degeneracy, False),
     Step(Target.tie_degeneracy, "Appendix B: tie-heavy stress families", check_tie_degeneracy, False),
     Step(Target.osqp, "Sections 7.2 and 7.5: the S&P 500 trace against QP grids", check_osqp, False),
+    Step(Target.existing_cla, "Section 7.8: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),
     Step(Target.validate_kkt, "Section 7.1, Table 5: the KKT certificate", check_validate_kkt, False),
     Step(Target.validate_scaling, "Appendix A.1: units and the slope floor", check_validate_scaling, False),
     Step(Target.validate_projection, "Appendix B: feasibility corrections", check_validate_projection, False),
@@ -2869,6 +3008,7 @@ _CHECK_TARGETS = [
     Target.real_frontier,
     Target.tie_degeneracy,
     Target.osqp,
+    Target.existing_cla,
     Target.validate_kkt,
     Target.validate_scaling,
     Target.validate_projection,
@@ -2927,7 +3067,7 @@ def _expand(target: Target, quick: bool) -> list[Step]:
 _DESCRIPTIONS: dict[Target, str] = {
     **{step.target: step.artefact for step in STEPS},
     Target.figures: "all five figures",
-    Target.checks: "all fifteen numerical checks",
+    Target.checks: "all sixteen numerical checks",
     Target.all: "every figure and every check",
 }
 
