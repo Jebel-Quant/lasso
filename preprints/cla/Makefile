@@ -12,8 +12,23 @@ FIGURES_ARGS := all
 TEST         := true
 include ../Makefile
 
-# The MPC submission: the PDF, the LaTeX source (the arXiv tree, which compiles on its
-# own) and REPLICATION.txt. The replication materials are not copied: they are this
+# The supplementary material: the full results of the robustness studies that Appendix B
+# summarizes. It cites the paper's labels through xr-hyper, so it is built after the paper
+# and from its own folder, with the bundled class on the search path.
+SUPP := supplement/supplement
+
+.PHONY: supplement
+supplement: $(SUPP).pdf
+
+$(SUPP).pdf: $(SUPP).tex $(MAIN).pdf figures/degeneracy.pdf
+	@test "$$(grep '^\\newcommand{\\replref}' $(SUPP).tex)" = "$$(grep '^\\newcommand{\\replref}' $(MAIN).tex)" \
+	  || { echo "$(SUPP).tex and $(MAIN).tex name different tags in \\replref" >&2; exit 1; }
+	cd $(dir $(SUPP)) && TEXINPUTS=.:../cls/sn/: $(LATEX) $(LATEXOPTS) $(notdir $(SUPP)).tex >/dev/null
+	cd $(dir $(SUPP)) && TEXINPUTS=.:../cls/sn/: $(LATEX) $(LATEXOPTS) $(notdir $(SUPP)).tex
+	@! grep -q -E 'Reference .* undefined' $(SUPP).log || { echo "$(SUPP): undefined references"; exit 1; }
+
+# The MPC submission: the PDF, the supplementary material, the LaTeX source (the arXiv
+# tree, which compiles on its own) and REPLICATION.txt. The replication materials are not copied: they are this
 # folder at the git tag the paper cites (\replref in cla.tex), and REPLICATION.txt says
 # where. Create and push that tag on main before uploading.
 MPC_DIR  := mpc-submission
@@ -22,10 +37,11 @@ REPL_TAG := $(shell sed -n 's/^\\newcommand{\\replref}{\(.*\)}$$/\1/p' $(MAIN).t
 REPL_URL := https://github.com/Jebel-Quant/lasso/tree/$(REPL_TAG)/preprints/cla
 
 .PHONY: mpc
-mpc: $(MAIN).pdf $(ARXIV_TARBALL)
+mpc: $(MAIN).pdf $(SUPP).pdf $(ARXIV_TARBALL)
 	rm -rf $(MPC_DIR) $(MPC_ZIP)
 	mkdir -p $(MPC_DIR)
 	cp $(MAIN).pdf $(MPC_DIR)/
+	cp $(SUPP).pdf $(MPC_DIR)/supplementary-material.pdf
 	cp -R $(ARXIV_SRC) $(MPC_DIR)/source
 	@test -n "$(REPL_TAG)" || { echo "no \\replref in $(MAIN).tex" >&2; exit 1; }
 	printf '%s\n' \

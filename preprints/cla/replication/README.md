@@ -9,7 +9,7 @@ certificate of the largest traces). `real-frontier` no longer draws a figure, si
 paper uses only its numbers. The paper describes cvxcla 3.0.1, and the script pins it.
 
 The materials are the folder `preprints/cla/` of
-[Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v2`
+[Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v3`
 freezes them as submitted. Paths below are relative to that folder:
 
 ```
@@ -25,7 +25,7 @@ fetch_sp500.py                           how that snapshot was made, for provena
 ## Running
 
 ```sh
-git clone --depth 1 --branch cla-mpc-v2 https://github.com/Jebel-Quant/lasso.git
+git clone --depth 1 --branch cla-mpc-v3 https://github.com/Jebel-Quant/lasso.git
 cd lasso/preprints/cla
 ```
 
@@ -63,4 +63,14 @@ between backends should be similar.
 the run the paper reports, the third of three complete runs of `all` made one after another
 on 13 December 2026 on that machine. Each took 42 to 43 minutes and every step passed in
 each. Apart from timings, their output is identical. The paper gives the third run's
-timings, and the range over the three where a ratio it relies on moved.
+timings, and the range over the three only for the factor backend's speed-up at
+n = 2560 (33.9, 35.6 and 34.7 times the dense backend).
+
+The paper summarizes the variability in one sentence; in full: above n = 160 the
+repetitions within a run agree to within 8% (qpOASES at n = 2560 to 13%). Across the
+three runs the medians at n >= 320 moved by up to 10% for cvxcla's backends (the factor
+trace at n = 320 took 63, 58 and 63 ms) and by up to 7% for the external solvers
+(qpOASES at n = 2560 took 352, 369 and 363 s, 8.8 to 9.0 times the dense trace; the
+Clarabel grid 1.87 to 1.88 s). On one BLAS thread (`threads`) the times at n = 640
+change by at most 11%; at n = 2560 the factor backend is unchanged, the dense backend
+1.24 times and the incremental one 1.46 times slower than on all threads.
