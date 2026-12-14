@@ -1,4 +1,4 @@
-# Replication materials for "cvxcla: An Operator-Based Critical Line Algorithm in Python"
+# Replication materials for "cvxcla: an operator-based critical line algorithm for the exact mean–variance frontier"
 
 This script reproduces every figure, table and number in the paper. It is the experiment
 script of cvxcla 2.7.1 (`experiments/make_figures.py` at tag `v2.7.1`), less one

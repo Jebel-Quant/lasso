@@ -17,9 +17,9 @@ path, each with its LaTeX source and the code and data behind it.
   identity run the other way, computing constrained-LASSO paths with
   an unmodified CLA, and one script that reproduces every figure and number. See
   [`preprints/constrained_lasso/README.md`](preprints/constrained_lasso/README.md).
-- [`preprints/cla/`](preprints/cla) — *`cvxcla`: An Operator-Based Critical Line
-  Algorithm in Python*, the software paper for the Journal of Statistical
-  Software, moved here from
+- [`preprints/cla/`](preprints/cla) — *`cvxcla`: an operator-based critical line
+  algorithm for the exact mean–variance frontier*, the software paper for
+  Mathematical Programming Computation, moved here from
   [`Jebel-Quant/homotopy`](https://github.com/Jebel-Quant/homotopy). It is built from the
   journal's class and a BibTeX bibliography, and its figures are committed rather than
   drawn in CI. See [`preprints/cla/README.md`](preprints/cla/README.md).
