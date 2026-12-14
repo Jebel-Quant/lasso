@@ -19,8 +19,8 @@ factor backend traces the frontier about $35$ times faster than the dense one an
 $6$ times faster than the incremental dense backend, in under $1$~MiB of working memory,
 and an interior-point grid of $100$ portfolios on the same factor form costs about as
 much, accurate only to its tolerance. On the S\&P~500, where few assets are free at
-once, the gain over the dense backend is about $1.5\times$, and the same grid takes more
-than twenty times as long as the exact trace.
+once, the gain over the dense backend is about $1.5\times$, and the same grid, run serially, takes
+more than twenty times as long as the exact trace.
 
 Two limitations remain. Below about $200$ assets the per-step overhead of
 Python dominates, about $0.13$ to $0.15$~ms per turning point ($20$ to $80$ assets), and
