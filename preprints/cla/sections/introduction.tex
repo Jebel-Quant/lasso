@@ -105,8 +105,8 @@ QP over a $\lambda$ grid & one portfolio per grid point & as the solver accepts 
 \pkg{cvxcla} & every turning point & any operator & box bounds, $Aw=b$, $Gw\le h$ & native lift \\
 \hline
 \end{tabular}
-\caption{What each route to the mean--variance frontier delivers, as used in
-Section~\ref{sec:experiment}. ``Gross cap'' is $\lVert w\rVert_1 \le c$; ``reformulated''
+\caption{What each route to the mean--variance frontier delivers. Section~\ref{sec:experiment}
+compares all but the R package. ``Gross cap'' is $\lVert w\rVert_1 \le c$; ``reformulated''
 means the user adds auxiliary variables, ``native lift'' that \pkg{cvxcla} does it
 (Section~\ref{sec:leverage}). \pkg{qpOASES} passes the same turning points but
 \pkg{CasADi} does not expose them.}

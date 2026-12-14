@@ -56,15 +56,16 @@ certificate reports as a stationarity or dual-feasibility residual.
 \subsection{The gross-exposure lift}
 \label{sec:liftdetail}
 
-Both legs of an asset are never free together on the path. Write $g_i$ for the $i$-th
+The event search never frees both legs of an asset together. The reduced gradients
+show why the rule should lose no turning point. Write $g_i$ for the $i$-th
 entry of $\Sig w - \lambda\mu + A\trans\nu + G\trans\eta_G$ and $\eta\ge 0$ for the
 multiplier of the cap; the reduced gradients of the two legs are $g_i + \eta$ and
 $-g_i + \eta$. A free long leg has $g_i = -\eta$, so its short leg's reduced gradient
 is $2\eta$; a long leg at its upper bound has $g_i + \eta \le 0$, so its short leg's is
 at least $2\eta$ (and symmetrically). The idle leg can therefore enter only where $\eta$
 vanishes, at the release of the cap, and there the event search drops that competing
-leg's event so the release fires. This is a design rule, argued from the reduced
-gradients above rather than proved: Proposition~\ref{prop:termination} does not cover the
+leg's event so the release fires. That dropping this event never discards a turning
+point is argued from the reduced gradients above, not proved: Proposition~\ref{prop:termination} does not cover the
 lifted problem, whose covariance is singular, and only the iteration cap bounds its walk
 (Table~\ref{tab:coverage}).
 
