@@ -106,7 +106,9 @@ each solve the rows are tested, and a dependent set is refused with a
 \label{sec:leverage}
 
 A cap $\lVert w\rVert_1 \le c$ on gross exposure (under a full budget, $c = 1.3$ is a
-130/30 book) is polyhedral but not a single row of $G$. The code lifts it. Each asset
+130/30 book) is polyhedral but not a single row of $G$. The code lifts it, as
+\citet{jacobs2005} lift long--short problems under the Regulation~T margin constraint,
+the same cap with $c = 2$. Each asset
 whose box straddles zero is split into a long and a short leg, $w_i = x_i^+ - x_i^-$
 with $x_i^+\in[0,\ub_i]$ and $x_i^-\in[0,-\lb_i]$; a long-only or short-only asset keeps one
 leg, so a long-only problem is not enlarged. With $w = Px$ for the signed
