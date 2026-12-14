@@ -63,8 +63,9 @@ $\lVert w\rVert_1 \le c$ is lifted into long and short legs, the construction of
 \citet{jacobs2005,jacobs2006}, whose result is a condition under which an existing
 long-only factor or scenario code returns the right long--short frontier. Here the lift
 is part of the loop: the package performs it and serves the lifted problem on any
-backend without forming its covariance (Section~\ref{sec:leverage}), alongside box bounds
-and general linear constraints $A w = b$, $G w \le h$ (Section~\ref{sec:ineq}). The open
+backend without forming its covariance; Proposition~\ref{prop:lift} shows that the
+walk on the lifted problem loses no turning point (Section~\ref{sec:leverage}). The cap combines
+with box bounds and general linear constraints $A w = b$, $G w \le h$ (Section~\ref{sec:ineq}). The open
 CLAs below accept box bounds and one budget row only.
 \item \textbf{A tested implementation.} A least-index tie-break makes the trace
 deterministic and provably finite under standard nondegeneracy assumptions

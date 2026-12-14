@@ -105,3 +105,98 @@ finitely many steps with a feasible basic solution, along a segment of positive 
 \paragraph{Termination.}
 Each segment of positive length uses a partition never used before, and there are
 finitely many partitions; each tie between two such segments takes finitely many steps.
+
+\section[Proof of the lift proposition]{Proof of Proposition~\ref{prop:lift}}
+\label{sec:liftproof}
+
+\paragraph{The lifted problem.}
+Write $x$ for the legs, $w = Px$, and (L) for the lifted program of
+Section~\ref{sec:leverage}: \eqref{eq:qp} in $x$, with covariance $P\trans\Sig P$, mean
+$P\trans\mu$, rows $AP$ and $GP$, the cap row $\mathbf{1}\trans x \le c$ and the leg
+boxes. (L) and the capped form of \eqref{eq:qp} have the same optimal value at every
+$\lambda$. If $x$ is feasible for (L), then $Px$ is feasible for the capped problem with
+the same objective, since $\lVert Px\rVert_1 \le \mathbf{1}\trans x$. Conversely, a
+feasible $w$ lifts to a feasible point of (L), with legs $x_i^+ = \max(w_i, 0)$ and
+$x_i^- = \max(-w_i, 0)$. So $P$ maps every optimiser of (L) to the optimiser $w^\star(\lambda)$
+of the capped problem, which is unique because $\Sig \succ 0$.
+
+\paragraph{The idle leg's multiplier.}
+Let $g = \Sig w - \lambda\mu + A\trans\nu + G\trans\eta_G$ be the gradient of the
+Lagrangian in $w$ without the cap and the box, and $\eta \ge 0$ the cap's multiplier
+($\eta = 0$ while the cap is slack). The multiplier of the lower bound of a leg, its
+reduced gradient, is $r_{i^+} = g_i + \eta$ for the long leg of asset $i$ and
+$r_{i^-} = -g_i + \eta$ for the short one, so
+\begin{equation}\label{eq:legsum}
+r_{i^+} + r_{i^-} = 2\eta.
+\end{equation}
+A free leg has $r = 0$, and a leg at its upper bound has $r = -\pi$ with $\pi \ge 0$
+when its partition is valid. If $k$ is idle and $k'$ is the other leg of its asset, then
+\eqref{eq:legsum} gives
+\begin{equation}\label{eq:idle}
+r_k = 2\eta + \pi_{k'},
+\end{equation}
+with $\pi_{k'} = 0$ when $k'$ is free. On a segment every term of \eqref{eq:idle} is
+affine in $\lambda$.
+
+\paragraph{(i) Both legs are never off zero.}
+At the start, no asset has both legs off zero. A leg leaves its lower bound only through
+its own leave event, which is dropped while the other leg of its asset is off its lower
+bound. So the property holds at every partition the walk visits. The free legs therefore
+belong to distinct assets, and the free block is $S\,\Sig_{JJ}\,S$ for the set $J$ of
+their assets and a diagonal sign matrix $S$. That block is positive definite. Together
+with the independent active rows, it makes every reduced system nonsingular.
+
+\paragraph{(ii) A dropped event never fires alone.}
+Let $k$ be idle, and let its event fire at $\lambda_1$ on a partition whose conditions
+hold at $\lambda_1$; (iii) shows that this is always the case. Then $r_k(\lambda_1) = 0$,
+and $r_k$ becomes negative as $\lambda$ falls below $\lambda_1$. By \eqref{eq:idle},
+$2\eta(\lambda_1) + \pi_{k'}(\lambda_1) = 0$ with both terms non-negative, so both
+vanish. The slope of $r_k$ is twice that of $\eta$ plus that of $\pi_{k'}$, so one of
+the two becomes negative below $\lambda_1$ as well. If it is $\eta$, the cap row releases
+at $\lambda_1$. A row event is never dropped. If it is $\pi_{k'}$, then $k'$ leaves its
+upper bound at $\lambda_1$. That event is not dropped either, because the other leg of
+$k'$'s asset is $k$, which is at its lower bound.
+
+\paragraph{(iii) Every segment is optimal.}
+Call a partition valid at $\lambda$ when all its conditions hold there: the bounds and
+the inactive rows, and the signs of all multipliers, those of the idle legs included.
+Fix a turning point $\lambda^\star$, reached on a partition that is valid just above it,
+hence at $\lambda^\star$ itself by continuity. Each flip at $\lambda^\star$ changes the
+status of one coordinate whose condition is zero there: a free leg on its bound, a
+blocked leg's multiplier, an inactive row's slack, or an active row's multiplier. The
+solution and multipliers of the old partition at $\lambda^\star$ therefore satisfy the
+new reduced system at $\lambda^\star$. That system is nonsingular by (i), so they are
+its solution. By induction, every partition visited at $\lambda^\star$ has the same
+solution and multipliers there, and all of them are valid at $\lambda^\star$.
+
+Now suppose some condition of the current partition is violated just below
+$\lambda^\star$. It holds at $\lambda^\star$, so it is zero there with a violating
+slope, which is an event at $\lambda^\star$. If that event is not dropped, the walk flips
+again at $\lambda^\star$. If it is dropped, (ii) supplies an event at $\lambda^\star$
+that is not. Either way the walk leaves $\lambda^\star$ only with a partition that is
+valid just below it. That partition, like the valid start, stays valid down to the next turning point, because
+by the same argument the first condition to fail on the segment announces itself by an
+event that is not dropped. A valid partition satisfies the KKT conditions of (L), which
+are sufficient because (L) is convex, so the segment is optimal for (L). Its image under
+$P$ is then $w^\star(\lambda)$, by the first paragraph. Since $Px$ is affine on each
+segment, every turning point of $w^\star$ is an end of a segment, that is, a turning
+point of the trace.
+
+The converse fails, and harmlessly: the trace can have turning points at which $w^\star$
+has none. An asset that crosses zero while the cap is slack is one example. One leg
+reaches zero, and by \eqref{eq:legsum} with $\eta = 0$ the other leg leaves zero at the
+same $\lambda$, which leaves a segment of zero length.
+
+\paragraph{(iv) Termination.}
+The argument of Appendix~\ref{sec:proof} that leaving is permanent uses only that every
+condition is affine in $\lambda$, so it holds for (L) unchanged. A partition can recur
+only within a tie, and there are finitely many partitions.
+
+\paragraph{What is not proved.}
+The least-index argument of Appendix~\ref{sec:proof} does not carry over to ties in
+(L). Its direction problem is not strictly convex in the legs: raising both legs of an
+asset held at zero leaves the objective unchanged. And such ties are common. By
+\eqref{eq:legsum}, when the cap releases, both legs of every asset held at zero have zero
+multipliers at once. Whether the walk leaves every such tie without revisiting a
+partition is open, and it is the one point at which the lifted walk relies on the
+iteration cap.

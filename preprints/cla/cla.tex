@@ -98,7 +98,7 @@ every step, including the start on tied returns, the lift of a gross-exposure ca
 the guard against singular blocks, uses only a five-member operator protocol, so dense,
 diagonal-plus-low-rank, data-matrix and user-written backends are interchangeable. Box bounds, linear equalities and
 inequalities, and the gross-exposure cap are supported; to our knowledge no other
-openly available CLA accepts that cap or takes the covariance as an operator. The walk provably terminates under standard nondegeneracy assumptions, every
+openly available CLA accepts that cap or takes the covariance as an operator. The walk provably terminates under standard nondegeneracy assumptions and provably loses no turning point under the cap, every
 turning point is checked for feasibility as it is found, an independent
 Karush--Kuhn--Tucker certificate passes on thirteen traces of up to 2560 assets, and
 unsupported inputs stop with an error that names the cause. A
