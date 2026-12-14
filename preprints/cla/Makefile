@@ -13,10 +13,9 @@ TEST         := true
 include ../Makefile
 
 # The code listings of Sections 5 and 6 are files in listings/, included verbatim with
-# \VerbatimInput by bare name (make_figures.py article-code runs them). TeX finds them
-# through TEXINPUTS here, and at the root of the arXiv source, where they are copied.
+# \VerbatimInput (make_figures.py article-code runs them). The arXiv source is flat, so
+# they are copied to its root, where cla.tex looks when listings/ is absent.
 LISTINGS := $(wildcard listings/*.py listings/*.out)
-export TEXINPUTS := $(TEXINPUTS)./listings/:
 INCLUDED += $(LISTINGS)
 $(MAIN).pdf $(ARXIV_TARBALL): $(LISTINGS)
 

@@ -40,10 +40,12 @@
 \DefineVerbatimEnvironment{codeoutput}{Verbatim}{fontsize=\small}
 % The listings of Sections 5 and 6 are files of the replication materials, included
 % verbatim with the output they print (make_figures.py article-code runs them). They are
-% found through TEXINPUTS (listings/ in this folder, the root of the arXiv source).
+% in listings/ here and at the root of the flat arXiv source, so both places are tried.
 \definecolor{codeinput}{rgb}{0,0,0.56}
-\newcommand{\codefile}[1]{\VerbatimInput[fontsize=\small,formatcom=\color{codeinput}]{#1.py}}
-\newcommand{\outputfile}[1]{\VerbatimInput[fontsize=\small]{#1.out}}
+\newcommand{\listinginput}[2]{%
+  \IfFileExists{listings/#2}{\VerbatimInput[#1]{listings/#2}}{\VerbatimInput[#1]{#2}}}
+\newcommand{\codefile}[1]{\listinginput{fontsize=\small,formatcom=\color{codeinput}}{#1.py}}
+\newcommand{\outputfile}[1]{\listinginput{fontsize=\small}{#1.out}}
 
 % --- notation shortcuts -------------------------------------------------
 \newcommand{\R}{\mathbb{R}}
