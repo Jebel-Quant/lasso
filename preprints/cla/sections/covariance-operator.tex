@@ -2,7 +2,7 @@
 \label{sec:operators}
 
 The design separates the path-following algorithm from the storage and solution of the
-quadratic form (Figure~\ref{fig:design}). The turning-point loop needs only three
+quadratic form (Figure~\ref{fig:design}). The turning-point step itself needs only three
 operations on the covariance: a matrix--vector product $\Sig x$, a multi-column solve
 against the free block $\Sig_{\F\F}\inv R$, and the free-to-blocked cross product
 $\Sig_{\F\B}\,x_\B$, which is formed from the first. A backend supplies them through the
@@ -79,7 +79,7 @@ Member & Returns & Used for \\
 \code{matvec(x)} & $\Sig x$, for a vector or a matrix $x$ & gradients, the cross product \\
 \code{block\_matvec(rows, cols, v)} & $\Sig_{\text{rows},\text{cols}}\, v$ & the gross-exposure lift (Section~\ref{sec:leverage}) \\
 \code{solve\_free(free, R)} & $\Sig_{\F\F}\inv R$ & the reduced KKT solve (Section~\ref{sec:blockelim}) \\
-\code{rcond\_free(free)} & the reciprocal condition number of $\Sig_{\F\F}$ & the singularity guard \\
+\code{rcond\_free(free)} & the reciprocal condition number of $\Sig_{\F\F}$, or a lower bound & the singularity guard \\
 \hline
 \end{tabular}
 \caption{The \code{QuadraticForm} protocol. Index sets are integer arrays into $\{0,\dots,n-1\}$.}
@@ -102,8 +102,10 @@ backend passes the same KKT certificate as the dense one (Table~\ref{tab:kkt}), 
 maintained inverse carries round-off from step to step over the roughly $n$ updates of
 a trace, so it is opt-in. On the long-only problems of Section~\ref{sec:scaling} the
 drift is small: the incremental weights stay within $2.1\times10^{-13}$ of the dense ones
-up to $n = 2560$, at the same turning points, and the KKT residual grows from
-$1.5\times10^{-13}$ to $3.4\times10^{-13}$ (\code{make\_figures.py validate-incremental}).
+up to $n = 2560$, at the same turning points, and at $n = 2560$ its KKT residual is
+$3.4\times10^{-13}$ against the dense backend's $1.1\times10^{-13}$
+(\code{make\_figures.py validate-incremental}); this trace is not among those of
+Table~\ref{tab:kkt}.
 
 \paragraph{Factor (diagonal-plus-low-rank).}
 \code{FactorCovariance} represents

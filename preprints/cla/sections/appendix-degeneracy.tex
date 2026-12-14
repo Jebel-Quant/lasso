@@ -24,10 +24,16 @@ stays numerically full rank any infeasibility is round-off and is projected away
 the free set outgrows the covariance rank, $\Sig_{\F\F}$ is singular, but the reduced
 system \eqref{eq:kkt} need not be: the active rows $C_\F$ hold the free weights on their
 null space, and the system is uniquely solvable when $Z\trans\Sig_{\F\F}Z$ is positive
-definite, where the columns of $Z$ span $\{v : C_\F v = 0\}$. A guard reads the
-reciprocal condition number of $\Sig_{\F\F}$ from its eigenvalues, a quantity that,
-unlike the size of a violation, is stable across BLAS builds. When it falls below
-$10^{-12}$ the guard reads that of $Z\trans\Sig_{\F\F}Z$ instead, the segment is solved
+definite, where the columns of $Z$ span $\{v : C_\F v = 0\}$. A guard asks the backend
+for the reciprocal condition number of $\Sig_{\F\F}$, a quantity that, unlike the size of
+a violation, is stable across BLAS builds: the dense backend reads it from the
+eigenvalues of the block, the factor backend bounds it from below by Weyl's
+inequalities, $\min_\F d / (\max_\F d + \lVert U_\F\rVert_2^2\,\lambda_{\max}(\Delta))$,
+at $O(n_\F K^2 + K^3)$, and the Gram backend reads it from the singular values of
+$X_c$'s free columns, so none forms a block it does not hold. When it falls below
+$10^{-12}$ the guard forms $Z\trans\Sig_{\F\F}Z$ through \code{block\_matvec} and reads
+its eigenvalues instead, an $O(n_\F^3)$ step taken only when the free block is
+numerically singular; the segment is solved
 on the null space, and the trace is declined with a diagnosis only when that block is
 singular too, since projecting its output could silently yield a suboptimal frontier.
 Singular constraint rows, at the first vertex or later in the trace, are declined in the

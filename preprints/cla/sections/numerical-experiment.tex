@@ -20,9 +20,11 @@ the spread of every timing.
 On $40$ real assets (Section~\ref{sec:empirical}) we re-solve \eqref{eq:qp} with
 \pkg{OSQP} \citep{stellato2020}, polished and at tight tolerances, at the midpoint of
 every segment of the trace and compare with the interpolated CLA weights; since each
-segment is affine, one interior point certifies it. The largest discrepancy is
-$6\times 10^{-8}$, the solver's precision (\target{validate-exact}). Three constrained
-frontiers on a $30$-asset factor market match the same way to $2\times10^{-12}$ or better
+segment is affine, one interior point certifies it. The median discrepancy is
+$2\times10^{-15}$ and the largest $6\times 10^{-8}$, at one midpoint
+(\target{validate-exact}); the certificate below, which uses no solver, bounds the
+trace's own error more tightly. Three constrained frontiers on a $30$-asset factor
+market match the same reference QP to $2\times10^{-12}$ or better
 (\target{validate-constraints}): a neutrality row, which makes the first vertex a linear
 program; per-sector caps, an inequality active along most of the path; and a $130/30$
 book whose gross-exposure cap (Section~\ref{sec:leverage}) the reference QP models with
@@ -92,7 +94,7 @@ on the same $\Sig$ and differ only in the free-block solve (\target{scaling}). T
 set is not small: on this market it grows to all $n$ assets, with a median of $n/2$ over
 the trace. With the roughly $n$ steps observed here, a dense trace is about $n$ solves
 of $O(n_\F^3)$ each, $O(n^4)$ operations, while the factor backend's per-step cost is
-$O(n_\F K^2 + nK)$, so $O(n^2 K)$ in total. The measured growth is slower than both
+$O(n_\F K^2 + nK)$, so $O(n^2 K^2)$ in total. The measured growth is slower than both
 counts (Figure~\ref{fig:scaling}): at small $n$ a step's fixed overhead hides the solve,
 and the two backends are at parity up to $n\approx 80$. Beyond that the factor backend
 pulls away, to $35\times$ at $n=2560$, where it traces the $2561$ turning points in
