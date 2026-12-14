@@ -55,7 +55,7 @@ another segment, raise the residual by six to nine orders of magnitude.
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrrrrr}
 \hline
-Problem & cond$(\Sig)$ & points & primal & station. & dual & compl. \\
+Problem & cond$(\Sig)$ & tested & primal & station. & dual & compl. \\
 \hline
 S\&P 500, $40$ assets & $2.1\times10^{2}$ & $83$ & $2\times10^{-16}$ & $1\times10^{-18}$ & $0$ & $4\times10^{-22}$ \\
 S\&P 500, $494$ assets & $1.1\times10^{5}$ & $284$ & $3\times10^{-16}$ & $4\times10^{-18}$ & $0$ & $5\times10^{-27}$ \\
@@ -74,7 +74,8 @@ $30$ assets: & & & & & & \\
 \hline
 \end{tabular}
 \caption{Largest KKT residual of each condition (primal feasibility, stationarity,
-dual feasibility, complementarity) over all points tested on a trace. Primal feasibility
+dual feasibility, complementarity) over the points tested on a trace, three inside every segment
+and two above the first turning point. Primal feasibility
 is absolute; the other three are relative to
 $\max(1, \lVert\Sig w\rVert_\infty, \lambda\lVert\mu\rVert_\infty)$. The factor markets
 are traced with the factor backend, unless marked, and checked against their dense
@@ -266,7 +267,7 @@ full-history sample moments (condition number $\approx 1.1\times 10^{5}$) the CL
 traces the long-only frontier, $96$ turning points, in about $25$~ms
 (\target{real-frontier}). Its free set is small, at most $55$ of the $494$ assets, so each
 dense step is cheap, and a rank-$20$ factor approximation traces a near-identical frontier
-in $16$~ms.
+in $16$~ms, against $25$~ms for the dense backend on the same rank-$20$ matrix.
 \pkg{cvxcla} controls only the computational error: an exact frontier of a noisy
 estimate is still noisy, and which estimate to trace is a statistical choice outside
 the package.
