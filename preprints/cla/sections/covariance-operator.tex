@@ -195,20 +195,7 @@ materials and is also in the package documentation
 (\srcfile{docs/custom-backend.md}{docs/custom-backend.md}).
 
 \begin{codeblock}
-\begin{codeinput}
-class BlockDiagonalCovariance(QuadraticForm):
-    def solve_free(self, free, rhs):
-        out = np.empty_like(rhs, dtype=float)
-        for pos, sub in self._free_blocks(free):
-            out[pos] = cho_solve(cho_factor(sub), rhs[pos])
-        return out
-
-    def rcond_free(self, free):
-        eig = np.concatenate(
-            [np.linalg.eigvalsh(sub) for _, sub in self._free_blocks(free)]
-        )
-        return eig.min() / eig.max()
-\end{codeinput}
+\codefile{block_diagonal}
 \end{codeblock}
 
 \code{CLA} runs on it unchanged: on four groups of five assets it traces the same $19$

@@ -404,3 +404,27 @@ Installed 2 packages in 3ms
 19 turning points; same as the dense matrix: True
 
 # finished 2026-12-13 18:50 UTC
+
+# uv run make_figures.py article-code
+# added 2026-12-14, after the run of record above, when the step was introduced; the
+# steps above are unchanged, and worked-example now runs the same listings with the
+# same output
+
+=== article-code  ->  Sections 5.2 and 6: the code listings, run as printed ===
+listings/quickstart.py:
+turning points: 7
+max Sharpe: 2.4037
+weights: [0.    0.    0.704 0.296 0.    0.   ]
+listings/factor.py:
+identical frontier: True
+listings/gram.py:
+turning points: 5 | with a ridge: 7
+listings/worked_data.py: no output
+listings/worked_book.py:
+250 turning points; the cap binds at 95 and the gross cap at 250
+max Sharpe: gross 1.30, the ten names 0.044, 47 long, 9 short
+listings/worked_infeasible.py:
+4732 portfolios on the exact frontier
+InfeasibleProblemError: Could not construct a fully invested portfolio
+listings/block_diagonal.py: verbatim in replication/custom_backend.py: True
+[ok] article-code

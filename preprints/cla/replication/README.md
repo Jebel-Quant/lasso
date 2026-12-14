@@ -15,6 +15,7 @@ freezes them as submitted. Paths below are relative to that folder:
 ```
 make_figures.py                          every figure and every numerical check
 make_figures.py.lock                     the script's locked environment
+listings/                                the code listings of Sections 5.2 and 6, included in the paper verbatim, with their output (.out)
 replication/custom_backend.py            the complete block-diagonal backend of Section 5.2
 replication/custom_backend.py.lock       its locked environment
 replication/output.txt                   the console output of `all` and of custom_backend.py, for comparison
@@ -37,8 +38,18 @@ into an isolated environment:
 uv run make_figures.py all            # every figure and every check, writes figures/
 uv run make_figures.py all --quick    # the same, without the three slow steps
 uv run make_figures.py frontier       # one figure; run with no argument for the list
+uv run make_figures.py article-code   # the paper's code listings, run as printed
 uv run replication/custom_backend.py  # the backend of Section 5.2 against the dense matrix
 ```
+
+The code the paper prints is the code that runs: each listing of Sections 5.2 and 6 is a
+file in `listings/`, which the paper includes verbatim together with the output it prints
+(`.out`). `article-code` runs the listings of each example in order in one interpreter
+session, as a reader would, and fails if an output differs from its `.out` file; the
+worked example reads `data/sp500_pct_returns.parquet` relative to `figures/`, where the
+step runs it. Section 5.2 prints two members of the block-diagonal backend; the step
+checks that they appear unchanged in `replication/custom_backend.py`, which runs the whole
+class. `worked-example` draws Figure 3 from the same three listings.
 
 Inputs are drawn from fixed seeds and the returns are committed, so after the packages
 are installed nothing is downloaded.
@@ -60,7 +71,9 @@ the machine and the BLAS. Elsewhere the absolute numbers will differ, but the ra
 between backends should be similar.
 
 `output.txt` is the console output of `make_figures.py all` and `custom_backend.py` for
-the run the paper reports, the third of three complete runs of `all` made one after another
+the run the paper reports, followed by that of `article-code`, which was added on
+14 December 2026 and run on its own, so that the timings of the run of record stay the
+ones the paper quotes. The run of record is the third of three complete runs of `all` made one after another
 on 13 December 2026 on that machine. Each took 42 to 43 minutes and every step passed in
 each. Apart from timings, their output is identical. The paper gives the third run's
 timings, and the range over the three only for the factor backend's speed-up at
