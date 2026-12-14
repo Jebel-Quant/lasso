@@ -4,11 +4,10 @@
 At $\lambda = +\infty$ variance is irrelevant and \eqref{eq:qp} reduces to earning the
 most expected return the constraints allow. For a single all-ones budget row
 $\mathbf{1}\trans w = b$, \code{init\_algo}
-(\srcfile{src/cvxcla/first.py}{first.py}) computes this greedily: start every weight at
-$\lb$, sort the assets by descending $\mu$, and raise each towards $\ub_i$ until the
-budget is met (within a tolerance of $10^{-12}$; without it, round-off can skip the
-asset that should end strictly inside its box). The last asset touched absorbs the residual and is the
-single \emph{free} asset; all others are blocked. The same fill serves a budget
+(\srcfile{src/cvxcla/first.py}{first.py}) uses Markowitz's greedy fill: from $\lb$, the
+assets in descending order of $\mu$ are raised towards $\ub$ until the budget is met, to
+within $10^{-12}$ so that round-off cannot skip the asset that should end inside its box.
+The last asset touched is the single \emph{free} asset; all others are blocked. The same fill serves a budget
 above one ($b > 1$) and dollar-neutral books ($b = 0$, negative $\lb$); ``leverage'' in
 the interface means the gross-exposure cap of Section~\ref{sec:leverage}. The last asset is marked
 free even when it lands exactly on a bound, so the reduced KKT system is non-singular
