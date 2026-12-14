@@ -59,8 +59,11 @@ multiplier of the cap; the reduced gradients of the two legs are $g_i + \eta$ an
 $-g_i + \eta$. A free long leg has $g_i = -\eta$, so its short leg's reduced gradient
 is $2\eta$; a long leg at its upper bound has $g_i + \eta \le 0$, so its short leg's is
 at least $2\eta$ (and symmetrically). The idle leg can therefore enter only where $\eta$
-vanishes, at the release of the cap, and the event search drops that competing leg
-event so the release fires.
+vanishes, at the release of the cap, and there the event search drops that competing
+leg's event so the release fires. This is a design rule, argued from the reduced
+gradients above rather than proved: Proposition~\ref{prop:termination} does not cover the
+lifted problem, whose covariance is singular, and only the iteration cap bounds its walk
+(Table~\ref{tab:coverage}).
 
 At the first vertex, overlapping legs (the cap tight with a zero multiplier) are removed
 by subtracting $\min(x_i^+, x_i^-)$ from both, which leaves $w$ and every other

@@ -8,7 +8,8 @@ singularity guard, reaches $\Sig$ only through the five members of the \code{Qua
 operator protocol. Dense, factor, data-matrix and user-written backends therefore run
 the same loop and return the same turning points. The loop handles box bounds, general
 linear equalities and inequalities, and a gross-exposure cap that the package lifts
-itself; a least-index tie-break makes it terminate provably under standard assumptions;
+itself; a least-index tie-break makes it terminate provably under standard nondegeneracy
+assumptions, which the lift, a singular $\Sig$ and dependent ties do not meet;
 every turning point is checked for feasibility; and an independent KKT certificate,
 which trusts neither the code's partition nor its multipliers, passes on every completed
 trace it was run on, up to $2560$ assets.
@@ -19,10 +20,15 @@ factor backend traces the frontier about $35$ times faster than the dense one an
 $6$ times faster than the incremental dense backend, in under $1$~MiB of working memory,
 and an interior-point grid of $100$ portfolios on the same factor form costs about as
 much, accurate only to its tolerance. On the S\&P~500, where few assets are free at
-once, the gain over the dense backend is about $1.5\times$, and the same grid takes more
-than twenty times as long as the exact trace.
+once, the gain over the dense backend is about $1.5\times$, and the same grid, run serially, takes
+more than twenty times as long as the exact trace.
 
 Two limitations remain. Below about $200$ assets the per-step overhead of
-Python dominates, and \pkg{qpOASES}, which follows the same path, is faster.
-And a change in $\mu$ or $\Sig$ needs a full new trace, with no warm start from the old
-one.
+Python dominates, about $0.13$ to $0.15$~ms per turning point ($20$ to $80$ assets), and
+\pkg{qpOASES}, which follows the same path, is faster. A whole frontier there still
+takes under $35$~ms ($n=160$), so the overhead matters only when many frontiers are
+traced in a loop; a compiled event scan would remove most of it. And a change in $\mu$
+or $\Sig$ needs a full new trace, with no warm start from the old one. Warm starting,
+which would serve resampling and rolling estimation, is future work: it needs a test
+that the old turning point's partition is still optimal for the new data, and a walk
+restarted from there.
