@@ -57,7 +57,9 @@ class BlockDiagonalCovariance(QuadraticForm):
         return out
 
     def rcond_free(self, free):
-        eig = np.concatenate([np.linalg.eigvalsh(sub) for _, sub in self._free_blocks(free)])
+        eig = np.concatenate(
+            [np.linalg.eigvalsh(sub) for _, sub in self._free_blocks(free)],
+        )
         return float(eig.min() / eig.max())
 
 
