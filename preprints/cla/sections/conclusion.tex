@@ -11,12 +11,13 @@ linear equalities and inequalities, and a gross-exposure cap that the package li
 itself; a least-index tie-break makes it terminate provably under standard nondegeneracy
 assumptions, which the lift, a singular $\Sig$ and dependent ties do not meet;
 every turning point is checked for feasibility; and an independent KKT certificate,
-which trusts neither the code's partition nor its multipliers, passes on every trace it
-was run on, up to $2560$ assets.
+which trusts neither the code's partition nor its multipliers, passes on every completed
+trace it was run on, up to $2560$ assets.
 
 A structured backend pays where the free set is large. On a factor market of $2560$
-assets in which every asset is free at some point, the factor backend traces the
-frontier about $35$ times faster than the dense one, in under $1$~MiB of working memory,
+assets in which every asset is free at some point, the case most favourable to it, the
+factor backend traces the frontier about $35$ times faster than the dense one and about
+$6$ times faster than the incremental dense backend, in under $1$~MiB of working memory,
 and an interior-point grid of $100$ portfolios on the same factor form costs about as
 much, accurate only to its tolerance. On the S\&P~500, where few assets are free at
 once, the gain over the dense backend is about $1.5\times$, and the same grid takes more
