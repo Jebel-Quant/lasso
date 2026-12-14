@@ -45,17 +45,23 @@ documents the software.
 
 \paragraph{Contributions.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-\item \textbf{A CLA on an operator interface.} The turning-point loop, with its start on
-a tied face, its gross-exposure lift and its singularity guard, reaches the covariance
-only through the five members of the \code{QuadraticForm} protocol
-(Section~\ref{sec:operators}), so dense, factor, data-matrix and user-written backends
-run the same loop and return the same turning points. With a diagonal-plus-low-rank
-backend the trace never forms an $n\times n$ matrix, not even for the lifted problem,
-and its gain over the dense backend grows with the number of free assets
-(Section~\ref{sec:experiment}).
-\item \textbf{General linear constraints.} Box bounds combine with any linear
-equalities $A w = b$ and inequalities $G w \le h$ (Section~\ref{sec:ineq}) and a
-gross-exposure cap $\lVert w\rVert_1 \le c$ (Section~\ref{sec:leverage}).
+\item \textbf{A matrix-free CLA.} The turning-point loop reaches the covariance only
+through the five members of the \code{QuadraticForm} protocol
+(Section~\ref{sec:operators}), and so do the three steps where a CLA usually needs the
+matrix: the start on a face of tied maximum returns, the lift of a gross-exposure cap
+and the guard against a singular free block. \citet{perold1984} builds a factor model
+into the problem, as a sparse program with additional variables and constraints, and
+the other large-scale methods above tie their updates to an explicit matrix; here the
+structure is a property of an exchangeable backend. Dense, factor, data-matrix and
+user-written backends run the same loop, return the same turning points and inherit
+every feature; with a diagonal-plus-low-rank backend the trace never forms an
+$n\times n$ matrix, not even for the lifted problem, and its gain over the dense backend
+grows with the number of free assets (Section~\ref{sec:experiment}).
+\item \textbf{A native gross-exposure cap.} The package lifts the cap
+$\lVert w\rVert_1 \le c$ into long and short legs itself, on any backend
+(Section~\ref{sec:leverage}), alongside box bounds and general linear constraints
+$A w = b$, $G w \le h$ (Section~\ref{sec:ineq}); the open CLAs below accept box bounds and
+one budget row only.
 \item \textbf{A tested implementation.} A least-index tie-break makes the trace
 deterministic and provably finite under standard nondegeneracy assumptions
 (Section~\ref{sec:bland}). Every turning point is checked for feasibility as it is
