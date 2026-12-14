@@ -46,8 +46,10 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
   * ``validate-exact``  -- Section 7.1: the frontier against a reference QP (no figure).
   * ``validate-constraints`` -- Section 7.1: the same under general constraints (no figure).
   * ``real-frontier``   -- Section 7.7: the S&P 500 frontier, dense and rank-20 (no figure).
+  * ``article-code``    -- Sections 5.2 and 6: runs every listing of ``listings/``, which
+    the paper includes verbatim, and checks its output against the paper's (no figure).
   * ``worked-example``  -- Section 6.4, Figure 3: a 130/30 book on the S&P 500 with a
-    group cap, run as printed in the paper (worked_example.pdf).
+    group cap, run from the paper's listings (worked_example.pdf).
   * ``degeneracy``      -- Appendix B, Figure 6: the degeneracy boundary (degeneracy.pdf).
   * ``tie-degeneracy``  -- Appendix B: the tie-heavy stress families (no figure).
   * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
@@ -1208,51 +1210,89 @@ def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared run
 # ======================================================================================
 # Figure: worked example (Section 6.4: a 130/30 book on the S&P 500)  ->  worked_example.pdf
 # ======================================================================================
+# The ten names of listings/worked_data.py, for the checks that certify its book.
 _WORKED_TECH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "AVGO", "ORCL", "ADBE", "CRM"]
 
 
+# The code the paper prints is in ``listings/``: each file is one listing, included
+# verbatim, with the output it prints in the matching ``.out`` file. The listings of a
+# session build on each other, as in one interpreter, so they run in order in one
+# namespace. The worked example reads ``data/...`` relative to the folder that holds the
+# returns snapshot, so its session runs there.
+_LISTINGS = _HERE / "listings"
+_LISTING_SESSIONS: dict[str, list[str]] = {
+    "usage": ["quickstart", "factor", "gram"],  # Section 6.1 and the singular example
+    "worked": ["worked_data", "worked_book", "worked_infeasible"],  # Section 6.4
+}
+
+
+def _run_listings(session: str) -> tuple[dict, dict[str, str]]:
+    """Run a session's listings in order in one namespace; return it and each one's output."""
+    cwd = DATA.parent.parent if session == "worked" else _HERE
+    namespace: dict = {"__name__": "__main__"}
+    outputs: dict[str, str] = {}
+    previous = Path.cwd()
+    os.chdir(cwd)
+    try:
+        for name in _LISTING_SESSIONS[session]:
+            path = _LISTINGS / f"{name}.py"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                exec(compile(path.read_text(), str(path), "exec"), namespace)  # noqa: S102 - the paper's own code
+            outputs[name] = buffer.getvalue()
+    finally:
+        os.chdir(previous)
+    return namespace, outputs
+
+
+def check_article_code(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
+    """Run every listing of Section 6 as printed and compare its output with the paper's.
+
+    The paper includes ``listings/*.py`` and ``listings/*.out`` verbatim, so the code it
+    shows is the code that runs. A listing whose output differs from its ``.out`` file
+    rewrites the file and fails the step: rebuild the PDF and commit both. Section 5.2
+    prints two members of the block-diagonal backend; they must appear, unchanged and in
+    order, in ``replication/custom_backend.py``, which runs the whole class.
+    """
+    changed = []
+    for session in _LISTING_SESSIONS:
+        _, outputs = _run_listings(session)
+        for name, text in outputs.items():
+            expected = _LISTINGS / f"{name}.out"
+            print(f"listings/{name}.py" + (":" if text else ": no output"))
+            print(text, end="")
+            if not text:
+                if expected.exists():
+                    changed.append(name)
+                continue
+            if not expected.exists() or expected.read_text() != text:
+                expected.write_text(text)
+                changed.append(name)
+    excerpt = (_LISTINGS / "block_diagonal.py").read_text()
+    header, _, members = excerpt.partition("\n")
+    backend = (_HERE / "replication" / "custom_backend.py").read_text()
+    verbatim = header in backend.splitlines() and members in backend
+    print(f"listings/block_diagonal.py: verbatim in replication/custom_backend.py: {verbatim}")
+    if changed or not verbatim:
+        msg = f"the article's code no longer matches: changed output {changed}, excerpt verbatim {verbatim}"
+        raise RuntimeError(msg)
+
+
 def figure_worked_example(out_dir: Path) -> None:
-    """Run the worked example of Section 6.4 as printed, and draw its two frontiers.
+    """Run the worked example of Section 6.4 from its listings, and draw its two frontiers.
 
     A 130/30 book on the S&P 500 snapshot: per-stock bounds [-3%, 5%], the budget, a 6%
     cap on ten large technology names and a 130% gross-exposure cap, set up with the
-    ``CLA.problem`` builder. The figure sets its frontier against the long-only book with
-    the same 5% per-stock cap.
+    ``CLA.problem`` builder. The three listings run as printed; the figure sets their book
+    against the long-only book with the same 5% per-stock cap.
     """
-    import pandas as pd
-
-    from cvxcla import InfeasibleProblemError
-
-    returns = pd.read_parquet(DATA)
-    mu = 252 * returns.mean().to_numpy()  # annualized moments
-    sigma = 252 * returns.cov().to_numpy()
-    in_tech = returns.columns.isin(_WORKED_TECH).astype(float)
-
-    book = (
-        CLA.problem(mu, sigma)
-        .bounds(-0.03, 0.05)
-        .budget()
-        .inequality(in_tech[None, :], 0.06)
-        .leverage(1.3)
-        .trace()
-    )
-    binds = sum(tp.active_ineq[0] for tp in book.turning_points)
-    gross = sum(abs(tp.weights).sum() > 1.3 - 1e-9 for tp in book.turning_points)
-    print(len(book), "turning points; the cap binds at", binds, "and the gross cap at", gross)
-    _, w = book.frontier.max_sharpe
-    print(
-        f"max Sharpe: gross {abs(w).sum():.2f}, the ten names {in_tech @ w:.3f},",
-        (w > 1e-9).sum(),
-        "long,",
-        (w < -1e-9).sum(),
-        "short",
-    )
-    fine = book.frontier.interpolate(20)
-    print(len(fine.weights), "portfolios on the exact frontier")
-    try:
-        CLA.problem(mu, sigma).bounds(0.0, 0.001).budget().trace()
-    except InfeasibleProblemError as err:
-        print(type(err).__name__ + ":", err)
+    namespace, outputs = _run_listings("worked")
+    for text in outputs.values():
+        print(text, end="")
+    mu, sigma, book = namespace["mu"], namespace["Sigma"], namespace["book"]
+    if namespace["tech"] != _WORKED_TECH:  # the KKT and tie checks certify this same book
+        msg = "listings/worked_data.py names other stocks than _WORKED_TECH"
+        raise RuntimeError(msg)
 
     long_only = CLA.problem(mu, sigma).bounds(0.0, 0.05).budget().trace()
     print(len(long_only), "turning points for the long-only book with the same 5% cap")
@@ -2782,6 +2822,7 @@ class Target(enum.StrEnum):
     parallel_grid = "parallel-grid"
     blas = "blas"
     worked_example = "worked-example"
+    article_code = "article-code"
     figures = "figures"
     checks = "checks"
     all = "all"
@@ -2795,6 +2836,7 @@ STEPS: list[Step] = [
     Step(Target.validate_exact, "Section 7.1: the frontier against a reference QP", check_validate_exact, False),
     Step(Target.validate_constraints, "Section 7.1: general constraints", check_validate_constraints, False),
     Step(Target.real_frontier, "Section 7.7: the S&P 500 frontier", check_real_frontier, False),
+    Step(Target.article_code, "Sections 5.2 and 6: the code listings, run as printed", check_article_code, False),
     Step(Target.worked_example, "Section 6.4, Figure 3 (worked_example.pdf)", figure_worked_example, False),
     Step(Target.degeneracy, "Appendix B, Figure 6 (degeneracy.pdf)", figure_degeneracy, False),
     Step(Target.tie_degeneracy, "Appendix B: tie-heavy stress families", check_tie_degeneracy, False),
@@ -2821,6 +2863,7 @@ _FIGURE_TARGETS = [
     Target.degeneracy,
 ]
 _CHECK_TARGETS = [
+    Target.article_code,
     Target.validate_exact,
     Target.validate_constraints,
     Target.real_frontier,
