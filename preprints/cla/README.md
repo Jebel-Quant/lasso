@@ -1,4 +1,4 @@
-# cvxcla: an operator-based Critical Line Algorithm
+# cvxcla: an operator-based critical line algorithm for the exact mean–variance frontier
 
 The LaTeX source of the paper on [`cvxcla`](https://github.com/cvxgrp/cvxcla), written
 for *Mathematical Programming Computation* (MPC) in the Springer Nature journal template,
