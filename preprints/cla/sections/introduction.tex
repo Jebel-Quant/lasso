@@ -50,24 +50,18 @@ a tied face, its gross-exposure lift and its singularity guard, reaches the cova
 only through the five members of the \code{QuadraticForm} protocol
 (Section~\ref{sec:operators}), so dense, factor, data-matrix and user-written backends
 run the same loop and return the same turning points. With a diagonal-plus-low-rank
-backend the trace never forms an $n\times n$ matrix, not even for the lifted problem. Its gain grows with the free set: about $1.4\times$
-on a rank-$20$ factor model of the S\&P~500, where at most $55$ of $494$ assets are free
-at once (Section~\ref{sec:empirical}), and about $30\times$ at $n=2560$, in under $1$~MiB
-of working memory against $100$~MiB, on a synthetic market whose free set grows to every
-asset (Section~\ref{sec:scaling}).
+backend the trace never forms an $n\times n$ matrix, not even for the lifted problem,
+and its gain over the dense backend grows with the number of free assets
+(Section~\ref{sec:experiment}).
 \item \textbf{General linear constraints.} Box bounds combine with any linear
 equalities $A w = b$ and inequalities $G w \le h$ (Section~\ref{sec:ineq}) and a
 gross-exposure cap $\lVert w\rVert_1 \le c$ (Section~\ref{sec:leverage}).
 \item \textbf{A tested implementation.} A least-index tie-break makes the trace
-deterministic and provably finite under standard nondegeneracy assumptions, a positive
-definite $\Sig$ and linearly independent active constraints (Section~\ref{sec:bland}); the
-gross-exposure lift, a singular $\Sig$ and dependent ties fall outside them and are
-bounded only by an iteration cap (Table~\ref{tab:coverage});
-every turning point is checked for feasibility as it is found, and an independent KKT
-certificate in the replication script certifies thirteen traces, among them the largest
-timed one ($n = 2560$) and the worked example (Section~\ref{sec:exactness}); inputs
-outside the supported domain are declined with an error that names the cause
-(Section~\ref{sec:errors}); and one script regenerates every figure and number.
+deterministic and provably finite under standard nondegeneracy assumptions
+(Section~\ref{sec:bland}). Every turning point is checked for feasibility as it is
+found, an independent KKT certificate checks the traces of Section~\ref{sec:exactness},
+unsupported inputs stop with an error that names the cause (Section~\ref{sec:errors}),
+and one script regenerates every figure and number.
 \end{enumerate}
 Table~\ref{tab:compare} sets these capabilities against the software a user would
 otherwise reach for. The R package \pkg{CLA} \citep{rcla}, an open
@@ -96,28 +90,20 @@ QP over a $\lambda$ grid & one portfolio per grid point & as the solver accepts 
 \hline
 \end{tabular}
 \caption{What each route to the mean--variance frontier delivers, as used in
-Section~\ref{sec:experiment}: the QP over a $\lambda$ grid is described in Section~\ref{sec:clarabel},
-\pkg{qpOASES} in Section~\ref{sec:qpoases}, \pkg{cvxcla}'s covariance operators in
-Section~\ref{sec:operators} and its lift of the gross cap in Section~\ref{sec:leverage}. ``Gross
-cap'' is $\lVert w\rVert_1 \le c$: ``reformulated'' means the user rewrites it with
-auxiliary variables before calling the solver, ``native lift'' that \pkg{cvxcla} accepts
-$c$ and performs the rewriting itself. ``Path followed, endpoint returned'' means
-\pkg{qpOASES} passes the same turning points but does not expose them through
-\pkg{CasADi}. The termination
-guarantee (Section~\ref{sec:bland}) is a property of \pkg{cvxcla}'s trace, and the KKT
-certificate (Section~\ref{sec:exactness}) a check of the replication script; neither is
-compared here.}
+Section~\ref{sec:experiment}. ``Gross cap'' is $\lVert w\rVert_1 \le c$; ``reformulated''
+means the user adds auxiliary variables, ``native lift'' that \pkg{cvxcla} does it
+(Section~\ref{sec:leverage}). \pkg{qpOASES} passes the same turning points but
+\pkg{CasADi} does not expose them.}
 \label{tab:compare}
 \end{table}
 
-We do \emph{not} claim the fastest solve: on small problems \pkg{qpOASES} is faster
-(Section~\ref{sec:qpoases}), and large dense problems admit faster incremental
-factorizations (Section~\ref{sec:baseline}), and on a factor model whose free set grows
-to every asset an interior-point solver returns a grid of $100$ approximate frontier
-portfolios at a similar cost, and in parallel faster (Section~\ref{sec:clarabel}). The
-claim is an exact and complete frontier at about the cost of a serial grid where the
-free set is large; on the S\&P~500, with few assets free at once, a serial grid costs
-over twenty times as much, a parallel one over three times.
+We do \emph{not} claim the fastest solve: \pkg{qpOASES} is faster on small problems
+(Section~\ref{sec:qpoases}), large dense problems admit faster incremental
+factorizations (Section~\ref{sec:baseline}), and where every asset becomes free a
+parallel interior-point grid of approximate portfolios is faster
+(Section~\ref{sec:clarabel}). The claim is an exact and complete frontier at about the
+cost of a serial grid where the free set is large, and at a fraction of it where few
+assets are free (Section~\ref{sec:empirical}).
 
 The package \citep{cvxcla}\footnote{\href{\repourl}{\texttt{github.com/cvxgrp/cvxcla}}}
 is built around the class \code{CLA} in \srcfile{src/cvxcla/cla.py}{src/cvxcla/cla.py},

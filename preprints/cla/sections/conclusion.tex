@@ -2,26 +2,14 @@
 
 The Critical Line Algorithm computes the whole mean--variance frontier by walking its
 piecewise-linear path from the maximum-return to the minimum-variance portfolio.
-\pkg{cvxcla} implements that walk so that it never needs the covariance as a matrix:
-every step, including the start on a tied face, the gross-exposure lift and the
-singularity guard, reaches $\Sig$ only through the five members of the \code{QuadraticForm}
-operator protocol. Dense, factor, data-matrix and user-written backends therefore run
-the same loop and return the same turning points. The loop handles box bounds, general
-linear equalities and inequalities, and a gross-exposure cap that the package lifts
-itself; a least-index tie-break makes it terminate provably under standard nondegeneracy
-assumptions, which the lift, a singular $\Sig$ and dependent ties do not meet;
-every turning point is checked for feasibility; and an independent KKT certificate,
-which trusts neither the code's partition nor its multipliers, passes on every completed
-trace it was run on, up to $2560$ assets.
-
-A structured backend pays where the free set is large. On a factor market of $2560$
-assets in which every asset is free at some point, the case most favourable to it, the
-factor backend traces the frontier about $35$ times faster than the dense one and about
-$6$ times faster than the incremental dense backend, in under $1$~MiB of working memory,
-and an interior-point grid of $100$ portfolios on the same factor form costs about as
-much, accurate only to its tolerance. On the S\&P~500, where few assets are free at
-once, the gain over the dense backend is about $1.5\times$, and the same grid, run serially, takes
-more than twenty times as long as the exact trace.
+\pkg{cvxcla} implements that walk so that it reaches $\Sig$ only through a five-member
+operator protocol, under box bounds, general linear constraints and a gross-exposure
+cap, with a provably finite tie-break under standard nondegeneracy assumptions and an
+independent KKT certificate that checks the result. A structured backend pays where the
+free set is large: in the most favourable case, a factor market of $2560$ assets that
+all become free, the factor backend is about $35$ times faster than the dense one
+(Table~\ref{tab:timings}); on the S\&P~500, where few assets are free at once, the gain
+is small, but the exact trace is far cheaper than a grid from a general solver.
 
 Two limitations remain. Below about $200$ assets the per-step overhead of
 Python dominates, about $0.13$ to $0.15$~ms per turning point ($20$ to $80$ assets), and

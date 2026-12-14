@@ -35,50 +35,27 @@ Section~\ref{sec:first}.
 
 \code{CLA} takes the problem as keyword arguments, all \pkg{NumPy} arrays of floats, and
 traces the frontier in its constructor, so every \code{CLA} object holds a complete,
-validated frontier. Its input arrays are copied read-only (see below), and a changed
-$\mu$ or $\Sig$ needs a new object and a full trace: the package does not warm-start
-a trace from an earlier one, although the old sequence of active sets would be a
-natural starting guess. Sensitivity studies, resampling and rolling estimation, which
-re-trace after small changes in $\mu$, therefore pay the full cost each time. Required are \code{mean} ($\mu$, length $n$),
-\code{covariance} (an $n\times n$ array, which is wrapped as a \code{DenseCovariance},
-or any backend of Section~\ref{sec:operators}), \code{lower\_bounds} and \code{upper\_bounds}
-(length $n$), and \code{a}, \code{b} ($m\times n$ and length $m$; a budget is
-\code{a = np.ones((1, n))}, \code{b = np.ones(1)}). Optional are \code{g}, \code{h}
-($p\times n$ and length $p$) for $Gw \le h$, \code{leverage} for the cap
-$\lVert w\rVert_1 \le c$, and \code{tol} (default $10^{-5}$), the tolerance for deciding
-that a weight sits on a bound at the first vertex and for validating each turning point:
-a point that violates a bound, a row of $G$ or the cap by up to \code{tol} after the
-projection of Appendix~\ref{sec:degeneracy} is accepted, while $Aw = b$ is checked to
-$10^{-7}$ regardless (Appendix~\ref{sec:guards}). The tolerance is a ceiling: the
-projection itself stops at $10^{-12}$, and on the traces of Table~\ref{tab:kkt} no
-tested point violates a constraint by more than $1.1\times10^{-13}$. The default is
-loose for a reason: at a linear-programming first vertex \code{tol} decides which
-weights \pkg{HiGHS} has put on a bound, and \pkg{HiGHS} meets its constraints only to its
-own feasibility tolerance, $10^{-7}$ by default, so \code{tol} must stay well above that.
-On the problems of Appendix~\ref{sec:guards} every value from $10^{-4}$ to $10^{-10}$
-gives the same traces. The event ordering
-uses its own relative window of at most $10^{-10}$ (Section~\ref{sec:events}). The arrays (and a
-dense covariance) are copied into read-only arrays when the object is built, so
-changing the caller's arrays afterwards cannot put the stored turning points out of step
-with the data; a backend is used as given. Non-finite data are refused at this point,
-as are NaN bounds. Redundant equality rows are
-dropped, and \code{cla.a}, \code{cla.b} then hold the reduced system.
+validated frontier. Required are \code{mean} ($\mu$), \code{covariance} (an $n\times n$
+array, wrapped as a \code{DenseCovariance}, or any backend of
+Section~\ref{sec:operators}), \code{lower\_bounds}, \code{upper\_bounds}, and \code{a},
+\code{b} for $Aw=b$ (a budget is \code{a = np.ones((1, n))}, \code{b = np.ones(1)}).
+Optional are \code{g}, \code{h} for $Gw\le h$, \code{leverage} for the cap
+$\lVert w\rVert_1\le c$, and \code{tol} (default $10^{-5}$), which decides which weights
+sit on a bound at the first vertex and bounds the violation that validation accepts;
+Appendix~\ref{sec:guards} explains the default and shows that the traces do not depend on
+it. The inputs are validated and copied read-only, and redundant equality rows are
+dropped; the package documentation lists these conventions. A changed $\mu$ or $\Sig$
+needs a new object and a full trace: there is no warm start.
 
 The result is \code{cla.turning\_points}, a list of \code{TurningPoint} objects with the
-\code{weights}, the value \code{lamb} of $\lambda$, the boolean mask \code{free} of free
-assets, and the mask \code{active\_ineq} of active rows of $G$. The maximum-return
-vertex appears twice, at $\lambda = \infty$ and again at the first finite turning point,
-where the path leaves it, so that every pair of consecutive turning points bounds one
-segment of the path, the first being the constant stretch above the first finite
-$\lambda$; \code{len(cla)} is the number of turning points, which counts that vertex
-twice, so the number of distinct portfolios is \code{len(cla) - 1}. Software that lists
-each turning point once reports one fewer. Counts of turning points in this paper are \code{len(cla)}.
-\code{cla.frontier} wraps them as a \code{Frontier}
-(\srcfile{src/cvxcla/types.py}{types.py}), which exposes the \code{weights},
-\code{returns}, \code{variance}, \code{volatility} and \code{sharpe\_ratio} of the
-turning points and a \code{plot} method. Because the frontier is piecewise linear in
-weight space, \code{interpolate(num)} returns intermediate portfolios with no
-discretization error.
+\code{weights}, the value \code{lamb} of $\lambda$, the mask \code{free} of free assets
+and the mask \code{active\_ineq} of active rows of $G$. The maximum-return vertex appears
+twice, at $\lambda = \infty$ and at the first finite turning point, so that consecutive
+turning points bound one segment of the path; counts of turning points in this paper
+include it twice. \code{cla.frontier} wraps them as a \code{Frontier}
+(\srcfile{src/cvxcla/types.py}{types.py}) with their returns, variances and Sharpe
+ratios. Because the frontier is piecewise linear in weight space,
+\code{interpolate(num)} returns intermediate portfolios with no discretization error.
 
 \subsection{The frontier and the maximum-Sharpe portfolio}
 \label{sec:frontier}
@@ -109,14 +86,16 @@ question outside the package.
 
 
 
-Table~\ref{tab:errors} sorts the inputs into kinds, each with its own exception and
-remedy, and each row is a test in the package
-(\srcfile{tests/test_errors.py}{tests/test\_errors.py} and
-\srcfile{tests/test_degenerate_vertex.py}{tests/test\_degenerate\_vertex.py}). All are raised by the constructor. The package errors derive from \code{CLAError} and also from the built-in
-exception raised before (\code{ValueError}, or \code{RuntimeError}), so existing
-handlers keep working.
-
-
+The constructor sorts unsupported inputs by the exception it raises, each a test in
+\srcfile{tests/test_errors.py}{tests/test\_errors.py}. Malformed data (a non-symmetric
+$\Sig$, non-finite values, wrong shapes) raise a \code{ValueError}; constraints with no
+feasible point an \code{InfeasibleProblemError}; a degeneracy the walk cannot resolve, a
+dual set without a vertex at the start (Section~\ref{sec:first}) or a free block singular
+even on the null space of the active rows, a \code{DegenerateProblemError}; and a
+failed projection, validation or iteration cap a \code{NumericalError}. All derive from
+\code{CLAError} and from the built-in exception raised before, so existing handlers keep
+working. Redundant rows, tied maximum returns and a singular $\Sig$ that the active rows
+keep positive definite on the free block are traced without error.
 
 A sample covariance from fewer observations than assets is supported. It is singular, and its free block becomes singular partway
 along the frontier. The budget row still holds the free assets on its null space, where
@@ -139,46 +118,7 @@ not be unique, although their return and variance are: \pkg{cvxcla} returns the 
 portfolio its active set determines, and another solver may return a different one
 (Appendix~\ref{sec:degeneracy}).
 
-\begin{table}[tb]
-\centering
-\small
-\renewcommand{\arraystretch}{1.25}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\begin{tabular}{@{}L{0.62\textwidth}L{0.32\textwidth}@{}}
-\toprule
-Input & Remedy \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Malformed input}: \code{ValueError}, before the walk} \\
-Non-symmetric $\Sig$; non-finite data or NaN bounds; an indefinite factor $\Delta$;
-wrong shapes & correct the data \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Infeasible}: \code{InfeasibleProblemError}, before the walk} \\
-Crossed bounds; an unreachable budget; constraints with no feasible point; dependent
-equality rows that contradict the others & change the constraints \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Harmless degeneracy}: traced, nothing raised} \\
-Redundant equality rows; duplicated, never-binding or locally redundant inequality
-rows; a degenerate maximum-return vertex whose optimal dual set has a vertex, and tied
-maximum returns (Section~\ref{sec:first}); a singular covariance whose free blocks the active
-rows keep positive definite (Appendix~\ref{sec:degeneracy}) & -- \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Unsupported degeneracy}: \code{DegenerateProblemError}} \\
-Before the walk: a degenerate vertex whose optimal dual set has no vertex, as when a
-tight row touches only assets fixed at both bounds; infinite bounds that make the
-return unbounded & perturb the bounds or constraints \\
-During the walk: a free block singular even on the null space of the active rows, or
-active rows dependent on the free set & a ridge or factor model; loosen a cap \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Numerical failure}: \code{NumericalError}, during the walk} \\
-Iteration cap; projection fails; a turning point violates a constraint
-& regularize $\Sig$ or relax \code{tol}; report it \\
-\bottomrule
-\end{tabular}
-\caption{Supported and unsupported inputs, grouped by the exception each raises and
-when, with the usual remedy. ``Before the walk'' is input validation and the first
-vertex; ``during the walk'' is a turning point of the trace.}
-\label{tab:errors}
-\end{table}
+
 
 \subsection{A worked example: a 130/30 book}
 \label{sec:worked}
@@ -214,8 +154,8 @@ segment without re-solving, and
 \code{book.frontier.plot()} draws it (with \pkg{plotly}, an optional dependency).
 Figure~\ref{fig:worked} sets the book against the long-only one with the same $5\%$
 limit, traced by \code{.bounds(0.0, 0.05)} in place of the last three constraints. A
-problem with no feasible point is refused before the walk starts, with the exception of
-Table~\ref{tab:errors}:
+problem with no feasible point is refused before the walk starts, with an
+\code{InfeasibleProblemError} (Section~\ref{sec:errors}):
 
 \begin{codeblock}
 \codefile{worked_infeasible}
