@@ -271,3 +271,24 @@ in $16$~ms.
 estimate is still noisy, and which estimate to trace is a statistical choice outside
 the package.
 
+\subsection{An existing CLA implementation}
+\label{sec:existing}
+
+The open-source CLA most practitioners use is the Python~3 port in
+\pkg{PyPortfolioOpt}~1.6.0 \citep{pyportfolioopt} of the code of \citet{bailey2013}. A
+companion note \citep{schmelzer2026comparison} compares it with \pkg{cvxcla}~3.0.1 on
+the same machine and \pkg{NumPy} as this paper, on long-only problems with a budget, the
+scope the two share; its scripts are part of that note's replication materials. It
+reports three findings. On speed, \pkg{PyPortfolioOpt} is $2.9\times$ slower at $n=20$ and
+$145\times$ at $n=320$, a gap that grows without levelling off; most of it comes from
+solving a separate linear system for each candidate asset, so any vectorized event
+search closes most of it, and only a small part is due to \pkg{cvxcla}'s design. On
+correctness, checked against an independent convex solver, the shipped code returns an
+incomplete frontier on $32$ of $57$ well-posed problems and does not terminate on one
+more, while \pkg{cvxcla} passes on $55$, failing two at condition numbers of $10^{14}$
+and above. On $30$ degenerate problems (equal or tied means, duplicated assets,
+rank-deficient covariances) \pkg{cvxcla} is exact on all, while the shipped code raises
+an error on $24$ and returns a wrong or truncated frontier on two more. The note traces
+these failures to defects of the implementation, not of the algorithm. The R package
+\pkg{CLA} \citep{rcla}, which supports box bounds and one budget row on a dense
+covariance, is not timed.
