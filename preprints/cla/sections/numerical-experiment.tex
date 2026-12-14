@@ -276,20 +276,49 @@ the package.
 \label{sec:existing}
 
 The open-source CLA most practitioners use is the Python~3 port in
-\pkg{PyPortfolioOpt}~1.6.0 \citep{pyportfolioopt} of the code of \citet{bailey2013}. A
-companion note \citep{schmelzer2026comparison} compares it with \pkg{cvxcla}~3.0.1 on
-the same machine and \pkg{NumPy} as this paper, on long-only problems with a budget, the
-scope the two share; its scripts are part of that note's replication materials. It
-reports three findings. On speed, \pkg{PyPortfolioOpt} is $2.9\times$ slower at $n=20$ and
-$145\times$ at $n=320$, a gap that grows without levelling off; most of it comes from
-solving a separate linear system for each candidate asset, so any vectorized event
-search closes most of it, and only a small part is due to \pkg{cvxcla}'s design. On
-correctness, checked against an independent convex solver, the shipped code returns an
-incomplete frontier on $32$ of $57$ well-posed problems and does not terminate on one
-more, while \pkg{cvxcla} passes on $55$, failing two at condition numbers of $10^{14}$
-and above. On $30$ degenerate problems (equal or tied means, duplicated assets,
-rank-deficient covariances) \pkg{cvxcla} is exact on all, while the shipped code raises
-an error on $24$ and returns a wrong or truncated frontier on two more. The note traces
-these failures to defects of the implementation, not of the algorithm. The R package
-\pkg{CLA} \citep{rcla}, which supports box bounds and one budget row on a dense
-covariance, is not timed.
+\pkg{PyPortfolioOpt}~1.6.0 \citep{pyportfolioopt} of the code of \citet{bailey2013}. It
+accepts box bounds and an implied budget on a dense covariance, so
+\target{existing-cla} runs it, as shipped, against \pkg{cvxcla}'s dense backend on the
+long-only problems of this paper: the S\&P~500 problems of Sections~\ref{sec:exactness}
+and~\ref{sec:empirical} and the factor markets of Figure~\ref{fig:scaling} up to $n=320$
+(Table~\ref{tab:existing}). \pkg{PyPortfolioOpt} is about $3\times$ slower at $n=20$ and
+over $100\times$ at $n=320$ and on the $494$-asset S\&P~500, and the gap grows with $n$.
+On four of the seven problems its frontier misses turning points of \pkg{cvxcla}'s, by
+up to $6.5\times10^{-3}$ in a weight; every portfolio it returns lies on
+\pkg{cvxcla}'s frontier. A companion note \citep{schmelzer2026comparison} studies the
+same code on the same machine. It finds that most of the gap comes from solving a
+separate linear system for each candidate asset, so that any vectorized event search
+closes most of it; that, checked against an independent convex solver, the shipped code
+returns an incomplete frontier on $32$ of $57$ well-posed problems and does not
+terminate on one more, where \pkg{cvxcla} fails two, at condition numbers of $10^{14}$
+and above; and that on $30$ degenerate problems \pkg{cvxcla} is exact on all, while the
+shipped code raises an error on $24$. It traces these failures to defects of the
+implementation, not of the algorithm. The R package \pkg{CLA} \citep{rcla}, with the
+same scope, is not timed.
+
+\begin{table}[tb]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+& \multicolumn{2}{c}{\pkg{cvxcla}} & \multicolumn{2}{c}{\pkg{PyPortfolioOpt}} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Problem & points & ms & points & ms & missed \\
+\midrule
+S\&P 500, $n=40$ & 28 & 4.2 & 26 & 32 & $1.1\times10^{-3}$ \\
+S\&P 500, $n=494$ & 95 & 27 & 82 & 6104 & $2.5\times10^{-3}$ \\
+factor, $n=20$ & 20 & 2.8 & 18 & 8.1 & $6.5\times10^{-3}$ \\
+factor, $n=40$ & 41 & 6.8 & 41 & 42 & -- \\
+factor, $n=80$ & 80 & 13 & 80 & 206 & -- \\
+factor, $n=160$ & 158 & 32 & 157 & 1456 & $7.6\times10^{-5}$ \\
+factor, $n=320$ & 322 & 108 & 322 & 15369 & -- \\
+\bottomrule
+\end{tabular}
+\caption{\pkg{PyPortfolioOpt}'s CLA against \pkg{cvxcla}'s dense backend: distinct
+turning points (the first vertex counted once) and median trace time. ``Missed'' is the
+largest max-norm distance of a \pkg{cvxcla} turning point from \pkg{PyPortfolioOpt}'s
+frontier, the polyline through its turning points; -- means below $10^{-8}$. No
+\pkg{PyPortfolioOpt} turning point lies off \pkg{cvxcla}'s frontier by more than
+$10^{-13}$. Produced by \target{existing-cla}.}
+\label{tab:existing}
+\end{table}

@@ -7,7 +7,7 @@ M4 Pro (14 cores, 48~GB of memory) running macOS~26.6.2, with \pkg{NumPy}~2.4.6 
 \pkg{SciPy}~1.17.1 linked against Apple's Accelerate BLAS. The
 comparisons use
 \pkg{OSQP}~1.1.3, \pkg{Clarabel}~0.11.1, the \pkg{qpOASES} bundled with
-\pkg{CasADi}~3.8.1. The figures use \pkg{matplotlib}~3.11.0, and the return data are
+\pkg{CasADi}~3.8.1, and the \code{CLA} of \pkg{PyPortfolioOpt}~1.6.0. The figures use \pkg{matplotlib}~3.11.0, and the return data are
 read with \pkg{pandas}~3.0.3 and \pkg{pyarrow}~24.0.0.
 
 \paragraph{Software availability.}
@@ -31,10 +31,11 @@ output of a full run. They are the
 folder \repltree{} of the paper's repository; the tag \code{\replref} freezes them as
 submitted, and its \code{replication/README.md} says how to run them. The script is the experiment script of release~2.7.1
 (\href{\repourl/blob/v2.7.1/experiments/make_figures.py}{\texttt{make\_figures.py}} in the
-\pkg{cvxcla} repository, which no longer carries it), less the timing of the \pkg{PyPortfolioOpt} CLA, which this paper does not
-report and the separate note \citep{schmelzer2026comparison} takes up, and less two
+\pkg{cvxcla} repository, which no longer carries it), less two
 steps whose results this paper does not use (covariance estimators and resampled
-frontiers), and extended for this article: by the
+frontiers), and extended for this article: by the comparison with
+\pkg{PyPortfolioOpt}'s CLA of Section~\ref{sec:existing} (run on the same machine after
+the others, and recorded after them in the console output), the
 worked example of Section~\ref{sec:worked}, the factor-form grids of
 Section~\ref{sec:clarabel}, the drift of the incremental backend, the single-thread timings, the parallel grid, the
 Gram backend's certificate and timing, the KKT certificate of the largest traces, the
