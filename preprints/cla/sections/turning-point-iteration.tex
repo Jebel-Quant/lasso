@@ -117,11 +117,16 @@ $\lambda$ when its segment respects the bounds and the inactive rows there and i
 multipliers have the right signs.
 
 \begin{proposition}\label{prop:termination}
-Let $\Sig \succ 0$, and suppose that at every turning point the constraints holding
-with equality (the rows of $A$, the rows of $G$ with $g_j\trans w = h_j$, and the
-bounds on which a weight sits) have linearly independent gradients, the linear independence
-constraint qualification over all active constraints, bounds included. Then, in exact
-arithmetic, the walk never returns to a partition it has left, and it reaches
+Let $\Sig \succ 0$. Consider the walk in exact arithmetic with every threshold set to
+zero (the tie window, the slope floors and the tolerance that places a weight on a
+bound) and without its iteration cap, started from a partition valid for all
+sufficiently large $\lambda$. Suppose that at every $\lambda$ at which it changes
+partition, steps of zero length included, the constraints holding with equality (the
+rows of $A$, the rows of $G$ with $g_j\trans w = h_j$, and the bounds on which a weight
+sits) have linearly independent gradients: the linear independence constraint
+qualification over all active constraints, bounds and constraints with a zero
+multiplier included, which conditions on the strongly active constraints alone leave
+out. Then the walk never returns to a partition it has left, and it reaches
 $\lambda = 0$ after finitely many turning points.
 \end{proposition}
 
@@ -209,8 +214,14 @@ trace with an error rather than a partial frontier. A partition with dependent a
 \end{table}
 
 \paragraph{In floating point.}
-The tie window and the slope floor are meant to make the computed signs agree with
-the exact ones; that is not proved either. So every turning point is checked against the
+The code runs this walk with positive thresholds, and it agrees with the walk of
+Proposition~\ref{prop:termination} only where every margin exceeds them. The tie window
+and the slope floor are meant to make the computed signs agree with the exact ones; that
+is not proved either. One case is known where the thresholds matter: a box narrower
+than the tolerance that places a weight on a bound ($10^{-5}$ by default) can be held on
+the wrong bound, and on such a problem, which satisfies the hypotheses, \pkg{cvxcla}
+stops with an error at the held-bound check instead of returning the frontier; a smaller
+tolerance traces it. So every turning point is checked against the
 bounds, $A w = b$ and $G w \le h$ before it is accepted, and every trace ends with the
 KKT certificate of Section~\ref{sec:exactness} at the midpoint of each segment; a trace
 that fails it is refused.
