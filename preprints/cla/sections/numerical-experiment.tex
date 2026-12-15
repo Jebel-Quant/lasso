@@ -116,6 +116,53 @@ about $2$~MiB against $100$~MiB for the dense backend; most of it is the optimal
 check that ends every trace, which tests its points in blocks of bounded size. The stored frontier, $n$ weights per
 turning point, is $O(n^2)$ for either backend.
 
+\paragraph{Beyond $n = 2560$.}
+Where the dense backend cannot run, from $n = 10^4$ to $10^5$, we trace two $K=10$ markets
+with the factor backend and with the Gram backend on $T = 250$ observations, its ridge the
+same share ($2\%$) of the mean variance as on the S\&P~500 (Table~\ref{tab:large},
+\target{large-scale}). On the market above, where every asset turns free, a trace has
+about $n$ turning points of $n$ weights each, so the stored frontier, $9n^2$ bytes with
+the free masks, is what limits it: $21$~GiB at $n = 5\times10^4$, and $84$~GiB at $10^5$,
+more than the machine holds, so that size is not run. (The peak resident memory stays
+below the stored frontier because the operating system compresses pages not in use.)
+Time is not the limit: the factor backend takes $411$~s at $n = 5\times 10^4$, $8$~ms a
+step, about half of it in the KKT solves, and the rest split between the event scan, the
+closing optimality check and the per-step bookkeeping in Python; the Gram backend, whose
+solve works in the $T$-dimensional observation space, spends three quarters of its time
+there. On a market shaped like an equity market (betas around one on a market factor,
+returns priced by beta, specific risk below the market's), few assets are free at once, as
+on the S\&P~500: at $n = 10^5$ the trace has $770$ turning points with at most $437$ assets
+free, and takes $7$~s with the factor backend and $6$~s with the Gram backend.
+\pkg{cvxcla} keeps every turning point, since they are its output, and has no streaming
+interface; a user who needs only part of a large all-free frontier can end the trace
+early with \code{stop}, at the turning point where a chosen asset leaves its bound.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrrrrr}
+\hline
+market & backend & $n$ & points & max $|\F|$ & time (s) & KKT & frontier \\
+\hline
+all free & factor & $10^4$ & $10{,}003$ & $10{,}000$ & $21$ & $40\%$ & $0.8$~GiB \\
+ & & $2\times10^4$ & $20{,}005$ & $20{,}000$ & $67$ & $49\%$ & $3.4$~GiB \\
+ & & $5\times10^4$ & $50{,}001$ & $50{,}000$ & $411$ & $51\%$ & $21$~GiB \\
+ & Gram & $10^4$ & $10{,}021$ & $10{,}000$ & $52$ & $65\%$ & $0.8$~GiB \\
+ & & $2\times10^4$ & $20{,}027$ & $20{,}000$ & $198$ & $75\%$ & $3.4$~GiB \\
+ & & $5\times10^4$ & $50{,}023$ & $50{,}000$ & $1162$ & $75\%$ & $21$~GiB \\
+equity-like & factor & $10^4$ & $263$ & $143$ & $0.4$ & $19\%$ & $0.02$~GiB \\
+ & & $10^5$ & $770$ & $437$ & $6.9$ & $25\%$ & $0.65$~GiB \\
+ & Gram & $10^4$ & $181$ & $66$ & $0.5$ & $24\%$ & $0.02$~GiB \\
+ & & $10^5$ & $295$ & $89$ & $5.9$ & $37\%$ & $0.25$~GiB \\
+\hline
+\end{tabular}
+\caption{Traces at $n = 10^4$ to $10^5$, each in a fresh process: turning points, the
+largest free set, the trace time, its share spent in the KKT solves, and the stored
+frontier. At $n = 10^5$ the all-free frontier would hold $84$~GiB and is not traced; the
+equity-like rows at $2\times10^4$ and $5\times10^4$ are in the console output.
+Produced by \target{large-scale}.}
+\label{tab:large}
+\end{table}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.54\textwidth]{scaling.pdf}

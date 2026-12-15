@@ -41,7 +41,7 @@ into an isolated environment:
 
 ```sh
 uv run make_figures.py all            # every figure and every check, writes figures/
-uv run make_figures.py all --quick    # the same, without the three slow steps
+uv run make_figures.py all --quick    # the same, without the five slow steps
 uv run make_figures.py frontier       # one figure; run with no argument for the list
 uv run make_figures.py article-code   # the paper's code listings, run as printed
 uv run make_figures.py existing-cla   # PyPortfolioOpt's CLA against cvxcla (Section 7.8), ~2 min
@@ -81,7 +81,7 @@ between backends should be similar.
 
 `output.txt` is the console output of `make_figures.py all` and `custom_backend.py` for
 the run the paper reports (followed by a rerun of `real-frontier` alone for the rank-20
-comparison of Section 7.7, which that run predates), made on 15 December 2026 with cvxcla 3.1.1 in 46 minutes; every
+comparison of Section 7.7, which that run predates, and by the `large-scale` step, run alone), made on 15 December 2026 with cvxcla 3.1.1 in 46 minutes; every
 step passed. A complete run with cvxcla 3.1.0 made just before it on the same machine gave
 identical output apart from timings: the two releases differ only in how the optimality
 check that ends every trace groups its points, which changes its memory, not its result.

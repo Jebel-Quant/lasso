@@ -32,7 +32,7 @@ single-thread timings (``threads``), the KKT certificate of the largest traces, 
 
     uv run make_figures.py            # choose interactively
     uv run make_figures.py all         # every figure + every check
-    uv run make_figures.py all --quick # skip the four slow steps
+    uv run make_figures.py all --quick # skip the five slow steps
     uv run make_figures.py frontier    # just one figure
 
 Targets (artefact in parentheses; sections, figures and tables are the paper's):
@@ -73,8 +73,10 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     process pool, against the serial grid and the factor trace (no figure).
   * ``blas``            -- Section 7.2: the n=2560 dense and factor traces, with the BLAS
     they ran on; run under Linux for the OpenBLAS comparison (no figure).  SLOW.
+  * ``large-scale``     -- Section 7.2: the factor and Gram backends at n = 10^4 to 10^5,
+    with where the time and memory go (no figure).  SLOW: about half an hour.
   * ``figures``         -- all five figures.
-  * ``checks``          -- all sixteen numerical checks.
+  * ``checks``          -- all seventeen numerical checks.
   * ``all``             -- every figure and every check.
 
 Beyond ``cvxcla`` itself the steps need a few third-party packages: ``matplotlib`` (all
@@ -86,7 +88,7 @@ script's inline (PEP 723) metadata, so ``uv run`` provisions them automatically.
 whose optional dependency is missing, or which raises, is reported and skipped rather
 than aborting the whole run.
 
-Pass ``--quick`` to ``all``/``figures``/``checks`` to skip the four slow steps
+Pass ``--quick`` to ``all``/``figures``/``checks`` to skip the five slow steps
 (``scaling``, ``rank-scaling``, ``threads`` and ``blas``); selecting one explicitly always runs it.
 """
 
@@ -782,30 +784,36 @@ _LARGE_SIZES = [10_000, 20_000, 50_000, 100_000]
 _LARGE_SEED = 11
 _LARGE_K = 10  # factors, as in the scaling sweep
 _LARGE_T = 250  # observations behind the Gram backend: a year of daily returns
-_LARGE_RIDGE = 1e-5  # the Gram ridge of Section 7.7
+# The Gram ridge as a share of the mean sample variance: 2%, as the ridge of Section 7.7
+# (1e-5) is of the S&P 500's last 300 days (1.9%).
+_LARGE_RIDGE_SHARE = 0.02
 _LARGE_MEMORY_SHARE = 0.5  # skip a size whose stored frontier would need more of the RAM
 _LARGE_TIME_LIMIT = 1200.0  # seconds: stop a series once one size takes longer
-# Bytes one turning point holds per asset: its weights (8), the free mask (1) and the
-# multipliers of the bounds (8), an estimate checked against the measured size below.
-_LARGE_BYTES_PER_ASSET = 17
+# Bytes one turning point holds per asset: its weights (8) and the free mask (1), the
+# size measured on the traces below.
+_LARGE_BYTES_PER_ASSET = 9
 
 
 def _large_market(kind: str, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """(d, U, delta, mean) of a size-n K-factor market.
 
     ``all-free`` is the market of the scaling sweep, on which every asset becomes free:
-    the worst case, a trace of about n turning points. ``concentrated`` has dispersed,
-    heavy-tailed specific risk and returns priced by the factors plus a small alpha,
-    so, as on the S&P 500 (Section 7.7), only a few assets are free at once.
+    the worst case, a trace of about n turning points. ``concentrated`` is shaped like
+    an equity market: a market factor that every asset loads on positively (betas around
+    one), nine smaller sector-like factors, specific risk below the market's, and returns
+    priced by beta plus a small alpha. As on the S&P 500 (Section 7.7), the long-only
+    minimum-variance portfolio then holds only the low-beta assets, and few are free at once.
     """
     rng = np.random.default_rng(_LARGE_SEED)
-    u = rng.standard_normal((n, _LARGE_K)) / np.sqrt(n)
-    delta = rng.uniform(0.5, 2.0, _LARGE_K) * n
     if kind == "all-free":
+        u = rng.standard_normal((n, _LARGE_K)) / np.sqrt(n)
+        delta = rng.uniform(0.5, 2.0, _LARGE_K) * n
         return rng.uniform(0.5, 2.0, n), u, delta, rng.uniform(0.0, 1.0, n)
-    d = rng.lognormal(0.0, 1.0, n)
-    premia = rng.uniform(0.0, 0.1, _LARGE_K)
-    mean = (u * np.sqrt(n)) @ premia + 0.05 * rng.standard_normal(n)
+    beta = rng.uniform(0.5, 1.5, n)
+    u = np.column_stack([beta, rng.standard_normal((n, _LARGE_K - 1)) * 0.3])
+    delta = np.r_[0.04, np.full(_LARGE_K - 1, 0.01)]  # market variance, then the others
+    d = 0.02 * rng.lognormal(0.0, 0.5, n)  # specific variance, below the market's
+    mean = 0.06 * beta + 0.02 * rng.standard_normal(n)
     return d, u, delta, mean
 
 
@@ -814,7 +822,10 @@ def _large_covariance(backend: str, kind: str, n: int) -> tuple[object, np.ndarr
 
     ``factor`` is the diagonal-plus-low-rank model itself; ``gram`` is the sample
     covariance of ``_LARGE_T`` returns drawn from it, with a small ridge, so the backend
-    holds a T x n matrix and solves in the T-dimensional observation space.
+    holds a T x n matrix and solves in the T-dimensional observation space. The ridge
+    is the same share of the mean variance as on the S&P 500 (Section 7.7); a fixed
+    1e-5 would be far smaller relative to these markets, and on the all-free one the
+    near-singular trace is then refused by cvxcla's closing optimality check.
     """
     d, u, delta, mean = _large_market(kind, n)
     if backend == "factor":
@@ -824,7 +835,8 @@ def _large_covariance(backend: str, kind: str, n: int) -> tuple[object, np.ndarr
     rng = np.random.default_rng(_LARGE_SEED + 1)
     returns = (rng.standard_normal((_LARGE_T, _LARGE_K)) * np.sqrt(delta)) @ u.T
     returns += rng.standard_normal((_LARGE_T, n)) * np.sqrt(d)
-    return GramCovariance(returns, ridge=_LARGE_RIDGE), mean
+    ridge = _LARGE_RIDGE_SHARE * float(np.mean(np.var(returns, axis=0, ddof=1)))
+    return GramCovariance(returns, ridge=ridge), mean
 
 
 def _large_measure(backend: str, kind: str, n: int) -> dict:
@@ -3191,7 +3203,7 @@ STEPS: list[Step] = [
     Step(Target.threads, "Section 7: cvxcla's backends on one BLAS thread", check_threads, True),
     Step(Target.parallel_grid, "Section 7.5: the Clarabel grid on a process pool", check_parallel_grid, False),
     Step(Target.blas, "Section 7.2: the n=2560 traces and the BLAS they ran on", check_blas, True),
-    Step(Target.large_scale, "Section 7.3: the operator backends at n = 10^4 to 10^5", check_large_scale, True),
+    Step(Target.large_scale, "Section 7.2: the operator backends at n = 10^4 to 10^5", check_large_scale, True),
 ]
 
 _STEP_BY_TARGET: dict[Target, Step] = {s.target: s for s in STEPS}
@@ -3271,7 +3283,7 @@ def _expand(target: Target, quick: bool) -> list[Step]:
 _DESCRIPTIONS: dict[Target, str] = {
     **{step.target: step.artefact for step in STEPS},
     Target.figures: "all five figures",
-    Target.checks: "all sixteen numerical checks",
+    Target.checks: "all seventeen numerical checks",
     Target.all: "every figure and every check",
 }
 
