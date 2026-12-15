@@ -1,13 +1,22 @@
 \section{Conclusion}
 
 The Critical Line Algorithm computes the whole mean--variance frontier by walking its
-piecewise-linear path from the maximum-return to the minimum-variance portfolio.
-\pkg{cvxcla} implements that walk so that it reaches $\Sig$ only through a five-member
-operator protocol, under box bounds, general linear constraints and a gross-exposure
-cap. Its ties are resolved by its own events, which Proposition~\ref{prop:termination}
-identifies with Murty's least-index rule, so the walk is finite under standard
-nondegeneracy assumptions with no auxiliary solve; an independent KKT certificate checks
-the result. A structured backend pays where the
+piecewise-linear path from the maximum-return to the minimum-variance portfolio. Its
+degenerate critical values have been the hard part, resolved so far by an auxiliary
+quadratic program or by perturbation. Proposition~\ref{prop:termination} shows that the
+walk resolves them by itself: its lowest-index event is Murty's least-index pivot on the
+problem that fixes the next segment, so the walk is finite under standard nondegeneracy
+assumptions, and Proposition~\ref{prop:lift} carries the walk to a gross-exposure cap
+without losing a turning point.
+
+The second message reaches beyond portfolios. The CLA is an algorithm over an abstract
+quadratic form, not over a stored matrix: the walk needs a product with $\Sig$ and a
+solve on a principal block that changes at every turning point, and any covariance that
+offers those two, a risk model, a data matrix or a structured operator, gets the exact
+frontier from the same loop. The scope of Section~\ref{sec:bland} says which other
+parametric quadratic programs share the tie result.
+
+A structured backend pays where the
 free set is large: in the most favourable case, a factor market of $2560$ assets that
 all become free, the factor backend is about $5$ times faster than the incremental dense
 backend and $29$ times faster than the plain dense one (Table~\ref{tab:timings}); on the S\&P~500, where few assets are free at once, the gain
