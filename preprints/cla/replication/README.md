@@ -81,7 +81,7 @@ between backends should be similar.
 
 `output.txt` is the console output of `make_figures.py all` and `custom_backend.py` for
 the run the paper reports (followed by a rerun of `real-frontier` alone for the rank-20
-comparison of Section 7.7, which that run predates, and by the `large-scale` and `active-rows` steps, each run alone), made on 15 December 2026 with cvxcla 3.1.1 in 46 minutes; every
+comparison of Section 7.7, which that run predates, by the `large-scale` and `active-rows` steps, each run alone, and by reruns of `blas`, `osqp` and `scaling` for the DAQP grid), made on 15 December 2026 with cvxcla 3.1.1 in 46 minutes; every
 step passed. A complete run with cvxcla 3.1.0 made just before it on the same machine gave
 identical output apart from timings: the two releases differ only in how the optimality
 check that ends every trace groups its points, which changes its memory, not its result.

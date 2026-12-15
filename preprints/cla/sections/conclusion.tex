@@ -9,7 +9,9 @@ independent KKT certificate that checks the result. A structured backend pays wh
 free set is large: in the most favourable case, a factor market of $2560$ assets that
 all become free, the factor backend is about $29$ times faster than the dense one
 (Table~\ref{tab:timings}); on the S\&P~500, where few assets are free at once, the gain
-is small, but the exact trace is far cheaper than a grid from a general solver.
+is small, but the exact trace is far cheaper than a grid from a general solver. Even a
+grid from a warm-started active-set solver, the closest a grid comes to the trace, costs
+more than the whole frontier beyond a few hundred assets.
 
 Two limitations remain. Below about $200$ assets the per-step overhead of
 Python dominates, about $0.2$~ms per turning point ($20$ to $80$ assets), and
