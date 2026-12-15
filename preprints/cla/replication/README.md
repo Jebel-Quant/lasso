@@ -5,7 +5,7 @@ script of cvxcla 2.7.1 (`experiments/make_figures.py` at tag `v2.7.1`), less two
 results the paper does not use, and extended with the steps and checks listed under
 Computational details in the paper (among them `existing-cla`, `worked-example`,
 `threads` and the KKT certificate of the largest traces). `real-frontier` no longer draws a figure, since the
-paper uses only its numbers. The paper describes cvxcla 3.0.1, and the script pins it.
+paper uses only its numbers. The paper describes cvxcla 3.1.0, and the script pins it.
 
 The materials are the folder `preprints/cla/` of
 [Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v3`
@@ -30,7 +30,7 @@ cd lasso/preprints/cla
 ```
 
 Then install [uv](https://docs.astral.sh/uv/). The script declares its exact dependencies
-(PEP 723 inline metadata, pinned, including `cvxcla==3.0.1`), so `uv run` installs them
+(PEP 723 inline metadata, pinned, including `cvxcla==3.1.0`), so `uv run` installs them
 into an isolated environment:
 
 ```sh
@@ -56,7 +56,7 @@ are installed nothing is downloaded.
 
 ## Expected runtime and output
 
-The paper's results were computed with cvxcla 3.0.1 on an Apple M4 Pro (14 cores, 48 GB) under macOS 26.6.2
+The paper's results were computed with cvxcla 3.1.0 on an Apple M4 Pro (14 cores, 48 GB) under macOS 26.6.2
 with Python 3.12.13. On that machine `all` takes about 45 minutes, nearly all of it in the
 two scaling sweeps (Sections 7.2 and 7.4) and the single-thread timings (`threads`);
 `all --quick` skips those three and takes a few minutes.

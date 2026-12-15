@@ -198,5 +198,6 @@ The least-index argument of Appendix~\ref{sec:proof} does not carry over to ties
 asset held at zero leaves the objective unchanged. And such ties are common. By
 \eqref{eq:legsum}, when the cap releases, both legs of every asset held at zero have zero
 multipliers at once. Whether the walk leaves every such tie without revisiting a
-partition is open, and it is the one point at which the lifted walk relies on the
-iteration cap.
+partition is open, and it is the one point at which the lifted walk relies on its
+safeguards (Section~\ref{sec:bland}): a revisited partition stops the trace with a
+\code{CycleError}, and the iteration cap bounds it in any case.

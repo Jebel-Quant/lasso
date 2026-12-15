@@ -45,9 +45,12 @@ a linear program over it asks whether sign-feasible multipliers exist. Over $18{
 points on the thirteen traces of Table~\ref{tab:kkt}, which cover every backend, the general
 constraints, the lifted $130/30$ problem, the largest timed market and the worked example,
 no residual exceeds $2\times10^{-13}$. At run time \pkg{cvxcla}
-checks each turning point for feasibility only (Section~\ref{sec:bland}); the
-certificate is a separate, slower test, which the package offers as
-\code{cvxcla.certify} (Section~\ref{sec:custom}). The
+checks each turning point for feasibility (Section~\ref{sec:bland}), and since
+release~3.1.0 every trace ends with this certificate at the midpoint of each segment and
+at the start, and is refused with an \code{OptimalityError} if a residual exceeds
+$10^{-6}$. The full certificate, at three interior points of every segment, is a
+separate, slower test, which the package offers as \code{cvxcla.certify}
+(Section~\ref{sec:custom}). The
 test does detect errors: weights shifted by $10^{-3}$, or paired with the $\lambda$ of
 another segment, raise the residual by six to nine orders of magnitude.
 
