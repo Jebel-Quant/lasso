@@ -76,7 +76,8 @@
 \abstract{These are the full results of the four robustness studies that Appendix~\ref{sec:degeneracy}
 of the article summarizes: the feasibility projection under round-off, the solve on the
 null space of a rank-deficient free block, a conditioning study, and four tie-heavy
-families of problems. Section, table, equation and proposition numbers without an S
+families of problems; and of the comparison with the two other open implementations of
+the CLA that Section~\ref{sec:existing} summarizes. Section, table, equation and proposition numbers without an S
 refer to the article. Every number is printed by the step of the reproduction script
 named with it.}
 
@@ -181,5 +182,70 @@ The nine rank-deficient windows of Figure~\ref{supp:fig:degeneracy} have a singu
 outside $\Sig\succ0$; all nine complete, the five with $T\le 60$ by solving on the
 budget's null space. No trace used more than $1.5\%$ of the iteration cap
 $100(n+p+1)$.
+
+\section{Two existing implementations}
+\label{supp:existing}
+
+Section~\ref{sec:existing} compares \pkg{cvxcla} with the two other openly available
+implementations of the CLA, the \code{CLA} class of \pkg{PyPortfolioOpt}~1.6.0 and the R
+package \pkg{CLA}~0.96-3 of Shi and M\"achler, on $90$ problems: eight families over seeds
+$0$ to $2$, all long-only or boxed with a full budget, $n$ from $5$ to $100$
+(\replfile{replication/bldp_agree.py}{bldp\_agree.py} and
+\replfile{replication/rcla_agree.py}{rcla\_agree.py}, the latter running the R package
+through \replfile{replication/rcla_trace.R}{rcla\_trace.R}). Four families are well posed
+($57$ feasible problems, and $3$ whose upper bounds sum to less than one); the other four
+are degenerate ($30$ problems: identical returns, tied returns, duplicated assets and a
+sample covariance from fewer observations than assets). A trace counts as
+\emph{efficient} when every turning point and every midpoint of the polyline through them
+is a minimum-variance portfolio for its own expected return, checked by \pkg{Clarabel} at
+tolerance $10^{-12}$, and the polyline runs from a maximum-return to the global
+minimum-variance portfolio; the test reads neither $\lambda$ nor another code's trace.
+\pkg{PyPortfolioOpt} is run as shipped, the R package with its defaults, and a run of R
+that takes longer than $120$~s is stopped.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrlll}
+\hline
+Family & problems & \pkg{PyPortfolioOpt} & \pkg{CLA} (R) & \pkg{cvxcla} \\
+\hline
+generic & $12$ & $8$; $4$ off & $12$ & $12$ \\
+short positions & $9$ & $5$; $4$ off & $9$ & $9$ \\
+conditioning, $\kappa \le 10^{16}$ & $24$ & $5$; $18$ off, $1$ cycles & $24$ & $24$ \\
+binding bounds & $15$ & $6$; $6$ off, $3$ error & $12$; $3$ error & $12$; $3$ refused \\
+\hline
+identical returns & $6$ & $0$; $6$ error & $0$; $3$ off, $3$ over $120$~s & $6$ \\
+tied returns & $9$ & $0$; $2$ off, $7$ error & $0$; $7$ off, $2$ over $120$~s & $9$ \\
+duplicated assets & $9$ & $0$; $1$ off, $8$ error & $0$; $9$ refused & $9$ \\
+rank-deficient & $6$ & $0$; $3$ off, $3$ error & $2$; $4$ refused & $6$ \\
+\hline
+\end{tabular}
+\caption{Efficient traces out of the problems of each family, and what became of the
+others: ``off'' is a trace that ends but is not the efficient frontier, ``cycles'' a
+trace that revisits a partition without end, ``error'' an exception from inside the
+algorithm, ``refused'' an input check that names the cause. The three problems of the
+binding family that every code refuses or fails on are infeasible. Produced by
+\replfile{replication/bldp_agree.py}{bldp\_agree.py} and
+\replfile{replication/rcla_agree.py}{rcla\_agree.py}.}
+\label{supp:tab:existing}
+\end{table}
+
+On the $57$ feasible well-posed problems \pkg{PyPortfolioOpt} returns the efficient
+frontier on $24$; on $32$ it returns a frontier that ends but skips part of it, and on
+one, at $\kappa = 10^{16}$, it cycles. Its errors on degenerate inputs are
+\code{TypeError} ($16$) and \code{LinAlgError} ($8$), and an \code{IndexError} on the
+infeasible bounds. The R package is efficient on all $57$, the same frontier as
+\pkg{cvxcla}'s on $56$; on the $57$th, at $\kappa = 10^{16}$, the two differ by
+$1.7\times10^{-8}$ in a weight, just above the comparison's tolerance of $10^{-8}$, and
+both pass the test above. It refuses $12$ of the degenerate problems at its own check of
+the covariance (``negative eigenvalues'': a singular matrix whose smallest eigenvalues
+round below zero) and fails on one more in a singular solve. On identical and tied returns,
+which its check accepts, every trace it finishes is off the frontier, and $5$ do not
+finish within $120$~s. \pkg{cvxcla}~3.1.1 returns the efficient frontier on all $57$
+well-posed and all $30$ degenerate problems, and refuses the infeasible bounds with an
+\code{InfeasibleProblemError}; release~3.0.1, the one the companion note cited in
+Section~\ref{sec:existing} reports, failed two of the conditioning problems.
 
 \end{document}

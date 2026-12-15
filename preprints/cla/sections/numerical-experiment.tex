@@ -279,7 +279,7 @@ in $21$~ms, against $29$~ms for the dense backend on the same rank-$20$ matrix.
 estimate is still noisy, and which estimate to trace is a statistical choice outside
 the package.
 
-\subsection{An existing CLA implementation}
+\subsection{Existing CLA implementations}
 \label{sec:existing}
 
 The open-source CLA most practitioners use is the Python~3 port in
@@ -293,15 +293,25 @@ over $100\times$ at $n=320$ and on the $494$-asset S\&P~500, and the gap grows w
 On four of the seven problems its frontier misses turning points of \pkg{cvxcla}'s, by
 up to $6.5\times10^{-3}$ in a weight; every portfolio it returns lies on
 \pkg{cvxcla}'s frontier. A companion note \citep{schmelzer2026comparison} studies the
-same code on the same machine. It finds that most of the gap comes from solving a
+same code on the same machine and finds that most of the gap comes from solving a
 separate linear system for each candidate asset, so that any vectorized event search
-closes most of it; that, checked against an independent convex solver, the shipped code
-returns an incomplete frontier on $32$ of $57$ well-posed problems and does not
-terminate on one more, where \pkg{cvxcla} fails two, at condition numbers of $10^{14}$
-and above; and that on $30$ degenerate problems \pkg{cvxcla} is exact on all, while the
-shipped code raises an error on $24$. It traces these failures to defects of the
-implementation, not of the algorithm. The R package \pkg{CLA} \citep{rcla}, with the
-same scope, is not timed.
+closes most of it.
+
+Speed aside, both open CLAs with this scope, \pkg{PyPortfolioOpt} and the R package
+\pkg{CLA}~0.96-3 \citep{rcla}, were checked against an independent convex solver on $90$
+problems in eight families (Section~S5 of the supplement,
+\replfile{replication/bldp_agree.py}{bldp\_agree.py} and
+\replfile{replication/rcla_agree.py}{rcla\_agree.py}): a trace counts if every turning
+point and chord midpoint is a minimum-variance portfolio by \pkg{Clarabel}. On the $57$
+feasible well-posed problems \pkg{PyPortfolioOpt} returns the efficient frontier on $24$,
+an incomplete one on $32$, and cycles on one; the R package and \pkg{cvxcla} return it on
+all $57$. The $30$ degenerate problems (identical or tied returns, duplicated assets, a
+rank-deficient sample covariance) separate the three codes: \pkg{PyPortfolioOpt} raises
+an error on $24$; the R package refuses $13$ at its check of the covariance or in a
+singular solve, is efficient on $2$, and on identical and tied returns returns $10$
+incomplete frontiers and does not finish $5$ within two minutes; \pkg{cvxcla} returns
+the efficient frontier on all $30$. The failures of both codes are those of their
+implementations, not of the algorithm.
 
 \begin{table}[tb]
 \centering
