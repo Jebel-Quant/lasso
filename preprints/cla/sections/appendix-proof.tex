@@ -211,10 +211,8 @@ Let $g = \Sig w - \lambda\mu + A\trans\nu + G\trans\eta_G$ be the gradient of th
 Lagrangian in $w$ without the cap and the box, and $\eta \ge 0$ the cap's multiplier
 ($\eta = 0$ while the cap is slack). The multiplier of the lower bound of a leg, its
 reduced gradient, is $r_{i^+} = g_i + \eta$ for the long leg of asset $i$ and
-$r_{i^-} = -g_i + \eta$ for the short one, so
-\begin{equation}\label{eq:legsum}
-r_{i^+} + r_{i^-} = 2\eta.
-\end{equation}
+$r_{i^-} = -g_i + \eta$ for the short one, which gives \eqref{eq:legsum} of
+Section~\ref{sec:leverage}, $r_{i^+} + r_{i^-} = 2\eta$.
 A free leg has $r = 0$, and a leg at its upper bound has $r = -\pi$ with $\pi \ge 0$
 when its partition is valid. If $k$ is idle and $k'$ is the other leg of its asset, then
 \eqref{eq:legsum} gives
