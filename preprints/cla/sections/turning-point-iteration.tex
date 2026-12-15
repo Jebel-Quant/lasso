@@ -133,6 +133,19 @@ Appendix~\ref{sec:proof} gives the full argument, including the correspondence b
 the event types of the code and the complementary pairs of the problem.
 \end{proof}
 
+\paragraph{What is new.}
+The ingredients are classical. That a degenerate critical value calls for the direction
+problem of the next segment, rather than a ratio test, is the observation behind
+\citet{arseneau1999}, who solve that problem with a separate quadratic program; and the
+finiteness of the least-index principal pivoting rule on a positive-definite linear
+complementarity problem is Murty's \citep{murty1974, cottle2009}. What
+Proposition~\ref{prop:termination} adds is the link between them and the code: the
+correspondence of Table~\ref{tab:pivots} between the event types the walk detects (a free
+weight reaching a bound, a blocked weight leaving it, a row of $G$ becoming active or
+inactive) and the complementary pairs of that problem. It shows that the walk's own
+lowest-index single flip \emph{is} Murty's rule, so a CLA resolves a tie by its ordinary
+events, with no auxiliary solve, and inherits the finiteness of the rule.
+
 \paragraph{Beyond the hypotheses.}
 The proposition holds in exact arithmetic and under its hypotheses.
 Table~\ref{tab:coverage} sorts the features of the package by what is proved for them.
