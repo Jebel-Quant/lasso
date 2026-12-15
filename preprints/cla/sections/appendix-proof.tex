@@ -1,10 +1,34 @@
 \section[Proof of the termination proposition]{Proof of Proposition~\ref{prop:termination}}
 \label{sec:proof}
 
+Throughout, the walk is the one of Proposition~\ref{prop:termination}: exact arithmetic,
+every threshold zero, no iteration cap. A partition (free set, blocked bounds, active
+rows $\Sset$) is \emph{valid} at $\lambda$ when its segment respects the bounds and the
+inactive rows and its multipliers have the right signs. A valid partition satisfies the
+KKT conditions of \eqref{eq:qp}, which are sufficient, so its segment is optimal there.
+
+\begin{lemma}\label{lem:valid}
+Every partition the walk visits at $\lambda$ is valid at $\lambda$, and all partitions
+it visits at one $\lambda$ have the same solution $w(\lambda)$ and the same multipliers.
+\end{lemma}
+
+\begin{proof}
+By induction on the steps. The first partition is valid for all large $\lambda$ by
+hypothesis. On a segment a valid partition stays valid until one of its conditions,
+each affine in $\lambda$, reaches zero with a violating slope, which is an event; the
+partition is then valid at that $\lambda^{\star}$ by continuity. A flip at
+$\lambda^{\star}$ changes the status of one coordinate whose condition is zero there, so
+the solution and multipliers of the old partition at $\lambda^{\star}$ satisfy the new
+reduced system at $\lambda^{\star}$. That system is nonsingular: its free block is a
+principal submatrix of $\Sig \succ 0$, and by the independence hypothesis the active rows
+have full row rank on the free set. So they are its solution, and the new partition,
+with the same values, is valid at $\lambda^{\star}$. When the walk leaves
+$\lambda^{\star}$, it does so on a partition valid just below it, by the pivoting rule
+below, and that partition is valid on its segment as before.
+\end{proof}
+
 \paragraph{Leaving is permanent.}
-A partition (free set, blocked bounds, active rows $\Sset$) is valid at $\lambda$ when
-its segment respects the bounds and the inactive rows and its multipliers have the right
-signs. Each of these conditions is affine in $\lambda$. An event fires at
+Each condition of a partition is affine in $\lambda$. An event fires at
 $\lambda^{\star}$ only when one of them is zero there and its slope is nonzero with the
 sign that violates it below $\lambda^{\star}$ (the strict inequalities of
 Table~\ref{tab:pivots}); a condition with zero slope is constant and never fires. An
@@ -25,7 +49,7 @@ $c_t\trans w \le \text{const}$ (with $c_t = \pm e_i$ for a bound). Below $\lambd
 the walk follows a segment $w(\lambda^{\star} - \tau) = w^{\star} + \tau d$, $d = -\beta$,
 on which the multipliers are affine in $\tau$ too, $\nu(\tau) = \nu^{\star} + \tau\nu'$.
 Substitute both into the KKT conditions of \eqref{eq:qp} and keep the terms of order
-$\tau$. Stationarity gives $\Sig d + \mu + E\trans \nu'_E + C_T\trans \nu'_T = 0$. A
+$\tau$. Stationarity gives $\Sig d + \mu + E\trans \nu'_E + C_T \nu'_T = 0$. A
 constraint in $E$ keeps a nonzero multiplier for small $\tau$, so it stays active and
 $E d = 0$. A tied constraint has slack $-\tau\, c_t\trans d$ and multiplier
 $\tau\,\nu'_t$, so feasibility, the sign of the multiplier, and complementary slackness
@@ -58,16 +82,13 @@ tied constraints are linearly independent forces $z = 0$ and $x = 0$. Hence $M \
 and in particular $M$ is a P-matrix: every principal minor is positive.
 
 \paragraph{The correspondence with the implementation.}
-Each tied constraint $t$ contributes one complementary pair $(s_t, \nu_t)$, and a
-partition visited at $\lambda^{\star}$ makes exactly one of the two basic: $s_t$ when the
-constraint is released (a free weight, an inactive row), $\nu_t$ when it is enforced (a
-blocked weight, an active row). The $\beta$-system of that partition
-(Section~\ref{sec:blockelim}) is the equality-constrained form of the direction problem with
-the enforced constraints held, so its solution is the basic solution of the
-complementarity problem. Table~\ref{tab:pivots} lists the six event types of the code
-(\srcfile{src/cvxcla/_events.py}{\_events.py}). Each fires at $\lambda^{\star}$ exactly
-when the basic variable of its pair is negative: a released constraint whose slack would
-turn negative as $\lambda$ falls, or an enforced one whose multiplier would.
+Each tied constraint $t$ contributes one complementary pair $(s_t, \nu_t)$, and each
+coordinate carries at most one tied constraint: a weight with $\lb_i < \ub_i$ sits on at
+most one of its bounds, a weight with $\lb_i = \ub_i$ would sit on both, with gradients
+$\pm e_i$ that the independence hypothesis excludes, and a row of $G$ is one inequality. So the coordinates order the
+pairs, assets before inequality rows, and this order does not depend on the partition.
+Table~\ref{tab:pivots} lists the six event types of the event scan
+(\srcfile{src/cvxcla/_events.py}{\_events.py}) and the pair each one acts on.
 
 \begin{table}[t]
 \centering
@@ -90,17 +111,82 @@ identifies the pair.}
 \label{tab:pivots}
 \end{table}
 
+\begin{lemma}\label{lem:pivot}
+Under the hypotheses of Proposition~\ref{prop:termination}, fix a tie $\lambda^{\star}$.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(i)] Every partition the walk visits at $\lambda^{\star}$ is a complementary basis
+of the complementarity problem, with $s_t$ basic when $t$ is released (a free weight, an
+inactive row) and $\nu_t$ basic when it is enforced (a blocked weight, an active row),
+and the $\beta$-system of the partition yields that basis's basic solution.
+\item[(ii)] An event fires at $\lambda^{\star}$ on that partition exactly when the
+basic variable of its pair is negative.
+\item[(iii)] Flipping the status of one coordinate is a simple principal pivot on its
+pair. The pivot element is positive, and after the pivot the basic variable of that
+pair is positive.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Write $J$ for the enforced tied constraints. The $\beta$-system of a partition
+(Section~\ref{sec:blockelim}) holds the active rows and the blocked weights as equalities
+and leaves the rest free; at $\lambda^{\star}$ its slope is that of the KKT system of the
+direction problem with the constraints of $E$ and of $J$ held as equalities and the other
+tied constraints dropped. That system sets $\nu_t = 0$ for released $t$ and $s_t = 0$ for
+enforced $t$, which is the complementary basis named in (i); its basic solution solves
+$M_{JJ}\,\nu_J = -q_J$ with $s = q + M\nu$, and $M_{JJ}$ is nonsingular because $M$ is a
+P-matrix. Both systems have unique solutions, so they agree: the released constraints'
+basic variables are $s_t = -c_t\trans d$, the enforced ones' are $\nu_t = \nu'_t$.
+
+(ii) A constraint with slack, or active with a nonzero multiplier, keeps the sign of its
+condition for small $\tau$, so only tied constraints can fire at $\lambda^{\star}$. For a
+tied $t$ the condition the walk tests is zero at $\lambda^{\star}$, and on the segment
+$w^{\star} + \tau d$ of the partition it equals $\tau$ times the basic variable of
+$t$: the slack $-\tau\,c_t\trans d$ of a released constraint, or the multiplier
+$\tau\,\nu'_t$ of an enforced one. It turns negative as $\lambda$ falls, which is what
+an event records (Table~\ref{tab:pivots}), exactly when that basic variable is negative.
+A basic variable equal to zero gives a condition that is identically zero on the
+segment and fires no event.
+
+(iii) A flip moves one coordinate between released and enforced, so it exchanges $s_t$
+and $\nu_t$ in the basis and leaves the other pairs as they were: a simple principal
+pivot on $t$. The current tableau is a principal pivot transform of $M$, which is again a
+P-matrix \citep{cottle2009}, so its diagonal entry at $t$, the pivot element, is
+positive. If $x_t < 0$ is the basic variable before the pivot, its complement takes the
+value $-x_t/m'_{tt} > 0$ after it.
+\end{proof}
+
+All partitions visited at $\lambda^{\star}$ hold the same portfolio $w^{\star}$ and the
+same multipliers; they differ only in which of the tied variables, all zero at
+$\lambda^{\star}$, are called basic. They are distinct bases of one complementarity
+problem, not distinct portfolios, and a step between two of them is a segment of zero
+length. By (iii), the coordinate just flipped cannot fire again at $\lambda^{\star}$.
+The three guards the code adds against round-off are therefore vacuous in this walk:
+\code{mask\_echo} drops only that coordinate's reverse event at $\lambda^{\star}$, which
+by (iii) does not fire; \code{fire\_overdue} moves only events above the current
+$\lambda$, and by Lemma~\ref{lem:valid} a condition that holds at $\lambda$ crosses zero
+at or below it; and \code{roundoff\_events\_at\_zero}, with its noise level at zero,
+moves only events already at $\lambda = 0$.
+
 \paragraph{The pivoting rule.}
 When several events fire at $\lambda^{\star}$, \code{select\_next\_event}
 (\srcfile{src/cvxcla/pathtracer.py}{pathtracer.py}) flips the one with the lowest
 coordinate index, assets before inequality rows, and changes the status of that
-coordinate alone. By the correspondence above this is a simple principal pivot on the
-lowest-index pair whose basic variable is negative, in a fixed ordering of the pairs:
-Murty's least-index method \citep{murty1974}, which terminates on every linear
-complementarity problem with a P-matrix, for every $q$ \citep{murty1974, cottle2009}.
-The pivot depends only on the current partition, so a partition repeated at
-$\lambda^{\star}$ would repeat forever; none is, and the walk leaves $\lambda^{\star}$ after
-finitely many steps with a feasible basic solution, along a segment of positive length.
+coordinate alone. By Lemma~\ref{lem:pivot} this is a simple principal pivot on the
+lowest-index pair whose basic variable is negative, in an order of the pairs fixed for
+the whole tie: Murty's least-index method \citep{murty1974}, which terminates on every
+linear complementarity problem with a P-matrix, for every $q$, every fixed order of
+the pairs and every starting complementary basis \citep{murty1974, cottle2009}; the last
+matters, because the walk enters a tie on whatever partition it arrives with. Two
+options change the order and keep it fixed: under a gross-exposure cap the cap's events
+come first (Section~\ref{sec:leverage}), and the optional \code{stop} coordinate of
+Section~\ref{sec:scaling} wins a tie, the trace ending at its event. The pivot depends
+only on the current partition, so a partition repeated at $\lambda^{\star}$ would repeat
+forever; none is, and the walk reaches a basis whose basic variables are all
+nonnegative. That basis solves the complementarity problem, whose solution is unique
+because $M$ is a P-matrix, so its slope is the direction $d$ of the next segment, and the
+walk leaves $\lambda^{\star}$ on a partition valid just below it. No event of that
+partition fires at $\lambda^{\star}$, so the next turning point lies strictly below it
+and the segment has positive length.
 
 \paragraph{Termination.}
 Each segment of positive length uses a partition never used before, and there are
@@ -189,8 +275,9 @@ reaches zero, and by \eqref{eq:legsum} with $\eta = 0$ the other leg leaves zero
 same $\lambda$, which leaves a segment of zero length.
 
 \paragraph{(iv) Termination.}
-The argument of Appendix~\ref{sec:proof} that leaving is permanent uses only that every
-condition is affine in $\lambda$, so it holds for (L) unchanged. A partition can recur
+The argument of Appendix~\ref{sec:proof} that leaving is permanent uses that every
+condition is affine in $\lambda$ and that the walk stays on valid partitions, which (iii)
+shows for (L), so it holds for (L) unchanged. A partition can recur
 only within a tie, and there are finitely many partitions.
 
 \paragraph{(v) Ties at which the cap binds.}
