@@ -96,7 +96,14 @@ We trace the full frontier for $n \in \{20, 40, \dots, 2560\}$ assets, each from
 ground-truth $K = 10$ factor model, so the dense and factor backends run the same loop
 on the same $\Sig$ and differ only in the free-block solve (\target{scaling}). The free
 set is not small: on this market it grows to all $n$ assets, with a median of $n/2$ over
-the trace. With the roughly $n$ steps observed here, a dense trace is about $n$ solves
+the trace. The number of turning points is not bounded by a polynomial in general: the
+breakpoints of a parametric linear program can be exponentially many \citep{murty1980},
+and so can the segments of the LASSO path, a parametric quadratic program of the same
+kind, $(3^p + 1)/2$ for $p$ predictors in the worst case \citep{mairal2012}. On every
+problem of this article the count stays near $n$: at most $n + 3$ in this sweep, and at
+most $486$ on the tie-heavy stress families of Appendix~\ref{sec:degeneracy}, whose largest
+instances have $n + p = 480$.
+With the roughly $n$ steps observed here, a dense trace is about $n$ solves
 of $O(n_\F^3)$ each, $O(n^4)$ operations, while the factor backend's per-step cost is
 $O(n_\F K^2 + nK)$, so $O(n^2 K^2)$ in total. The measured growth is slower than both
 counts (Figure~\ref{fig:scaling}): at small $n$ a step's fixed overhead hides the solve,

@@ -53,6 +53,7 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     group cap, run from the paper's listings (worked_example.pdf).
   * ``degeneracy``      -- Appendix B, Figure 6: the degeneracy boundary (degeneracy.pdf).
   * ``tie-degeneracy``  -- Appendix B: the tie-heavy stress families (no figure).
+  * ``active-rows``     -- Section 4.4: step cost against the number of active rows (no figure).
   * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
   * ``existing-cla``    -- Section 7.8: PyPortfolioOpt's CLA against cvxcla on the paper's
     long-only problems (no figure).
@@ -76,7 +77,7 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
   * ``large-scale``     -- Section 7.2: the factor and Gram backends at n = 10^4 to 10^5,
     with where the time and memory go (no figure).  SLOW: about half an hour.
   * ``figures``         -- all five figures.
-  * ``checks``          -- all seventeen numerical checks.
+  * ``checks``          -- all eighteen numerical checks.
   * ``all``             -- every figure and every check.
 
 Beyond ``cvxcla`` itself the steps need a few third-party packages: ``matplotlib`` (all
@@ -2181,6 +2182,84 @@ def _tie_outcome(kwargs: dict) -> tuple[str, int, int, int, int, int]:
     return status, len(cla.turning_points), cap, active, *_tie_points(cla, kwargs)
 
 
+# Sizes and seeds at which check_active_rows times the overlapping-caps family.
+# The sizes of tie-degeneracy: at n = 480 the overlapping caps ran for over an hour unfinished.
+_ROWS_SIZES = (60, 120, 240)
+_ROWS_SEEDS = range(3)
+_ROWS_FIXED_N = 240
+_ROWS_SLACKS = (1.0, 1.1, 1.25, 1.5, 2.0, 3.0)
+
+
+def _rows_step_times(kwargs: dict) -> tuple[CLA, np.ndarray]:
+    """Trace once, recording the wall time of every step of the loop.
+
+    A step runs from one call of the KKT solve (``critical_segment``) to the next, so
+    it holds the solve, the event scan, the tie-break and the bookkeeping. Returns the
+    trace and the step times in seconds, one per step after the first vertex.
+    """
+    stamps: list[float] = []
+    original = cla_module.critical_segment
+
+    def timed(*args: object, **kw: object) -> object:
+        stamps.append(time.perf_counter())
+        return original(*args, **kw)
+
+    cla_module.critical_segment = timed  # type: ignore[assignment]
+    try:
+        cla = CLA(**kwargs)
+        stamps.append(time.perf_counter())
+    finally:
+        cla_module.critical_segment = original  # type: ignore[assignment]
+    return cla, np.diff(np.array(stamps))
+
+
+def check_active_rows(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
+    """How the cost of a step grows with the number of active rows |S| (Section 4.4).
+
+    The overlapping-caps family of tie-degeneracy (p = n windowed caps, many binding at
+    once) against the same market without the caps: per trace the turning points, the
+    largest and median |S| over the turning points, and the median step time; then, at
+    one size, the same with the caps loosened, so that |S| varies while n does not.
+    """
+    print(f"{'n':>5}{'seed':>5}{'points':>8}{'max |S|':>9}{'med |S|':>9}{'ms/step':>9}{'no caps':>9}{'ratio':>7}", flush=True)
+    for n in _ROWS_SIZES:
+        for seed in _ROWS_SEEDS:
+            kwargs = _tie_overlapping_caps(np.random.default_rng(seed), n)
+            try:
+                CLA(**kwargs)  # warm the caches and imports
+                cla, steps = _rows_step_times(kwargs)
+            except (ValueError, RuntimeError) as exc:
+                print(f"{n:>5}{seed:>5}  {type(exc).__name__}", flush=True)
+                continue
+            # |S| is the solver's own active set, not the tight rows: with p = n windowed
+            # caps many tight rows are dependent on the active ones and never enter S.
+            active = np.array([int(np.sum(tp.active_ineq)) for tp in cla.turning_points])
+            box = {**kwargs, "g": None, "h": None}
+            _, box_steps = _rows_step_times(box)
+            ratio = np.median(steps) / np.median(box_steps)
+            print(
+                f"{n:>5}{seed:>5}{len(cla):>8}{active.max():>9}{np.median(active):>9.0f}"
+                f"{np.median(steps) * 1e3:>9.2f}{np.median(box_steps) * 1e3:>9.2f}{ratio:>7.1f}"
+            , flush=True)
+
+    # At one size, loosen the caps so fewer rows bind: |S| varies while n does not.
+    n = _ROWS_FIXED_N
+    print(f"\nn = {n}, caps loosened by a factor (seed 0): step time against |S|", flush=True)
+    print(f"{'slack':>6}{'points':>8}{'max |S|':>9}{'med |S|':>9}{'ms/step':>9}{'no caps':>9}{'ratio':>7}")
+    for slack in _ROWS_SLACKS:
+        kwargs = _tie_overlapping_caps(np.random.default_rng(0), n)
+        kwargs["h"] = kwargs["h"] * slack
+        CLA(**kwargs)
+        cla, steps = _rows_step_times(kwargs)
+        active = np.array([int(np.sum(tp.active_ineq)) for tp in cla.turning_points])
+        _, box_steps = _rows_step_times({**kwargs, "g": None, "h": None})
+        print(
+            f"{slack:>6.2f}{len(cla):>8}{active.max():>9}{np.median(active):>9.0f}"
+            f"{np.median(steps) * 1e3:>9.2f}{np.median(box_steps) * 1e3:>9.2f}"
+            f"{np.median(steps) / np.median(box_steps):>7.1f}"
+        , flush=True)
+
+
 def check_tie_degeneracy(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
     """Run every family over the size/seed grid and report the robustness envelope."""
     families = {
@@ -3161,6 +3240,7 @@ class Target(enum.StrEnum):
     real_frontier = "real-frontier"
     degeneracy = "degeneracy"
     tie_degeneracy = "tie-degeneracy"
+    active_rows = "active-rows"
     osqp = "osqp"
     existing_cla = "existing-cla"
     validate_kkt = "validate-kkt"
@@ -3192,6 +3272,7 @@ STEPS: list[Step] = [
     Step(Target.worked_example, "Section 6.4, Figure 3 (worked_example.pdf)", figure_worked_example, False),
     Step(Target.degeneracy, "Appendix B, Figure 6 (degeneracy.pdf)", figure_degeneracy, False),
     Step(Target.tie_degeneracy, "Appendix B: tie-heavy stress families", check_tie_degeneracy, False),
+    Step(Target.active_rows, "Section 4.4: step cost against the active rows", check_active_rows, False),
     Step(Target.osqp, "Sections 7.2 and 7.5: the S&P 500 trace against QP grids", check_osqp, False),
     Step(Target.existing_cla, "Section 7.8: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),
     Step(Target.validate_kkt, "Section 7.1, Table 5: the KKT certificate", check_validate_kkt, False),
@@ -3222,6 +3303,7 @@ _CHECK_TARGETS = [
     Target.validate_constraints,
     Target.real_frontier,
     Target.tie_degeneracy,
+    Target.active_rows,
     Target.osqp,
     Target.existing_cla,
     Target.validate_kkt,
@@ -3283,7 +3365,7 @@ def _expand(target: Target, quick: bool) -> list[Step]:
 _DESCRIPTIONS: dict[Target, str] = {
     **{step.target: step.artefact for step in STEPS},
     Target.figures: "all five figures",
-    Target.checks: "all seventeen numerical checks",
+    Target.checks: "all eighteen numerical checks",
     Target.all: "every figure and every check",
 }
 
@@ -3312,7 +3394,7 @@ def _run_target(target: Target, out_dir: Path, quick: bool) -> int:
     steps = _expand(target, quick)
     is_group = target in (Target.all, Target.figures, Target.checks)
     if quick and is_group:
-        print("[--quick] skipping the four slow steps", flush=True)
+        print("[--quick] skipping the five slow steps", flush=True)
 
     results = {step.target: _run_step(step, out_dir) for step in steps}
 
