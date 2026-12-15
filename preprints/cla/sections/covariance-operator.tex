@@ -15,6 +15,18 @@ the null space of the active rows, which \code{rcond\_free} lets it check before
 trusting the solve (Appendix~\ref{sec:degeneracy}). Four backends ship with the package, and a user can add
 others without touching the loop (Section~\ref{sec:custom}).
 
+The protocol is therefore more than a matrix-free product. A generic linear operator,
+such as SciPy's \code{LinearOperator}, supplies $\Sig x$ and nothing else. What the CLA
+needs beyond it is the solve against $\Sig_{\F\F}$: a principal submatrix that changes
+with the free set at every turning point, solved for all the columns of $R$ at once.
+With a product alone, each such solve would be an inner iterative method, whose tolerance
+would bound the exactness of the frontier, and the singularity guard would have no
+condition estimate. The structures worth exploiting survive restriction to the free set.
+A principal submatrix of a diagonal-plus-low-rank matrix is again diagonal plus low rank,
+$\operatorname{diag}(d_\F) + U_\F\Delta U_\F\trans$ in the notation of \eqref{eq:factor}, and one of a block-diagonal matrix is
+again block diagonal. So the protocol hands the solve, and the condition estimate beside
+it, to the backend, which knows the structure and can solve directly.
+
 The protocol, the four operators, the bordered solve of \eqref{eq:saddle} and the affine
 projection of Appendix~\ref{sec:degeneracy} live in a private subpackage,
 \code{cvxcla.\_linalg} (\srcfile{src/cvxcla/_linalg/}{src/cvxcla/\_linalg}), which knows
