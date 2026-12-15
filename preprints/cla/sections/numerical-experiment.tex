@@ -189,25 +189,29 @@ minimum-variance endpoint, so its time covers the path following alone.}
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrrrrr}
 \hline
- & \multicolumn{3}{c}{\pkg{cvxcla}} & & \multicolumn{3}{c}{grid of $100$, factor form} \\
-Problem & dense & increm. & factor & \pkg{qpOASES} & \pkg{OSQP} & \pkg{Clarabel} & $14$ proc. \\
+ & \multicolumn{3}{c}{\pkg{cvxcla}} & & \pkg{DAQP} & \multicolumn{3}{c}{grid of $100$, factor form} \\
+Problem & dense & increm. & factor & \pkg{qpOASES} & grid & \pkg{OSQP} & \pkg{Clarabel} & $14$ proc. \\
 \hline
-$n=320$ & $0.12$ & $0.075$ & $0.071$ & $0.17$ & $0.81$ & $0.18$ & -- \\
-$n=640$ & $0.56$ & $0.28$ & $0.18$ & $1.6$ & $4.0$ & $0.41$ & -- \\
-$n=1280$ & $4.5$ & $1.0$ & $0.48$ & $15$ & $4.2$ & $0.94$ & -- \\
-$n=2560$ & $41$ & $7.2$ & $1.4$ & $338$ & $18$ & $1.8$ & $0.22$ \\
-S\&P 500, rank $20$ & $0.029$ & -- & $0.021$ & -- & $1.7$ & $0.42$ & $0.057$ \\
+$n=320$ & $0.12$ & $0.075$ & $0.071$ & $0.17$ & $0.19$ & $0.81$ & $0.18$ & -- \\
+$n=640$ & $0.56$ & $0.28$ & $0.18$ & $1.6$ & $1.4$ & $4.0$ & $0.41$ & -- \\
+$n=1280$ & $4.5$ & $1.0$ & $0.48$ & $15$ & $11$ & $4.2$ & $0.94$ & -- \\
+$n=2560$ & $41$ & $7.2$ & $1.4$ & $338$ & $92$ & $18$ & $1.8$ & $0.22$ \\
+S\&P 500, rank $20$ & $0.029$ & $0.028$ & $0.021$ & -- & $0.63$ & $1.7$ & $0.42$ & $0.057$ \\
 \hline
 \end{tabular}
 \caption{Time to the frontier in seconds. The synthetic markets are the $K=10$ factor
 models of Section~\ref{sec:scaling}, on which every asset becomes free; the S\&P~500 row is
 the rank-$20$ model of Section~\ref{sec:empirical} ($n = 494$). \pkg{cvxcla} returns every
 turning point, \pkg{qpOASES} (through \pkg{CasADi}, dense $\Sig$) only the endpoint of the
-same path, and a grid $100$ portfolios; the last column is the \pkg{Clarabel} grid split
-over $14$ processes. Produced by \target{scaling}, \target{osqp}, \target{real-frontier} and
-\target{parallel-grid}.}
+same path, and a grid $100$ portfolios: \pkg{DAQP} on the dense $\Sig$, warm-started from
+point to point (Section~\ref{sec:clarabel}), the others on the factor form; the last
+column is the \pkg{Clarabel} grid split over $14$ processes. Produced by \target{scaling},
+\target{osqp}, \target{real-frontier} and \target{parallel-grid}; the \pkg{DAQP} column and
+the incremental S\&P~500 entry come from a later rerun of \target{scaling} and
+\target{osqp} on the same machine, whose other times agree with the full run to within
+$8\%$, the incremental backend at $n=640$ ($16\%$) excepted.}
 \label{tab:timings}
 \end{table}
 
@@ -273,6 +277,19 @@ tolerances costs little time but does not reach round-off. On the S\&P~500, with
 assets free at once, the trace is far cheaper: the \pkg{Clarabel} grid takes $20\times$ as
 long and the \pkg{OSQP} grid $80\times$ (\target{osqp}).
 
+An active-set solver can be warm-started along a grid, as an interior-point solver
+cannot. \pkg{DAQP} \citep{arnstrom2022}, a dual active-set solver for dense QPs, is set up
+once on $\Sig$, and each solve starts from the working set the previous one ended on
+(\target{scaling}), so a step to the next grid point costs about as many active-set
+changes as the frontier has turning points in between: $10$ to $79$ iterations per point
+from $n=320$ to $2560$, against hundreds to thousands for \pkg{OSQP}. Its solutions are
+active-set solutions, within $2\times10^{-9}$ of the exact frontier. It is the closest a
+grid comes to the trace. Up to $n=160$, where \pkg{cvxcla}'s per-step overhead in Python
+dominates, it is faster than the dense trace; beyond, it is slower, $1.6\times$ the dense
+trace at $n=320$ and $2.4\times$ at $n=2560$, and $63\times$ the factor trace there, since
+it has no use for the factor structure; on the S\&P~500 it takes $29\times$ as long as the
+factor trace (\target{osqp}).
+
 A grid parallelizes, the trace does not. Split over $14$ processes
 (\target{parallel-grid}), the \pkg{Clarabel} grid beats the factor trace at $n=2560$ and
 still takes more than twice as long on the S\&P~500. For a single risk target a
@@ -305,8 +322,11 @@ by the user, with a singular Hessian in the lifted variables; and the turning po
 passes are not returned through \pkg{CasADi}, only the endpoint. \pkg{cvxcla} returns
 every turning point, takes the covariance as an operator, and performs the lift itself.
 
-For speed we compare like with like, both codes on the dense $\Sig$, with the caveat that
-the times of \pkg{qpOASES} include \pkg{CasADi}'s interface. On small problems
+For speed we compare like with like, both codes on the dense $\Sig$ and on the same
+linear algebra: \pkg{CasADi}'s \pkg{qpOASES} plugin links Apple's Accelerate, the BLAS
+and LAPACK that \pkg{NumPy} and so \pkg{cvxcla} use here (\target{blas}). The times of
+\pkg{qpOASES} include \pkg{CasADi}'s interface, but at one call per trace that is a small
+share of them. On small problems
 \pkg{qpOASES} is faster, by a factor of several up to $n=80$, where \pkg{cvxcla}'s Python
 per-step overhead dominates; the two meet near $n=200$, and at $n=2560$ \pkg{qpOASES}
 takes $8\times$ as long as the dense backend (Table~\ref{tab:timings}).

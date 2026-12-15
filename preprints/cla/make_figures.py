@@ -3,6 +3,7 @@
 # dependencies = [
 #     "casadi==3.8.1",
 #     "clarabel==0.11.1",
+#     "daqp==0.12.1",
 #     "cvxcla==3.1.1",
 #     "highspy==1.16.1",
 #     "matplotlib==3.11.0",
@@ -83,7 +84,8 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
 Beyond ``cvxcla`` itself the steps need a few third-party packages: ``matplotlib`` (all
 figures), ``pandas``/``pyarrow`` (the S&P 500 data), ``osqp`` (the reference QP and the
 warm-started grid baseline), ``casadi`` (the qpOASES parametric QP solver, an external
-baseline in ``scaling``), ``scipy`` (sparse
+baseline in ``scaling``), ``daqp`` (the warm-started dense active-set grid in
+``scaling`` and ``osqp``), ``scipy`` (sparse
 matrices), ``pyportfolioopt`` (the CLA compared in ``existing-cla``). All are pinned in this
 script's inline (PEP 723) metadata, so ``uv run`` provisions them automatically. A step
 whose optional dependency is missing, or which raises, is reported and skipped rather
@@ -634,6 +636,60 @@ def _factor_grid_run(
     return (len(lams), *_scale_stats(times), err_w, err_ret, err_var, iterations / len(lams))
 
 
+def _daqp_grid(dense: np.ndarray, mean: np.ndarray, lams: np.ndarray) -> tuple:
+    """A warm-started DAQP grid on the dense long-only budget problem.
+
+    DAQP is a dual active-set solver for dense QPs. It is set up once, so the
+    factorisation of the Hessian is reused, and each lambda changes only the linear
+    term; each solve starts from the working set the previous one ended on (the bounds
+    whose multipliers are nonzero, with their side), so a step to the next grid point
+    costs as many active-set changes as the frontier has turning points between them.
+    Its solutions are active-set solutions, exact up to round-off. Returns (weights,
+    seconds, total iterations over the grid).
+    """
+    import daqp
+
+    n = len(mean)
+    start = time.perf_counter()
+    upper, lower = np.r_[np.ones(n), 1.0], np.r_[np.zeros(n), 1.0]
+    sense = np.r_[np.zeros(n, dtype=np.int32), np.int32(5)]  # n bounds, then the budget equality
+    model = daqp.Model()
+    model.setup(dense, -lams[0] * mean, np.ones((1, n)), upper, lower, sense.copy())
+    weights, iterations, working = [], 0, sense.copy()
+    for lam in lams:
+        model.update(f=-lam * mean, sense=working.copy())
+        x, _, flag, info = model.solve()
+        if flag < 1:
+            msg = f"DAQP failed at lambda={lam:.3g} with exit flag {flag}"
+            raise RuntimeError(msg)
+        weights.append(np.asarray(x))
+        iterations += int(info["iterations"])
+        dual = np.asarray(info["lam"])[:n]
+        working = sense.copy()
+        working[:n][dual > 0] |= 1  # active at the upper bound
+        working[:n][dual < 0] |= 3  # active at the lower bound
+    return np.array(weights), time.perf_counter() - start, iterations
+
+
+def _daqp_grid_run(dense: np.ndarray, mean: np.ndarray, repeats: int) -> tuple:
+    """Time the DAQP grid of GRID lambdas against the exact trace, as _factor_grid_run does."""
+    n = len(mean)
+    cla = CLA(mean=mean, covariance=dense, **_real_problem(n))
+    lam_max = max(tp.lamb for tp in cla.turning_points if np.isfinite(tp.lamb))
+    lams = np.linspace(lam_max, 0.0, _SCALE_GRID)
+    times = []
+    for _ in range(repeats):
+        weights, seconds, iterations = _daqp_grid(dense, mean, lams)
+        times.append(seconds)
+    err_w = err_ret = err_var = 0.0
+    for w, lam in zip(weights, lams, strict=True):
+        exact = _cla_weight_at(cla, lam)
+        err_w = max(err_w, float(np.abs(w - exact).max()))
+        err_ret = max(err_ret, abs(float(mean @ (w - exact))) / abs(float(mean @ exact)))
+        err_var = max(err_var, abs(float(w @ dense @ w - exact @ dense @ exact)) / float(exact @ dense @ exact))
+    return (len(lams), *_scale_stats(times), err_w, err_ret, err_var, iterations / len(lams))
+
+
 def _scale_factor_grid(solver: str, n: int, tol: float | None = None) -> tuple:
     """The factor-form grid of _factor_grid_run on the seed-7 size-n factor model of the sweep."""
     d, u, delta, mean = _scale_raw_factors(n)
@@ -669,6 +725,8 @@ def _scale_measure(method: str, n: int) -> object:
         return _scale_median_trace_inverse(dense, problem)
     if method == "qpoases":
         return _scale_qpoases_path(dense, problem)
+    if method == "daqp":
+        return _daqp_grid_run(dense, problem["mean"], _scale_repeats(n))
     if method == "osqp-factor":
         return _scale_factor_grid("osqp", n)
     if method == "clarabel-factor":
@@ -965,6 +1023,38 @@ def check_blas(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signa
         medians[label] = t_med
         print(f"{label:<6} n={n}: {n_pts} turning points, median {t_med:.3f} s ({t_lo:.3f}-{t_hi:.3f})")
     print(f"factor backend {medians['dense'] / medians['factor']:.0f}x faster")
+    _report_qpoases_linkage()
+
+
+def _report_qpoases_linkage() -> None:
+    """Name the linear-algebra libraries that CasADi's qpOASES plugin links.
+
+    qpOASES runs inside CasADi's plugin library, whose BLAS and LAPACK are fixed at
+    CasADi's build, not by NumPy; the system's library lister (otool on macOS, ldd on
+    Linux) shows which ones it loads.
+    """
+    import glob
+    import platform
+    import subprocess  # nosec B404 - runs the system's library lister on a fixed path
+
+    try:
+        import casadi
+    except ImportError:
+        print("qpOASES: CasADi not installed")
+        return
+    plugins = sorted(glob.glob(os.path.join(os.path.dirname(casadi.__file__), "libcasadi_conic_qpoases*")))
+    lister = ["otool", "-L"] if platform.system() == "Darwin" else ["ldd"]
+    if not plugins:
+        print("qpOASES: plugin library not found")
+        return
+    try:
+        listing = subprocess.run([*lister, plugins[0]], capture_output=True, text=True, check=True).stdout  # nosec B603
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"qpOASES: could not list the plugin's libraries ({exc})")
+        return
+    keys = ("accelerate", "blas", "lapack", "mkl")
+    linked = sorted({line.split()[0].rsplit("/", 1)[-1] for line in listing.splitlines()[1:] if any(k in line.lower() for k in keys)})
+    print(f"qpOASES (CasADi {casadi.__version__}) plugin links: {', '.join(linked) or 'no external BLAS or LAPACK'}")
 
 
 # Sizes at which the threads check reruns cvxcla's backends on one BLAS thread.
@@ -993,6 +1083,7 @@ def figure_scaling(out_dir: Path) -> None:
     ns, dense_times, factor_times, inv_times, points = [], [], [], [], []
     dense_band, factor_band, inv_band = [], [], []
     qpo_times, qpo_band = [], []
+    dq_times, dq_band = [], []
     osf_times, osf_band, clf_times, clf_band = [], [], [], []
     memory = []
     for n in _SCALE_SIZES:
@@ -1009,6 +1100,7 @@ def figure_scaling(out_dir: Path) -> None:
             print(f"  [note] incremental backend disagrees at n={n}: {inv[0]} vs {n_pts}; skipping its point")
             inv = None
         qpo = _scale_fresh("qpoases", n) if n <= _SCALE_QPOASES_MAX_N else None
+        dq = _scale_fresh("daqp", n)
         # The factor-form grids exploit the same structure as the factor backend and are
         # cheap enough to time at every size.
         osf = _scale_fresh("osqp-factor", n)
@@ -1025,6 +1117,8 @@ def figure_scaling(out_dir: Path) -> None:
         inv_band.append((inv[2], inv[3]) if inv else None)
         qpo_times.append(qpo[1] if qpo else None)
         qpo_band.append((qpo[2], qpo[3]) if qpo else None)
+        dq_times.append(dq[1])
+        dq_band.append((dq[2], dq[3]))
         osf_times.append(osf[1])
         osf_band.append((osf[2], osf[3]))
         clf_times.append(clf[1])
@@ -1046,6 +1140,11 @@ def figure_scaling(out_dir: Path) -> None:
             f"vs cvxcla factor: osqp {osf[1] / t_factor:.1f}x, clarabel {clf[1] / t_factor:.1f}x"
         )
         print(
+            f"        dense, warm-started active set: daqp={dq[1] * 1e3:9.1f} ms (max |dw| {dq[4]:.1e}, "
+            f"{dq[7]:.0f} iterations per grid point)  vs cvxcla dense {dq[1] / t_dense:.2f}x, "
+            f"incremental {dq[1] / inv[1] if inv else float('nan'):.2f}x, factor {dq[1] / t_factor:.1f}x"
+        )
+        print(
             f"        factor form, relative return / variance error: osqp {osf[5]:.1e} / {osf[6]:.1e}, "
             f"clarabel {clf[5]:.1e} / {clf[6]:.1e};  iterations per grid point: "
             f"osqp {osf[7]:.0f}, clarabel {clf[7]:.0f}"
@@ -1059,6 +1158,7 @@ def figure_scaling(out_dir: Path) -> None:
             f"factor {spread((f_lo, f_hi), t_factor)}, "
             f"inverse {spread(inv[2:4] if inv else None, inv[1] if inv else None)}, "
             f"qpoases {spread(qpo[2:4] if qpo else None, qpo[1] if qpo else None)}, "
+            f"daqp {spread(dq[2:4], dq[1])}, "
             f"osqp-f {spread(osf[2:4], osf[1])}, clarabel-f {spread(clf[2:4], clf[1])}"
         )
 
@@ -1088,6 +1188,7 @@ def figure_scaling(out_dir: Path) -> None:
         ("factor", factor_times),
         ("inverse", inv_times),
         ("qpoases", qpo_times),
+        ("daqp", dq_times),
         ("osqp-f", osf_times),
         ("clar-f", clf_times),
     ]:
@@ -1129,6 +1230,7 @@ def figure_scaling(out_dir: Path) -> None:
     series = [
         # (times, bands, marker, colour, label); external baselines first, cvxcla last
         (qpo_times, qpo_band, "-P", "#9467bd", "qpOASES, hot-started path"),
+        (dq_times, dq_band, "--s", "#17becf", f"DAQP, warm-started {_SCALE_GRID}-point $\\lambda$-grid, dense"),
         (osf_times, osf_band, "--v", "#ff7f0e", f"OSQP, {_SCALE_GRID}-point $\\lambda$-grid, factor form"),
         (clf_times, clf_band, "--^", "#8c564b", f"Clarabel, {_SCALE_GRID}-point $\\lambda$-grid, factor form"),
         (inv_times, inv_band, "-D", "#2ca02c", "cvxcla, incremental dense"),
@@ -2354,10 +2456,29 @@ def check_osqp(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signa
         f"rank-{_REAL_N_FACTORS} factor model (Section 7.7): {len(factor_cla)} turning points in "
         f"{t_factor * 1e3:.1f} ms (median), {free_sizes(factor_cla)}"
     )
-    dense20_cla, t_dense20 = _real_median_trace(mean, np.diag(d) + (u * delta) @ u.T, n)
+    dense20 = np.diag(d) + (u * delta) @ u.T
+    dense20_cla, t_dense20 = _real_median_trace(mean, dense20, n)
     print(
         f"same rank-{_REAL_N_FACTORS} matrix, dense backend: {len(dense20_cla)} turning points in "
         f"{t_dense20 * 1e3:.1f} ms (median); factor backend {t_dense20 / t_factor:.2f}x faster"
+    )
+    # The incremental backend keeps its inverse between calls, so each repetition gets a
+    # fresh operator, as in the scaling sweep.
+    inc_times = []
+    for _ in range(_REAL_REPEATS + 1):
+        covariance = IncrementalDenseCovariance(dense20)
+        start = time.perf_counter()
+        inc_cla = CLA(mean=mean, covariance=covariance, **_real_problem(n))
+        inc_times.append(time.perf_counter() - start)
+    print(
+        f"same rank-{_REAL_N_FACTORS} matrix, incremental backend: {len(inc_cla)} turning points in "
+        f"{np.median(inc_times[1:]) * 1e3:.1f} ms (median)"
+    )
+    pts, t_dq, _, _, err_w, err_r, err_v, iters = _daqp_grid_run(dense20, mean, _REAL_REPEATS)
+    print(
+        f"daqp     grid, dense, warm-started: {pts} solves in {t_dq * 1e3:.1f} ms (median), "
+        f"{t_dq / t_factor:.1f}x the factor trace; max|w - w*| = {err_w:.1e}, "
+        f"relative return / variance error {err_r:.1e} / {err_v:.1e}, {iters:.0f} iterations per point"
     )
     # The worked example of Section 6.4 (5% caps, shorts, a group cap and a gross cap) on
     # the same universe: its free sets, and dense against factor on its rank-20 model.

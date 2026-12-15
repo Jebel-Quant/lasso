@@ -129,8 +129,8 @@ means the user adds auxiliary variables, ``native lift'' that \pkg{cvxcla} does 
 \label{tab:compare}
 \end{table}
 
-We do \emph{not} claim the fastest solve: \pkg{qpOASES} is faster on small problems
-(Section~\ref{sec:qpoases}), large dense problems admit faster incremental
+We do \emph{not} claim the fastest solve: \pkg{qpOASES} and a warm-started active-set
+grid are faster on small problems (Sections~\ref{sec:qpoases} and~\ref{sec:clarabel}), large dense problems admit faster incremental
 factorizations (Section~\ref{sec:baseline}), and where every asset becomes free a
 parallel interior-point grid of approximate portfolios is faster
 (Section~\ref{sec:clarabel}). The claim is an exact and complete frontier at about the
