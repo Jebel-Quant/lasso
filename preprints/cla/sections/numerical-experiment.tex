@@ -273,8 +273,13 @@ only as a realistic covariance; it says nothing about investment performance. Fr
 full-history sample moments (condition number $\approx 1.1\times 10^{5}$) the CLA
 traces the long-only frontier, $96$ turning points, in about $30$~ms
 (\target{real-frontier}). Its free set is small, at most $55$ of the $494$ assets, so each
-dense step is cheap, and a rank-$20$ factor approximation traces a near-identical frontier
-in $21$~ms, against $29$~ms for the dense backend on the same rank-$20$ matrix.
+dense step is cheap. A rank-$20$ factor approximation (the top $20$ eigenpairs and the
+diagonal remainder) traces $89$ turning points in $21$~ms, against $29$~ms for the dense
+backend on the same rank-$20$ matrix. Its frontier is close to the full one but not the
+same: at $201$ expected returns spanning both, the weights differ by at most $0.061$
+(median $0.022$), and the rank-$20$ portfolio, held under the full sample covariance, has
+a volatility at most $1.3\%$ above the least attainable at that return (median
+$0.22\%$); the model itself misjudges that volatility by $-0.9\%$ to $+0.4\%$.
 \pkg{cvxcla} controls only the computational error: an exact frontier of a noisy
 estimate is still noisy, and which estimate to trace is a statistical choice outside
 the package.

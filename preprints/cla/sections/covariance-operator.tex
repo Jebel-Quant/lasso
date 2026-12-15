@@ -161,13 +161,17 @@ Proposition~\ref{prop:termination} assumes $\Sig \succ 0$, so for such a trace o
 iteration cap guarantees termination (Table~\ref{tab:coverage}).
 An optional ridge $\theta I$ (the argument \code{ridge}) makes $\Sig$ positive definite,
 a different, regularized frontier, and the solve is then Woodbury in the
-$T$-dimensional observation space. The saving is in storage: when the dense matrix fits,
-\code{DenseCovariance} is as fast or faster, and the structured route pays only while $T$
-(or $K$) stays well below $n$ (Section~\ref{sec:rankscaling}). On the last $300$ days of
+$T$-dimensional observation space. The backend is the right choice in two cases: when $n$
+is too large for an $n\times n$ matrix to be stored, since it holds $Tn$ numbers; and when
+there are few observations relative to the assets ($T \ll n$) and many assets are free,
+since its solve then costs $O(n_\F T)$ per step rather than $O(n_\F^3)$. Otherwise the
+dense matrix is as fast or faster, as for the factor backend (Section~\ref{sec:rankscaling}). On the last $300$ days of
 the S\&P~500 data of Section~\ref{sec:empirical} ($T = 300 < n = 494$) both backends trace
 the same $81$ turning points, with weights within $2\times10^{-14}$; the Gram backend
 takes $46$~ms against $34$~ms for the dense one without a ridge, and $27$ against $26$~ms
-with a ridge of $10^{-5}$ (\target{real-frontier}). Both traces pass the KKT certificate
+with a ridge of $10^{-5}$ (\target{real-frontier}). Neither condition holds here: a
+$494\times494$ matrix is small, and $T = 300$ is not small against $n = 494$, so the Gram
+backend is not faster on this instance. Both traces pass the KKT certificate
 (Table~\ref{tab:kkt}).
 
 \subsection{Regularization through the operator}

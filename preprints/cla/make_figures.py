@@ -1134,6 +1134,44 @@ def _real_factor_estimate(cov: np.ndarray, k: int) -> FactorCovariance:
     return FactorCovariance(d=d, u=u, delta=delta)
 
 
+# Expected returns at which the rank-20 frontier is compared with the full one.
+_REAL_COMPARE_POINTS = 201
+
+
+def _report_factor_discrepancy(
+    mean: np.ndarray, sigma: np.ndarray, full: CLA, approx: CLA, approx_sigma: np.ndarray
+) -> None:
+    """How far the rank-K frontier is from the full-covariance one (Section 7.7).
+
+    Both frontiers are compared at the same expected returns, on a grid over the range
+    both span (from the higher of their minimum-variance returns to the common maximum).
+    At each target the report takes the largest weight difference, and the volatility of
+    the rank-K portfolio under the full covariance against the full frontier's: the risk
+    an investor who trusts the rank-K model actually takes, relative to the least
+    attainable (never below one). It also compares the rank-K model's own view of the
+    volatility with the full frontier's.
+    """
+    lo = max(float(mean @ f.frontier.min_variance[1]) for f in (full, approx))
+    hi = min(float(np.max(f.frontier.returns)) for f in (full, approx))
+    targets = np.linspace(lo, hi, _REAL_COMPARE_POINTS)
+    dw, excess, model = [], [], []
+    for target in targets:
+        w_full, w_k = full.frontier.at_return(target), approx.frontier.at_return(target)
+        vol_full = float(np.sqrt(w_full @ sigma @ w_full))
+        dw.append(float(np.max(np.abs(w_k - w_full))))
+        excess.append(float(np.sqrt(w_k @ sigma @ w_k)) / vol_full - 1.0)
+        model.append(float(np.sqrt(w_k @ approx_sigma @ w_k)) / vol_full - 1.0)
+    held = [int(np.sum(np.abs(f.frontier.min_variance[1]) > 1e-9)) for f in (full, approx)]
+    print(
+        f"rank-{_REAL_N_FACTORS} against full frontier: {len(approx)} vs {len(full)} turning points; "
+        f"at {len(targets)} common returns, max |dw| {max(dw):.3f} (median {np.median(dw):.3f}); "
+        f"its volatility under the full covariance exceeds the full frontier's by at most "
+        f"{max(excess):.1%} (median {np.median(excess):.2%})"
+        + f"; the model's own volatility is off by {min(model):+.1%} to {max(model):+.1%}"
+        + f"; minimum-variance portfolio holds {held[1]} assets vs {held[0]}"
+    )
+
+
 def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
     """Run the empirical S&P 500 experiment and print its statistics (Section 7.7)."""
     import pandas as pd
@@ -1159,6 +1197,7 @@ def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared run
     # The backend comparison on one matrix: the rank-20 model, traced densely and by Woodbury.
     d20, u20, delta20 = _real_factor_parts(sample_cov, _REAL_N_FACTORS)
     dense20_cla, dense20_time = _real_median_trace(mean, np.diag(d20) + (u20 * delta20) @ u20.T, n)
+    _report_factor_discrepancy(mean, sample_cov, cla, factor_cla, np.diag(d20) + (u20 * delta20) @ u20.T)
     if len(dense20_cla) != len(factor_cla):
         msg = f"rank-{_REAL_N_FACTORS} backends disagree: {len(dense20_cla)} vs {len(factor_cla)}"
         raise RuntimeError(msg)
