@@ -33,7 +33,11 @@ at $O(n_\F K^2 + K^3)$, and the Gram backend reads it from the singular values o
 $X_c$'s free columns, so none forms a block it does not hold. When it falls below
 $10^{-12}$ the guard forms $Z\trans\Sig_{\F\F}Z$ through \code{block\_matvec} and reads
 its eigenvalues instead, an $O(n_\F^3)$ step taken only when the free block is
-numerically singular; the segment is solved
+numerically singular. It is the one step at which the factor backend forms a matrix of
+the size of the free set; it is reached only when the backend's Weyl bound falls below
+$10^{-12}$, and on the timed factor markets of Section~\ref{sec:scaling} that bound,
+taken over all assets and so valid for every free set, is $5\times10^{-7}$ or more, so
+there it never is. The segment is then solved
 on the null space, and the trace is declined with a diagnosis only when that block is
 singular too, since projecting its output could silently yield a suboptimal frontier.
 Singular constraint rows, at the first vertex or later in the trace, are declined in the

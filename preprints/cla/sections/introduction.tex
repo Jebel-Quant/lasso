@@ -65,7 +65,8 @@ specialized to that model; the other large-scale methods above tie their updates
 explicit matrix. Here the structure is a property of an exchangeable backend. Dense, factor, data-matrix and
 user-written backends run the same loop, return the same turning points and inherit
 every feature; with a diagonal-plus-low-rank backend the trace never forms an
-$n\times n$ matrix, not even for the lifted problem, and its gain over the dense backend
+$n\times n$ matrix, not even for the lifted problem, unless a free block is numerically
+singular (Appendix~\ref{sec:degeneracy}), and its gain over the dense backend
 grows with the number of free assets (Section~\ref{sec:experiment}).
 \item \textbf{The gross-exposure lift on any backend.} The cap
 $\lVert w\rVert_1 \le c$ is lifted into long and short legs, the construction of

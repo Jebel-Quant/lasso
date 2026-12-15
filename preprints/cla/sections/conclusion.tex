@@ -7,8 +7,8 @@ operator protocol, under box bounds, general linear constraints and a gross-expo
 cap, with a provably finite tie-break under standard nondegeneracy assumptions and an
 independent KKT certificate that checks the result. A structured backend pays where the
 free set is large: in the most favourable case, a factor market of $2560$ assets that
-all become free, the factor backend is about $29$ times faster than the dense one
-(Table~\ref{tab:timings}); on the S\&P~500, where few assets are free at once, the gain
+all become free, the factor backend is about $5$ times faster than the incremental dense
+backend and $29$ times faster than the plain dense one (Table~\ref{tab:timings}); on the S\&P~500, where few assets are free at once, the gain
 is small, but the exact trace is far cheaper than a grid from a general solver. Even a
 grid from a warm-started active-set solver, the closest a grid comes to the trace, costs
 more than the whole frontier beyond a few hundred assets.
