@@ -133,7 +133,11 @@ backend takes $411$~s at $5\times10^4$, $8$~ms a step, about half of it in the K
 solves. On an equity-like market (betas around one, returns priced by beta) few assets are
 free at once, as on the S\&P~500: at $n = 10^5$ the trace has $770$ turning points, at
 most $437$ assets free, and takes $7$~s with the factor backend and $6$~s with the Gram
-backend. A user who needs only part of a large frontier can end the trace early with
+backend. Both markets are synthetic, so these rows show that the backends are
+computationally feasible at this size on constructed covariance structures, not how a
+real universe of $10^5$ securities behaves: how many of its assets turn free, and so how
+long its trace and how large its frontier, depends on its returns and covariance. A user
+who needs only part of a large frontier can end the trace early with
 \code{stop}, at the turning point where a chosen asset leaves its bound.
 
 \begin{table}[t]
@@ -152,7 +156,7 @@ equity-like & factor & $10^4$ & $263$ & $143$ & $0.4$ & $19\%$ & $0.02$~GiB \\
  & & $10^5$ & $295$ & $89$ & $5.9$ & $37\%$ & $0.25$~GiB \\
 \hline
 \end{tabular}
-\caption{Traces at $n = 10^4$ to $10^5$, each in a fresh process: turning points, the
+\caption{Traces on the two synthetic markets at $n = 10^4$ to $10^5$, each in a fresh process: turning points, the
 largest free set, the trace time, its share spent in the KKT solves, and the stored
 frontier. At $n = 10^5$ the all-free frontier would hold $84$~GiB and is not traced; the
 rows at $2\times10^4$, and the equity-like ones at $5\times10^4$, are in the console output.

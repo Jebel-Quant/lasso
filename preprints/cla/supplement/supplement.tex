@@ -12,6 +12,7 @@
 \usepackage{fancyvrb}
 \usepackage{upquote}
 \usepackage{bm}
+\usepackage{array}
 \usepackage{xr-hyper}
 \externaldocument{../cla}
 
@@ -183,11 +184,68 @@ outside $\Sig\succ0$; all nine complete, the five with $T\le 60$ by solving on t
 budget's null space. No trace used more than $1.5\%$ of the iteration cap
 $100(n+p+1)$.
 
-\section{Two existing implementations}
+\section{Existing implementations}
 \label{supp:existing}
 
-Section~\ref{sec:existing} compares \pkg{cvxcla} with the two other openly available
-implementations of the CLA, the \code{CLA} class of \pkg{PyPortfolioOpt}~1.6.0 and the R
+\subsection{The openly available CLAs}
+\label{supp:survey}
+
+Section~1 of the paper says that no other openly available CLA accepts a gross-exposure
+cap or takes the covariance as an operator. This is the search behind that statement,
+made on 15 December 2026: the GitHub repository search for ``critical line algorithm''
+and for ``critical-line'' with ``portfolio'', CRAN, PyPI, the Julia General registry, a
+web search for open-source CLA implementations in Python, R, Julia and \pkg{MATLAB},
+and the implementations the cited literature names. A repository counts when it
+implements the CLA itself and returns turning points, not when it calls another package.
+Table~\ref{supp:tab:survey} lists what we found besides \pkg{cvxcla}. The capabilities
+are read from each project's documentation and, for \pkg{Markowitz.jl}, \pkg{PyCLA} and
+the Rust crate, from its source.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{L{0.34\textwidth}L{0.13\textwidth}L{0.10\textwidth}L{0.07\textwidth}L{0.24\textwidth}}
+\hline
+Implementation & Language & Licence & Last & Constraints \\
+\hline
+\pkg{CLA} 0.96-3 (CRAN) & R & GPL & 2024 & box bounds, budget \\
+\code{CLA} of \pkg{PyPortfolioOpt} 1.6.0 & Python & MIT & 2026 & box bounds, budget \\
+code of Bailey and L\'opez de Prado\newline\url{github.com/mdengler/cla} & Python & GPL-3.0 & 2026 & box bounds, budget \\
+Niedermayer and Niedermayer\newline\url{github.com/afniedermayer/fast_critical_line_algorithm} & Fortran; \pkg{MATLAB}, Python bindings & none stated & 2020 & box bounds, budget \\
+\pkg{Markowitz.jl}\newline\url{github.com/ungil/Markowitz.jl} & Julia & MIT & 2022 & box bounds, general linear equalities and inequalities \\
+\pkg{PyCLA}\newline\url{github.com/phschiele/PyCLA} & Python & none stated & 2023 & box bounds, $Aw = b$, $A_{\text{in}}w \le b_{\text{in}}$ \\
+port of the code of Markowitz and Todd\newline\url{github.com/sweisser/critical_lines_java} & Java & MIT & 2020 & as Markowitz and Todd's code \\
+\pkg{RustCLA}\newline\url{github.com/aroff/cla} & Rust & MIT & 2026 & box bounds, $Aw = b$ \\
+\code{CLA\_algorithm}\newline\url{github.com/Amayun1/CLA_algorithm} & C & none stated & 2026 & box bounds, $Aw = b$ \\
+\pkg{OctCLA}\newline\url{github.com/Foggalong/OctCLA} & GNU Octave & MIT & 2024 & box bounds, budget rows \\
+\code{cla-exact}\newline\url{github.com/arielb57/cla-exact} & Python, exact rationals & MIT & 2026 & box bounds, budget \\
+\hline
+\end{tabular}
+\caption{Openly available implementations of the CLA other than \pkg{cvxcla}, as of
+15 December 2026. ``Last'' is the year of the last commit or release; ``none
+stated'' means the repository carries no licence; \pkg{RustCLA} states its MIT licence in its README only. Every one takes the covariance as an
+explicit matrix; none accepts a gross-exposure cap.}
+\label{supp:tab:survey}
+\end{table}
+
+Two single-file Python scripts of 2020, \url{github.com/migelekarapet/CriticalLineAlgorithm}
+and \url{github.com/JinxinXiong/Critical-Line-Algorithm}, also implement the CLA; we did not
+examine them further. A family of ten machine-generated repositories, one per language,
+named \code{markowitz-critical-line-qp} (\url{github.com/ElNeMeR70}), does not document what
+it accepts and is not counted.
+
+Three capabilities are worth keeping apart. A factor model can be built into the
+problem, as Perold (1984) and Jacobs, Levy and Markowitz (2005) do, but we found no
+public implementation of either. The covariance can be taken as an operator, which no
+implementation in the table does. And the frontier can be returned in full as turning
+points, which all of them do. \pkg{cvxcla} does the last two and serves the first
+through its factor backend.
+
+\subsection{Two of them on 90 problems}
+
+Section~\ref{sec:existing} compares \pkg{cvxcla} with two of these, the \code{CLA} class of \pkg{PyPortfolioOpt}~1.6.0 and the R
 package \pkg{CLA}~0.96-3 of Shi and M\"achler, on $90$ problems: eight families over seeds
 $0$ to $2$, all long-only or boxed with a full budget, $n$ from $5$ to $100$
 (\replfile{replication/bldp_agree.py}{bldp\_agree.py} and

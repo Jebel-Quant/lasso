@@ -15,7 +15,9 @@ their convex combination, so the frontier can be filled in with no discretizatio
 \paragraph{The maximum-Sharpe portfolio.}
 \label{sec:frontier}
 The same structure makes the maximum of the Sharpe ratio $\mu\trans w/\sqrt{w\trans\Sig w}$
-over the frontier exact. On a segment $w(t) = (1-t)\,w_0 + t\,w_1$, $t \in [0,1]$, the
+over the frontier exact. The ratio reads $\mu$ as excess returns, a risk-free rate of zero;
+a rate $r_f$ is applied by passing $\mu - r_f\mathbf{1}$, which under a full budget lowers
+$\mu\trans w$ by the constant $r_f$ and leaves the turning points unchanged. On a segment $w(t) = (1-t)\,w_0 + t\,w_1$, $t \in [0,1]$, the
 return is affine and the variance quadratic in $t$, so the ratio $S(t)$ has at most one
 stationary point,
 \begin{equation}\label{eq:tstar}
@@ -25,6 +27,11 @@ with $a_0 = \mu\trans w_0$, $a_1 = \mu\trans(w_1 - w_0)$ and $c_0 + c_1 t + c_2 
 variance along the segment. Comparing $S(0)$, $S(1)$ and, when $0 < t^\star < 1$,
 $S(t^\star)$ on every segment gives the maximum over the computed frontier without
 assuming the ratio is unimodal, at the cost of one product with $\Sig$ per segment.
+The ratio is defined only where the variance is positive. Points of zero variance, such as
+$w = 0$ at the end of a dollar-neutral frontier or a portfolio in the null space of a
+singular $\Sig$, are skipped. A frontier with no point of positive variance raises an
+error, and a maximum that is not positive, where no frontier portfolio has a positive
+expected return, is returned with a warning.
 
 \paragraph{Inputs outside the domain.}
 \label{sec:errors}
@@ -59,8 +66,8 @@ builder states the problem term by term and traces it:
 
 The group cap binds over part of the frontier and is released elsewhere, both events of
 Section~\ref{sec:ineq}; the gross cap binds at every turning point. The data carry the
-survivorship bias of Section~\ref{sec:empirical}, so the maximum-Sharpe book illustrates
-the interface, not an investment. Figure~\ref{fig:worked} sets the book against the
+survivorship bias of Section~\ref{sec:empirical}, so the maximum-Sharpe book, at a
+risk-free rate of zero, illustrates the interface, not an investment. Figure~\ref{fig:worked} sets the book against the
 long-only one with the same $5\%$ limit.
 
 \begin{figure}[t]
