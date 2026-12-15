@@ -4,8 +4,10 @@ The Critical Line Algorithm computes the whole mean--variance frontier by walkin
 piecewise-linear path from the maximum-return to the minimum-variance portfolio.
 \pkg{cvxcla} implements that walk so that it reaches $\Sig$ only through a five-member
 operator protocol, under box bounds, general linear constraints and a gross-exposure
-cap, with a provably finite tie-break under standard nondegeneracy assumptions and an
-independent KKT certificate that checks the result. A structured backend pays where the
+cap. Its ties are resolved by its own events, which Proposition~\ref{prop:termination}
+identifies with Murty's least-index rule, so the walk is finite under standard
+nondegeneracy assumptions with no auxiliary solve; an independent KKT certificate checks
+the result. A structured backend pays where the
 free set is large: in the most favourable case, a factor market of $2560$ assets that
 all become free, the factor backend is about $5$ times faster than the incremental dense
 backend and $29$ times faster than the plain dense one (Table~\ref{tab:timings}); on the S\&P~500, where few assets are free at once, the gain

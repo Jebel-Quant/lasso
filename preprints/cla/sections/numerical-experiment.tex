@@ -102,13 +102,15 @@ and so can the segments of the LASSO path, a parametric quadratic program of the
 kind, $(3^p + 1)/2$ for $p$ predictors in the worst case \citep{mairal2012}. On every
 problem of this article the count stays near $n$: at most $n + 3$ in this sweep, and at
 most $486$ on the tie-heavy stress families of Appendix~\ref{sec:degeneracy}, whose largest
-instances have $n + p = 480$.
+instances have $n + p = 480$, far below the iteration cap of $100(n+p+1)$, which a
+pathologically long frontier would hit (Section~\ref{sec:bland}).
 With the roughly $n$ steps observed here, a dense trace is about $n$ solves
 of $O(n_\F^3)$ each, $O(n^4)$ operations, while the factor backend's per-step cost is
 $O(n_\F K^2 + nK)$, so $O(n^2 K^2)$ in total. The measured growth is slower than both
 counts (Figure~\ref{fig:scaling}): at small $n$ a step's fixed overhead hides the solve,
 and the two backends are at parity up to $n\approx 80$. Beyond that the factor backend
-pulls away, to $29\times$ at $n=2560$, where it traces the $2561$ turning points in
+pulls away, to $29\times$ at $n=2560$ ($5\times$ over the incremental backend,
+Section~\ref{sec:baseline}), where it traces the $2561$ turning points in
 $1.4$~s against $41$~s. The ratio depends on the BLAS: with \pkg{NumPy}'s bundled
 OpenBLAS on Linux it is about $140\times$ (\target{blas}), since the dense solves gain far
 more from Apple's Accelerate than the factor backend's small ones. This market is the

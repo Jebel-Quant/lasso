@@ -144,17 +144,12 @@ the event types of the code and the complementary pairs of the problem.
 \end{proof}
 
 \paragraph{What is new.}
-The ingredients are classical. That a degenerate critical value calls for the direction
-problem of the next segment, rather than a ratio test, is the observation behind
-\citet{arseneau1999}, who solve that problem with a separate quadratic program; and the
-finiteness of the least-index principal pivoting rule on a positive-definite linear
-complementarity problem is Murty's \citep{murty1974, cottle2009}. What
-Proposition~\ref{prop:termination} adds is the link between them and the code: the
-correspondence of Table~\ref{tab:pivots} between the event types the walk detects (a free
-weight reaching a bound, a blocked weight leaving it, a row of $G$ becoming active or
-inactive) and the complementary pairs of that problem. It shows that the walk's own
-lowest-index single flip \emph{is} Murty's rule, so a CLA resolves a tie by its ordinary
-events, with no auxiliary solve, and inherits the finiteness of the rule.
+The two ingredients are classical: the direction problem of the next segment, which
+\citet{arseneau1999} solve with a separate quadratic program, and the finiteness of
+Murty's least-index rule on a positive-definite complementarity problem
+\citep{murty1974, cottle2009}. Proposition~\ref{prop:termination} adds the
+correspondence of Table~\ref{tab:pivots} between them, which makes the walk's own
+lowest-index flip that rule, so a tie needs no auxiliary solve.
 
 \paragraph{Beyond the hypotheses.}
 The proposition holds in exact arithmetic and under its hypotheses.
@@ -169,7 +164,12 @@ times that; a trace that reaches it raises an error and never returns a partial
 frontier. The walk also records the partitions it visits at each $\lambda$. As $\lambda$ never increases, a cycle can only revisit a partition at one
 $\lambda$, through steps of zero length, and the first such revisit stops the trace with
 a \code{CycleError}, long before the cap. Under the gross-exposure lift $n$ counts the legs and $p$ includes the cap
-row. No trace in Appendix~\ref{sec:degeneracy} used more than $1.5\%$ of it.
+row. No trace in Appendix~\ref{sec:degeneracy} used more than $1.5\%$ of it. The cap is
+a safeguard, not a bound on the frontier: the number of turning points can grow
+exponentially with $n$ (Section~\ref{sec:scaling}), so a correct frontier with more than
+$100(n+p+1)$ turning points would be refused with an error rather than returned. No
+problem in this paper comes near that; the traces of Section~\ref{sec:scaling} use about
+$1\%$ of it.
 Outside the hypotheses, then, what is left unproved is only that the walk leaves every
 tie without revisiting a partition; where it does not, the trace stops with an error
 rather than returning a frontier.
