@@ -70,3 +70,15 @@ such as which zero-length segments of the $130/30$ trace occur and how often the
 projection of Appendix~\ref{sec:degeneracy} fires. In the same container the step
 \code{blas} times the $n=2560$ traces of Section~\ref{sec:scaling} (dense $272$~s,
 factor $1.9$~s); these are the only timings not taken on macOS.
+
+\paragraph{Timings.}
+Each timing is a median of repeated runs in a fresh interpreter, with each method's
+default threading; restricting \pkg{cvxcla} to one BLAS thread leaves the comparisons
+with the single-threaded solvers unchanged (\target{threads}). A second complete run,
+with release~3.1.0, whose loop is the same, agrees to within $5\%$ at $n \ge 320$, except
+for one incremental-backend time ($22\%$), so the ratios of Section~\ref{sec:experiment}
+are indicative to that extent. The \pkg{DAQP} column of Table~\ref{tab:timings} and its
+incremental S\&P~500 entry come from a later rerun of \target{scaling} and \target{osqp}
+on the same machine, whose other times agree with the full run to within $8\%$, the
+incremental backend at $n=640$ ($16\%$) excepted. The replication materials give the
+spread of every timing.
