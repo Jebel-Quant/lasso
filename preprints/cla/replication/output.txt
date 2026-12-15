@@ -442,3 +442,20 @@ factor backend 27x faster
 19 turning points; same as the dense matrix: True
 
 # finished 2026-12-15 05:50 UTC
+
+# make_figures.py real-frontier, rerun alone on the same machine (2026-12-15) for the
+# rank-20 against full frontier line of Section 7.7, which the run above predates
+=== real-frontier  ->  Section 7.7: the S&P 500 frontier ===
+universe                : 494 assets x 1213 days (2021-07-30 -> 2026-05-29)
+covariance condition no.: 106,037
+dense frontier          : 96 turning points in 30.2 ms (median)
+factor (K=20) approx    : 89 turning points in 21.3 ms (median)
+rank-20 against full frontier: 89 vs 96 turning points; at 201 common returns, max |dw| 0.061 (median 0.022); its volatility under the full covariance exceeds the full frontier's by at most 1.3% (median 0.22%); the model's own volatility is off by -0.9% to +0.4%; minimum-variance portfolio holds 54 assets vs 53
+same rank-20 matrix, dense: 89 turning points in 29.2 ms (median); factor backend 1.37x faster
+last 300 days, no ridge    : dense 81 points in 34.1 ms, Gram 81 points in 46.3 ms (median), max |dw| 2.3e-14
+last 300 days, ridge 1e-05 : dense 81 points in 26.6 ms, Gram 81 points in 26.3 ms (median), max |dw| 2.4e-15
+annualised return range : [0.144, 0.892]
+annualised vol range    : [0.103, 0.865]
+max Sharpe (annualised) : 2.672
+short window W=120     : rank(S)=119 < N=494, traced: 117 turning points
+[ok] real-frontier
