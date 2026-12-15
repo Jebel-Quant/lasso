@@ -92,8 +92,18 @@ admissible when $\eta_j^{\beta} > 0$.
 These fill columns 0 and 1 of the trailing $p$ rows of $L$, whose columns 2 and 3 are
 $-\infty$, so a group cap or factor-exposure band is
 traced along the whole frontier (Section~\ref{sec:exactness}). Each active row adds a column
-to the solve against $\Sig_{\F\F}$ and a row to the Schur complement; with many active
-rows that term, not the covariance solve, dominates a step. A row that is tight but a combination of the active rows on the
+to the solve against $\Sig_{\F\F}$ and a row to the Schur complement. With $r = m + |\Sset|$
+stacked rows, a step costs one solve against $\Sig_{\F\F}$ with $r + 2$ right-hand sides,
+$O(n_\F^3 + n_\F^2 r)$ on the dense backend and $O(n_\F K (K + r) + K^3)$ on the factor
+one; the $r\times r$ Schur complement, $O(n_\F r^2 + r^3)$; the independence test of the
+active rows, a singular value decomposition of their $r\times n_\F$ block, $O(n_\F r^2)$;
+and the event scan, $O(n + pn)$ for the $n$ bounds and the $p$ rows of $G$, with the
+products of the slope with $\Sig$. With many active rows the terms in $r$, not the
+covariance solve, dominate a step. On the overlapping caps of Appendix~\ref{sec:degeneracy}
+($p = n$, median $|\Sset|$ about $50$, $80$ and $170$ at $n = 60$, $120$ and $240$), a step
+takes about $5$, $10$ and $23$ times as long as on the same market without the caps, $6.2$~ms
+against $0.27$~ms at $n = 240$; loosening the caps there until a median of $11$ rows is
+active brings it to $0.39$~ms (\target{active-rows}). A row that is tight but a combination of the active rows on the
 free set is supported: at the first vertex only an independent subset of the tight rows
 is made active (Section~\ref{sec:first}), and during the trace such a row has zero slope,
 $g_j\trans\beta = 0$ (since $C_\F\beta_\F = 0$), so its activation event does not fire.
