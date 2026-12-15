@@ -23,8 +23,17 @@ are due to \citet{markowitz2000}; \citet{perold1984}, \citet{stein2008}, and
 \citet{niedermayer2010} a careful fast implementation, and \citet{markowitz2021} a recent
 review extending the method to mean--semivariance. In optimization terms the CLA solves a parametric quadratic
 program. \citet{wolfe1959} adapted the simplex method to quadratic programs,
+\citet{ritter1962} gave an early parametric method for such problems,
 \citet{best1996} gave a parametric active-set algorithm that \citet{best2010} applies to
-portfolios, and \pkg{qpOASES} \citep{ferreau2014} is a general parametric QP solver.
+portfolios, and \pkg{qpOASES} \citep{ferreau2014} is a general parametric QP solver;
+active-set QP methods such as the dual method of \citet{goldfarb1983} likewise update their
+factorizations as constraints enter and leave. Homotopy
+methods trace the solution path of the LASSO in the same way, one breakpoint at a time
+\citep{osborne2000, efron2004}. All of them must deal with \emph{degenerate critical
+parameter values}, where several constraints change status at once: there a naive rule
+can cycle, and \citet{arseneau1999} resolve such values by solving an auxiliary quadratic
+program, and report that an unmodified parametric method cycles on the dual of the
+mean--variance problem. Section~\ref{sec:bland} says what our treatment of ties adds.
 
 Classical CLA implementations take the covariance as a dense matrix. For a large
 universe it usually has more structure than that: multi-factor risk models, which
@@ -89,9 +98,11 @@ general linear constraints are treated by \citet{markowitz2000}. To our knowledg
 other openly available CLA accepts a gross-exposure cap or takes the covariance as an
 exchangeable operator.
 The \code{CLA} of \pkg{PyPortfolioOpt} \citep{pyportfolioopt}, derived from the
-open-source implementation of \citet{bailey2013}, is compared with \pkg{cvxcla} in a separate note \citep{schmelzer2026comparison}, on the
-turning points both return, their speed, and how each handles degenerate inputs;
-Section~\ref{sec:existing} summarizes its findings.
+open-source implementation of \citet{bailey2013}, and the R package \pkg{CLA} are compared
+with \pkg{cvxcla} in Section~\ref{sec:existing}, on the turning points they return,
+their speed, and how each handles degenerate inputs; the full results are in the
+supplement, and a separate note \citep{schmelzer2026comparison} studies the speed of the
+former.
 
 \begin{table}[t]
 \centering

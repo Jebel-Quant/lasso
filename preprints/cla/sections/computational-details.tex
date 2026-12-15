@@ -30,16 +30,17 @@ the library.
 Every figure, table, and number is produced by one script, \code{make\_figures.py},
 which the replication materials of this article hold together with its locked
 environment, the code listings of Sections~\ref{sec:custom} and~\ref{sec:usage} (which
-the step \code{article-code} runs as printed), the returns snapshot and the console
-output of a full run. They are the
+the step \code{article-code} runs as printed), the returns snapshot, the console
+output of a full run, and the two scripts of Section~\ref{sec:existing} that check
+\pkg{PyPortfolioOpt}'s CLA and the R package \pkg{CLA} (through R and its package,
+which they call) against an independent solver. They are the
 folder \repltree{} of the paper's repository; the tag \code{\replref} freezes them as
 submitted, and its \code{replication/README.md} says how to run them. The script is the experiment script of release~2.7.1
 (\href{\repourl/blob/v2.7.1/experiments/make_figures.py}{\texttt{make\_figures.py}} in the
 \pkg{cvxcla} repository, which no longer carries it), less two
 steps whose results this paper does not use (covariance estimators and resampled
 frontiers), and extended for this article: by the comparison with
-\pkg{PyPortfolioOpt}'s CLA of Section~\ref{sec:existing} (run on the same machine after
-the others, and recorded after them in the console output), the
+\pkg{PyPortfolioOpt}'s CLA of Section~\ref{sec:existing}, the
 worked example of Section~\ref{sec:worked}, the factor-form grids of
 Section~\ref{sec:clarabel}, the drift of the incremental backend, the single-thread timings, the parallel grid, the
 Gram backend's certificate and timing, the KKT certificate of the largest traces, the
