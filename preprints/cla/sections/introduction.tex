@@ -69,7 +69,11 @@ with box bounds and general linear constraints $A w = b$, $G w \le h$ (Section~\
 CLAs below accept box bounds and one budget row only.
 \item \textbf{A tested implementation.} A least-index tie-break makes the trace
 deterministic and provably finite under standard nondegeneracy assumptions
-(Section~\ref{sec:bland}). Every turning point is checked for feasibility as it is
+(Section~\ref{sec:bland}). Outside them, for a singular covariance, dependent constraints
+at a tie and ties under the gross-exposure cap, termination is safeguarded, not proved:
+a partition revisited at one $\lambda$ stops the trace with a \code{CycleError}, a trace
+that fails the optimality check that ends it is refused with an \code{OptimalityError},
+and an iteration cap bounds every walk (Table~\ref{tab:coverage}). Every turning point is checked for feasibility as it is
 found, an independent KKT certificate checks the traces of Section~\ref{sec:exactness},
 unsupported inputs stop with an error that names the cause (Section~\ref{sec:errors}),
 and one script regenerates every figure and number.

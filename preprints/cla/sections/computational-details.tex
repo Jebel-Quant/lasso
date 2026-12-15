@@ -16,7 +16,10 @@ read with \pkg{pandas}~3.0.3 and \pkg{pyarrow}~24.0.0.
 archived on Zenodo \citep{cvxcla} under \doi{10.5281/zenodo.25222639}, and every release
 under \doi{10.5281/zenodo.22209208}; the source is developed at
 \url{https://github.com/cvxgrp/cvxcla}, and every source link to the package in this
-paper points to the release tag \code{v3.1.1}. It requires only \pkg{NumPy} and
+paper points to the release tag \code{v3.1.1}. Release~3.0.0 added the KKT certificate
+\code{cvxcla.certify}; release~3.1.0 added its check at the end of every trace and the
+\code{CycleError} on a revisited partition, and release~3.1.1 bounded the memory of
+that check. It requires only \pkg{NumPy} and
 \pkg{highspy}; \pkg{SciPy} is optional. The package declares only lower bounds on its
 dependencies, and its continuous integration also tests them at those bounds; the
 experiment script pins the exact versions above. The test suite, some $1{,}000$ unit and
