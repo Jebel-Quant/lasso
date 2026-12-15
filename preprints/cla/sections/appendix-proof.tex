@@ -216,8 +216,11 @@ binds with a zero multiplier, as at its release, \eqref{eq:legsum} gives $\eta =
 both legs of an asset held at zero then have zero multipliers, and so does an idle leg
 whose partner is free. Nothing in $E$ then holds such an asset's legs, the direction
 problem is flat along raising both, and its complementarity matrix is only positive
-semidefinite, where the least-index rule is not known to terminate. Whether the walk
-leaves every such tie without revisiting a partition is open, and it is the one point at
+semidefinite. That matrix is sufficient, the class to which \citet{cottle1992} extend
+least-index resolution of degeneracy; but a simple principal pivot can there meet a zero
+pivot element, and the walk drops the idle legs' events rather than pivoting on them,
+so it is no longer Murty's rule and the result of Appendix~\ref{sec:proof} does not
+apply. Whether the walk leaves every such tie without revisiting a partition is open, and it is the one point at
 which the lifted walk relies on its safeguards (Section~\ref{sec:bland}): a revisited
 partition stops the trace with a \code{CycleError}, and the iteration cap bounds it in
 any case. Such ties are common, and on the stress families of
