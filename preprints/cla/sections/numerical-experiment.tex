@@ -49,9 +49,8 @@ test does detect errors: weights shifted by $10^{-3}$, or paired with the $\lamb
 another segment, raise the residual by six to nine orders of magnitude. At run time
 \pkg{cvxcla} checks each turning point for feasibility (Section~\ref{sec:bland}) and ends
 every trace with this certificate at the start and at the midpoint of each segment,
-refusing the trace with an \code{OptimalityError} if a residual exceeds $10^{-6}$; the
-full certificate is a separate, slower test, offered as \code{cvxcla.certify}
-(Section~\ref{sec:custom}).
+refusing the trace if a residual exceeds $10^{-6}$; the full certificate is a separate,
+slower test, shipped as \code{cvxcla.certify}.
 
 \begin{table}[t]
 \centering

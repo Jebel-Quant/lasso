@@ -3,8 +3,7 @@
 
 At $\lambda = +\infty$ variance is irrelevant and \eqref{eq:qp} reduces to earning the
 most expected return the constraints allow. For a single all-ones budget row
-$\mathbf{1}\trans w = b$, \code{init\_algo}
-(\srcfile{src/cvxcla/first.py}{first.py}) uses Markowitz's greedy fill: from $\lb$, the
+$\mathbf{1}\trans w = b$, the code uses Markowitz's greedy fill: from $\lb$, the
 assets in descending order of $\mu$ are raised towards $\ub$ until the budget is met, to
 within $10^{-12}$ so that round-off cannot skip the asset that should end inside its box.
 The last asset touched is the single \emph{free} asset; all others are blocked. The same fill serves a budget
@@ -34,8 +33,7 @@ minimizes the variance over the face at its own $\lambda = 0$, and its own start
 unique by a generic linear term drawn from a fixed seed, so the result is deterministic.
 Where $\Sig$ fails the conditioning test of the singularity guard, it is first shifted
 by a multiple of $\mu\mu\trans$, which changes the objective on the face by a constant
-only and removes a singularity along directions that change the return
-(\code{CLA.\_face\_minimiser} in \srcfile{src/cvxcla/cla.py}{cla.py}). The free set is
+only and removes a singularity along directions that change the return. The free set is
 the assets strictly inside their bounds at the point found. The vertex the solver
 returns is in general not that point, and a walk started there does not lie on the path:
 on the tied problems of Appendix~\ref{sec:degeneracy} it is declined with an error.
@@ -44,5 +42,4 @@ The vertex itself can be degenerate, with every weight on a bound or a duplicate
 row. Its partition is then read from a vertex of the linear program's optimal dual set,
 which keeps it dual feasible and starts the first segment at the vertex itself
 (Section~S6.3 of the supplementary material). Redundant equality rows, a repeated budget say, are
-dropped before the trace starts; a vertex is refused with a \code{DegenerateProblemError}
-(Section~\ref{sec:errors}) only when its optimal dual set has no vertex.
+dropped before the trace starts; a vertex is refused as degenerate (Section~\ref{sec:errors}) only when its optimal dual set has no vertex.

@@ -77,9 +77,8 @@ Member & Returns & Used for \\
 \end{table}
 
 \paragraph{Dense.} \code{DenseCovariance} wraps an explicit matrix and solves the free
-block by Cholesky (\code{scipy.linalg.cho\_factor} when \pkg{SciPy} is installed,
-\code{numpy.linalg.cholesky} otherwise), falling back to LU on the rare
-block that is not numerically positive definite. It reproduces the classical CLA and is
+block by Cholesky, falling back to LU on the rare block that is not numerically
+positive definite. It reproduces the classical CLA and is
 the reference backend.
 
 \paragraph{Incremental dense.}
@@ -165,11 +164,8 @@ A backend is a subclass of \code{QuadraticForm} that implements the five members
 Table~\ref{tab:protocol}. For a block-diagonal covariance $\Sig = \operatorname{blockdiag}(S_1, \dots, S_m)$,
 assets in groups with no cross-group covariance (a structure the package does not
 ship), the free-block solve
-splits into one Cholesky solve per block. The two members that carry the structure are
-below; the helper \code{\_free\_blocks} yields, for each group, the positions of its free
-assets and their sub-block of $\Sig$, and \code{n}, \code{matvec} and \code{block\_matvec} are a few lines each. The
-complete class, with the check below, is \code{custom\_backend.py} in the replication
-materials and is also in the package documentation
+splits into one Cholesky solve per block; the two members that carry the structure are
+below, and the complete class is in the package documentation
 (\srcfile{docs/custom-backend.md}{docs/custom-backend.md}).
 
 \begin{codeblock}
@@ -183,11 +179,7 @@ the matrix it effectively applies.
 
 \paragraph{Checking a backend.}
 On four groups of five assets the block-diagonal backend traces the same $19$ turning
-points as the dense matrix; the test suite
-(\srcfile{tests/test_custom_backend.py}{tests/test\_custom\_backend.py}) checks the same
-with general constraints and with a gross-exposure cap, which goes through
-\code{block\_matvec}. A trace is checked at run time against the backend it was given.
-Whether that backend applies the intended $\Sig$ is what \code{cvxcla.certify}
-(\srcfile{src/cvxcla/certificate.py}{certificate.py}) tests: given an explicit dense
-matrix, it checks the trace's KKT conditions against that matrix
-(Section~\ref{sec:exactness}).
+points as the dense matrix, also with general constraints and a gross-exposure cap. A
+trace is checked at run time against the backend it was given; whether that backend
+applies the intended $\Sig$ is what the KKT certificate of Section~\ref{sec:exactness}
+tests when given the explicit matrix, shipped as \code{cvxcla.certify}.

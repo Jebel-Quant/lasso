@@ -1,111 +1,56 @@
-\section{Using the package}
+\section{The package in use}
 \label{sec:usage}
 
-The package \citep{cvxcla} is installed with \code{pip install cvxcla}; it is pure
-Python and needs \pkg{NumPy} and \pkg{highspy}, the Python interface of \pkg{HiGHS};
-\pkg{SciPy}, when installed, factors the dense free blocks (Computational details). The workflow goes through a single class, \code{CLA}. The user supplies $\mu$, the
-covariance (a dense array or any backend of Section~\ref{sec:operators}), the bounds, and
-the constraints; constructing the object traces the whole frontier. The example traces
-a small long-only, fully-invested problem and reads off the maximum-Sharpe portfolio.
-Its covariance $\Sig = \operatorname{diag}(d) + U \Delta U\trans$ is a dense two-factor
-model, with idiosyncratic variances $d$ and factor loadings $U$, and the single equality
-row \code{a}, \code{b} makes the weights sum to one.
+The package \citep{cvxcla} exposes the algorithm as one class, \code{CLA}, whose
+constructor takes $\mu$, the covariance (an array or any backend of
+Section~\ref{sec:operators}), the bounds and the constraints, and traces the whole
+frontier, so every object holds a complete, validated frontier; a changed $\mu$ or $\Sig$
+needs a new trace. The result is the list of turning points, each with its weights,
+$\lambda$, free set and active rows. The maximum-return vertex appears twice, at
+$\lambda = \infty$ and at the first finite turning point, so that consecutive turning
+points bound one segment; counts of turning points in this paper include it twice.
+Because the frontier is piecewise linear in $w$, a portfolio between two turning points is
+their convex combination, so the frontier can be filled in with no discretization error.
 
-\begin{codeblock}
-\codefile{quickstart}
-\outputfile{quickstart}
-\end{codeblock}
-
-Switching to a structured backend changes only the covariance argument: passing
-\code{FactorCovariance(d=d, u=U, delta=Delta)}, the \emph{same} $\Sig$, returns the same frontier to
-round-off (\code{listings/factor.py}). A fluent builder, \code{CLA.problem}, assembles the same arguments step by step through
-methods such as \code{.budget}, \code{.equality} and \code{.inequality}; an extra \code{.equality} row,
-such as a fixed sector weight, makes the first turning point the linear program of
-Section~\ref{sec:first}.
-
-
-\subsection{The interface}
-\label{sec:api}
-
-\code{CLA} takes the problem as keyword arguments, all \pkg{NumPy} arrays of floats, and
-traces the frontier in its constructor, so every \code{CLA} object holds a complete,
-validated frontier. Required are \code{mean} ($\mu$), \code{covariance} (an $n\times n$
-array, wrapped as a \code{DenseCovariance}, or any backend of
-Section~\ref{sec:operators}), \code{lower\_bounds}, \code{upper\_bounds}, and \code{a},
-\code{b} for $Aw=b$ (a budget is \code{a = np.ones((1, n))}, \code{b = np.ones(1)}).
-Optional are \code{g}, \code{h} for $Gw\le h$, \code{leverage} for the cap
-$\lVert w\rVert_1\le c$, and \code{tol} (default $10^{-5}$), which decides which weights
-sit on a bound at the first vertex and bounds the violation that validation accepts
-(Section~S6.1). The inputs are validated and copied read-only, and redundant
-equality rows are dropped. A changed $\mu$ or $\Sig$ needs a new object and a full trace:
-there is no warm start.
-
-The result is \code{cla.turning\_points}, a list of \code{TurningPoint} objects with the
-\code{weights}, the value \code{lamb} of $\lambda$, the mask \code{free} of free assets
-and the mask \code{active\_ineq} of active rows of $G$. The maximum-return vertex appears
-twice, at $\lambda = \infty$ and at the first finite turning point, so that consecutive
-turning points bound one segment of the path; counts of turning points in this paper
-include it twice. \code{cla.frontier} wraps them as a \code{Frontier}
-(\srcfile{src/cvxcla/types.py}{types.py}) with their returns, variances and Sharpe
-ratios. Because the frontier is piecewise linear in weight space,
-\code{interpolate(num)} returns intermediate portfolios with no discretization error.
-
-\subsection{The frontier and the maximum-Sharpe portfolio}
+\paragraph{The maximum-Sharpe portfolio.}
 \label{sec:frontier}
-
-\code{max\_sharpe} maximizes $\mu\trans w/\sqrt{w\trans\Sig w}$, the Sharpe ratio with a
-zero risk-free rate (supply excess returns as $\mu$ otherwise), over the computed
-frontier. On a segment $w(t) = (1-t)\,w_0 + t\,w_1$, $t \in [0,1]$, the return is affine
-and the variance quadratic in $t$, so the Sharpe ratio $S(t)$ has at most one stationary
-point,
+The same structure makes the maximum of the Sharpe ratio $\mu\trans w/\sqrt{w\trans\Sig w}$
+over the frontier exact. On a segment $w(t) = (1-t)\,w_0 + t\,w_1$, $t \in [0,1]$, the
+return is affine and the variance quadratic in $t$, so the ratio $S(t)$ has at most one
+stationary point,
 \begin{equation}\label{eq:tstar}
 t^\star = \frac{a_0 c_1 - 2 a_1 c_0}{a_1 c_1 - 2 a_0 c_2},
 \end{equation}
 with $a_0 = \mu\trans w_0$, $a_1 = \mu\trans(w_1 - w_0)$ and $c_0 + c_1 t + c_2 t^2$ the
-variance along the segment. The code compares $S(0)$, $S(1)$ and, when
-$0 < t^\star < 1$, $S(t^\star)$ on every segment and returns the best, the exact maximum
-over the computed frontier, without assuming the ratio is unimodal, at the cost of one
-matrix--vector product with $\Sig$ per segment.
+variance along the segment. Comparing $S(0)$, $S(1)$ and, when $0 < t^\star < 1$,
+$S(t^\star)$ on every segment gives the maximum over the computed frontier without
+assuming the ratio is unimodal, at the cost of one product with $\Sig$ per segment.
 
-Points of zero variance are skipped, and with no positive expected return
-\code{max\_sharpe} warns and returns the least negative ratio.
-
-\subsection{Supported inputs and errors}
+\paragraph{Inputs outside the domain.}
 \label{sec:errors}
-
-The constructor sorts unsupported inputs by the exception it raises, each a test in
-\srcfile{tests/test_errors.py}{tests/test\_errors.py}. Malformed data (a non-symmetric
-$\Sig$, non-finite values, wrong shapes) raise a \code{ValueError}; constraints with no
-feasible point an \code{InfeasibleProblemError}; a degeneracy the walk cannot resolve, a
-dual set without a vertex at the start (Section~\ref{sec:first}) or a free block singular
-even on the null space of the active rows, a \code{DegenerateProblemError}; and a
-failed projection, validation or iteration cap a \code{NumericalError}. All derive from
-\code{CLAError} and from the built-in exception raised before, so existing handlers keep
-working. Redundant rows, tied maximum returns and a singular $\Sig$ that the active rows
-keep positive definite on the free block are traced without error.
-
-A sample covariance from fewer observations than assets is supported: its free block
-turns singular partway along the frontier, and the trace goes on, on the null space of
-the budget row (Section~\ref{sec:gram}). Four days of returns on the six assets of the
-example give a covariance of rank three, traced in $5$ turning points, and a ridged Gram
-backend traces a different, regularized frontier in $7$ (\code{listings/gram.py}). The
-optimal weights are then not unique, although their return and variance are, so another
-solver may return a different optimal portfolio (Appendix~\ref{sec:degeneracy}).
+Redundant rows, tied maximum returns, and a singular $\Sig$ that the active rows keep
+positive definite on the free block, such as a sample covariance from fewer observations
+than assets (Section~\ref{sec:gram}), are traced. Every other input outside the
+algorithm's domain stops with an error that names the cause, never with a partial or
+unchecked frontier: constraints with no feasible point before the walk starts; a
+degeneracy the walk cannot resolve, a dual set without a vertex at the start
+(Section~\ref{sec:first}) or a free block singular even on the null space of the active
+rows, where it occurs; and a failed validation, revisited partition, iteration cap or
+closing certificate at the end (Section~\ref{sec:bland}). Each case is a test of the
+package.
 
 \subsection{A worked example: a 130/30 book}
 \label{sec:worked}
 
-The example puts the pieces together on the S\&P 500 snapshot of
-Section~\ref{sec:empirical}, $494$ stocks over $1213$ days, with annualized moments. The
-book is fully invested, holds at most $5\%$ and is short at most $3\%$ of any stock, keeps
-ten large technology names at $6\%$ in total, and caps gross exposure at $130\%$, which
-\pkg{cvxcla} lifts (Section~\ref{sec:leverage}).
+On the S\&P 500 snapshot of Section~\ref{sec:empirical}, $494$ stocks over $1213$ days,
+with annualized moments, the book is fully invested, holds at most $5\%$ and is short at
+most $3\%$ of any stock, keeps ten large technology names at $6\%$ in total, and caps
+gross exposure at $130\%$, which \pkg{cvxcla} lifts (Section~\ref{sec:leverage}). A
+builder states the problem term by term and traces it:
 
 \begin{codeblock}
 \codefile{worked_data}
 \end{codeblock}
-
-The book is then stated and traced in one expression:
 
 \begin{codeblock}
 \codefile{worked_book}
@@ -115,21 +60,15 @@ The book is then stated and traced in one expression:
 The group cap binds over part of the frontier and is released elsewhere, both events of
 Section~\ref{sec:ineq}; the gross cap binds at every turning point. The data carry the
 survivorship bias of Section~\ref{sec:empirical}, so the maximum-Sharpe book illustrates
-the interface, not an investment. \code{book.frontier.plot()} draws the frontier
-(with \pkg{plotly}, an optional dependency), and Figure~\ref{fig:worked} sets the book against the long-only one with the same $5\%$
-limit, traced by \code{.bounds(0.0, 0.05)} in place of the last three constraints. A
-problem with no feasible point is refused before the walk starts, with an
-\code{InfeasibleProblemError} (Section~\ref{sec:errors}), as is a long-only book capped at
-$0.1\%$ per stock, whose $494$ stocks cannot hold the whole budget
-(\code{listings/worked\_infeasible.py}).
+the interface, not an investment. Figure~\ref{fig:worked} sets the book against the
+long-only one with the same $5\%$ limit.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.6\textwidth]{worked_example.pdf}
 \caption{The frontier of the 130/30 book of Section~\ref{sec:worked} against the
-long-only book with the same $5\%$ limit per stock, both drawn with
-\code{interpolate}. Crosses mark the turning points at which the $6\%$ cap on the ten
+long-only book with the same $5\%$ limit per stock, both filled in between the turning
+points. Crosses mark the turning points at which the $6\%$ cap on the ten
 technology names binds (\code{make\_figures.py worked-example}).}
 \label{fig:worked}
 \end{figure}
-

@@ -102,8 +102,7 @@ is made active (Section~\ref{sec:first}), and during the trace such a row has ze
 $g_j\trans\beta = 0$ (since $C_\F\beta_\F = 0$), so its activation event does not fire.
 The active rows themselves must stay linearly independent on the free set, or the Schur
 complement is singular, as when several caps bind at once in the same direction. Before
-each solve the rows are tested, and a dependent set is refused with a
-\code{DegenerateProblemError} at that $\lambda$.
+each solve the rows are tested, and a dependent set is refused as degenerate at that $\lambda$.
 
 \subsection{Anti-cycling and termination}
 \label{sec:bland}
@@ -153,7 +152,7 @@ $w(\lambda)$ is unique and affine in $\lambda$ wherever one set of active constr
 optimal, so the frontier has finitely many turning points whether or not the constraints
 are independent. And every trace stops. The walk records the partitions it visits at each
 $\lambda$; as $\lambda$ never increases, a cycle can only revisit one at a fixed
-$\lambda$, and the first revisit raises a \code{CycleError}. An iteration cap of
+$\lambda$, and the first revisit stops the trace. An iteration cap of
 $100(n+p+1)$, a hundred times a walk in which every coordinate changes status once,
 backs this up (under the lift $n$ counts the legs and $p$ includes the cap row). Either
 error refuses the trace rather than returning a partial frontier. The cap is a
@@ -224,8 +223,7 @@ drops the leave-a-bound events of idle legs, so both legs of an asset are never 
 together. Every free block is then a signed principal submatrix of $\Sig$, served
 through the operator interface without forming $P\trans\Sig P$, and a factor backend
 keeps its Woodbury solve. At a tie the cap's own events, its release or activation, are
-taken before the lowest-index rule applies (\code{tie\_priority} in
-\srcfile{src/cvxcla/cla.py}{cla.py}). Dropping these events loses nothing, and where the
+taken before the lowest-index rule applies. Dropping these events loses nothing, and where the
 cap binds the walk leaves every tie:
 
 \begin{proposition}\label{prop:lift}
