@@ -3,7 +3,7 @@
 # dependencies = [
 #     "casadi==3.8.1",
 #     "clarabel==0.11.1",
-#     "cvxcla==3.0.1",
+#     "cvxcla==3.1.1",
 #     "highspy==1.16.1",
 #     "matplotlib==3.11.0",
 #     "numpy==2.4.6",

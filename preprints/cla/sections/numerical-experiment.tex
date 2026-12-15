@@ -10,9 +10,10 @@ how it compares with the alternatives, a QP swept over a grid and a parametric Q
 Table~\ref{tab:timings} collects the timings. Each is a median of repeated runs in a fresh
 interpreter on the machine of Computational details, with each method's default
 threading; restricting \pkg{cvxcla} to one BLAS thread leaves the comparisons with the
-single-threaded solvers unchanged (\target{threads}). Three complete runs agree to within
-$10\%$, so the ratios below are indicative to that extent; the replication materials give
-the spread of every timing.
+single-threaded solvers unchanged (\target{threads}). A second complete run, with
+release~3.1.0, whose loop is the same, agrees to within $5\%$ at $n \ge 320$, except for
+one incremental-backend time ($22\%$), so the ratios below are indicative to that extent;
+the replication materials give the spread of every timing.
 
 \subsection{Correctness: a reference solver and a KKT certificate}
 \label{sec:exactness}
@@ -45,9 +46,12 @@ a linear program over it asks whether sign-feasible multipliers exist. Over $18{
 points on the thirteen traces of Table~\ref{tab:kkt}, which cover every backend, the general
 constraints, the lifted $130/30$ problem, the largest timed market and the worked example,
 no residual exceeds $2\times10^{-13}$. At run time \pkg{cvxcla}
-checks each turning point for feasibility only (Section~\ref{sec:bland}); the
-certificate is a separate, slower test, which the package offers as
-\code{cvxcla.certify} (Section~\ref{sec:custom}). The
+checks each turning point for feasibility (Section~\ref{sec:bland}), and since
+release~3.1.0 every trace ends with this certificate at the midpoint of each segment and
+at the start, and is refused with an \code{OptimalityError} if a residual exceeds
+$10^{-6}$. The full certificate, at three interior points of every segment, is a
+separate, slower test, which the package offers as \code{cvxcla.certify}
+(Section~\ref{sec:custom}). The
 test does detect errors: weights shifted by $10^{-3}$, or paired with the $\lambda$ of
 another segment, raise the residual by six to nine orders of magnitude.
 
@@ -59,20 +63,20 @@ another segment, raise the residual by six to nine orders of magnitude.
 \hline
 Problem & cond$(\Sig)$ & tested & primal & station. & dual & compl. \\
 \hline
-S\&P 500, $40$ assets & $2.1\times10^{2}$ & $83$ & $2\times10^{-16}$ & $1\times10^{-18}$ & $0$ & $4\times10^{-22}$ \\
+S\&P 500, $40$ assets & $2.1\times10^{2}$ & $83$ & $2\times10^{-16}$ & $1\times10^{-18}$ & $0$ & $0$ \\
 S\&P 500, $494$ assets & $1.1\times10^{5}$ & $284$ & $3\times10^{-16}$ & $4\times10^{-18}$ & $0$ & $5\times10^{-27}$ \\
-\quad incremental backend & $1.1\times10^{5}$ & $284$ & $7\times10^{-16}$ & $4\times10^{-18}$ & $0$ & $3\times10^{-23}$ \\
-\quad last $600$ days & $4.7\times10^{5}$ & $335$ & $4\times10^{-16}$ & $6\times10^{-17}$ & $0$ & $3\times10^{-23}$ \\
-\quad last $300$ days, Gram & $9.0\times10^{18}$ & $239$ & $4\times10^{-16}$ & $4\times10^{-18}$ & $0$ & $2\times10^{-23}$ \\
+\quad incremental backend & $1.1\times10^{5}$ & $284$ & $7\times10^{-16}$ & $4\times10^{-18}$ & $0$ & $1\times10^{-25}$ \\
+\quad last $600$ days & $4.7\times10^{5}$ & $335$ & $4\times10^{-16}$ & $6\times10^{-17}$ & $0$ & $4\times10^{-26}$ \\
+\quad last $300$ days, Gram & $9.0\times10^{18}$ & $239$ & $4\times10^{-16}$ & $4\times10^{-18}$ & $0$ & $0$ \\
 \quad same, ridge $10^{-5}$ & $7.2\times10^{3}$ & $239$ & $4\times10^{-16}$ & $4\times10^{-18}$ & $0$ & $7\times10^{-21}$ \\
-\quad $130/30$ book (Section~\ref{sec:worked}) & $1.1\times10^{5}$ & $737$ & $4\times10^{-14}$ & $5\times10^{-16}$ & $0$ & $1\times10^{-14}$ \\
+\quad $130/30$ book (Section~\ref{sec:worked}) & $1.1\times10^{5}$ & $737$ & $4\times10^{-14}$ & $6\times10^{-16}$ & $0$ & $1\times10^{-14}$ \\
 Factor market, $320$ assets & $1.3\times10^{3}$ & $965$ & $3\times10^{-14}$ & $9\times10^{-15}$ & $0$ & $0$ \\
-Factor market, $2560$ assets & $9.6\times10^{3}$ & $7679$ & $9\times10^{-14}$ & $3\times10^{-14}$ & $2\times10^{-16}$ & $7\times10^{-20}$ \\
+Factor market, $2560$ assets & $9.6\times10^{3}$ & $7679$ & $9\times10^{-14}$ & $3\times10^{-14}$ & $2\times10^{-16}$ & $6\times10^{-20}$ \\
 \quad dense backend & $9.6\times10^{3}$ & $7679$ & $1\times10^{-13}$ & $2\times10^{-14}$ & $1\times10^{-16}$ & $1\times10^{-25}$ \\
 $30$ assets: & & & & & & \\
-\quad neutrality row & $8.3\times10^{1}$ & $98$ & $5\times10^{-14}$ & $1\times10^{-15}$ & $0$ & $2\times10^{-15}$ \\
+\quad neutrality row & $8.3\times10^{1}$ & $98$ & $4\times10^{-14}$ & $1\times10^{-15}$ & $0$ & $0$ \\
 \quad sector caps & $8.3\times10^{1}$ & $89$ & $4\times10^{-15}$ & $2\times10^{-15}$ & $0$ & $1\times10^{-15}$ \\
-\quad $130/30$ cap & $8.3\times10^{1}$ & $119$ & $4\times10^{-15}$ & $9\times10^{-16}$ & $3\times10^{-16}$ & $4\times10^{-15}$ \\
+\quad $130/30$ cap & $8.3\times10^{1}$ & $119$ & $4\times10^{-15}$ & $8\times10^{-16}$ & $3\times10^{-16}$ & $4\times10^{-15}$ \\
 \hline
 \end{tabular}
 \caption{Largest KKT residual of each condition (primal feasibility, stationarity,
@@ -97,18 +101,19 @@ of $O(n_\F^3)$ each, $O(n^4)$ operations, while the factor backend's per-step co
 $O(n_\F K^2 + nK)$, so $O(n^2 K^2)$ in total. The measured growth is slower than both
 counts (Figure~\ref{fig:scaling}): at small $n$ a step's fixed overhead hides the solve,
 and the two backends are at parity up to $n\approx 80$. Beyond that the factor backend
-pulls away, to $35\times$ at $n=2560$, where it traces the $2561$ turning points in
-$1.2$~s against $41$~s. The ratio depends on the BLAS: with \pkg{NumPy}'s bundled
-OpenBLAS on Linux it is about $170\times$ (\target{blas}), since the dense solves gain far
+pulls away, to $29\times$ at $n=2560$, where it traces the $2561$ turning points in
+$1.4$~s against $41$~s. The ratio depends on the BLAS: with \pkg{NumPy}'s bundled
+OpenBLAS on Linux it is about $140\times$ (\target{blas}), since the dense solves gain far
 more from Apple's Accelerate than the factor backend's small ones. This market is the
 favourable case, since every asset is free at some point. On the rank-$20$ factor model of
 the S\&P~500 (Section~\ref{sec:empirical}), with at most $55$ of $494$ assets free, the
-gain is $1.5\times$, and on its $130/30$ book, where per-step overhead rather than the solve
+gain is $1.4\times$, and on its $130/30$ book, where per-step overhead rather than the solve
 dominates, the two backends are close.
 
 The factor backend also never holds an $n\times n$ matrix. At $n=2560$ the trace's
 working memory, the \code{tracemalloc} peak less what the finished trace retains, is
-under $1$~MiB against $100$~MiB for the dense backend. The stored frontier, $n$ weights per
+about $2$~MiB against $100$~MiB for the dense backend; most of it is the optimality
+check that ends every trace, which tests its points in blocks of bounded size. The stored frontier, $n$ weights per
 turning point, is $O(n^2)$ for either backend.
 
 \begin{figure}[t]
@@ -135,11 +140,11 @@ minimum-variance endpoint, so its time covers the path following alone.}
  & \multicolumn{3}{c}{\pkg{cvxcla}} & & \multicolumn{3}{c}{grid of $100$, factor form} \\
 Problem & dense & increm. & factor & \pkg{qpOASES} & \pkg{OSQP} & \pkg{Clarabel} & $14$ proc. \\
 \hline
-$n=320$ & $0.11$ & $0.067$ & $0.063$ & $0.17$ & $0.85$ & $0.19$ & -- \\
-$n=640$ & $0.54$ & $0.20$ & $0.15$ & $1.7$ & $4.1$ & $0.42$ & -- \\
-$n=1280$ & $4.5$ & $0.91$ & $0.41$ & $15$ & $4.2$ & $0.94$ & -- \\
-$n=2560$ & $41$ & $6.9$ & $1.2$ & $363$ & $19$ & $1.9$ & $0.20$ \\
-S\&P 500, rank $20$ & $0.025$ & -- & $0.016$ & -- & $1.6$ & $0.41$ & $0.057$ \\
+$n=320$ & $0.12$ & $0.075$ & $0.071$ & $0.17$ & $0.81$ & $0.18$ & -- \\
+$n=640$ & $0.56$ & $0.28$ & $0.18$ & $1.6$ & $4.0$ & $0.41$ & -- \\
+$n=1280$ & $4.5$ & $1.0$ & $0.48$ & $15$ & $4.2$ & $0.94$ & -- \\
+$n=2560$ & $41$ & $7.2$ & $1.4$ & $338$ & $18$ & $1.8$ & $0.22$ \\
+S\&P 500, rank $20$ & $0.029$ & -- & $0.021$ & -- & $1.7$ & $0.42$ & $0.057$ \\
 \hline
 \end{tabular}
 \caption{Time to the frontier in seconds. The synthetic markets are the $K=10$ factor
@@ -160,7 +165,7 @@ To separate the structured solve from the dense linear algebra, we set
 but maintains $\Sig_{\F\F}\inv$ by rank-one updates and reports the same turning points.
 A trace is then $O(n^3)$, and the incremental backend is up to $6\times$ faster than the
 dense one (Table~\ref{tab:timings}): block elimination is not the fastest dense strategy.
-The factor backend is still $6\times$ faster than the incremental one at $n=2560$, so the
+The factor backend is still $5\times$ faster than the incremental one at $n=2560$, so the
 speed comes from the structured solve. Updating the Woodbury
 capacitance $W$ incrementally would add little at $K=10$, where the $O(n)$ work of each
 step (event scan, products with $\Sig$, bookkeeping) dominates, and matters only at
@@ -205,18 +210,18 @@ point is compared with the exact frontier at the same $\lambda$, in its weights 
 what a user reads off it, its expected return and its variance.
 
 In this form the warm-started \pkg{OSQP} grid is accurate to about $10^{-8}$ but costs
-$10\times$ to $28\times$ the factor trace beyond $n=160$, with an iteration count that
+$9\times$ to $23\times$ the factor trace beyond $n=160$, with an iteration count that
 varies irregularly with $n$. The interior-point solver \pkg{Clarabel} \citep{goulart2024}
-needs about ten iterations per point at every size and is faster, $1.6\times$ the factor
+needs about ten iterations per point at every size and is faster, $1.3\times$ the factor
 trace at $n=2560$, but only as accurate as its tolerance: at the default settings the
 variance read off a grid portfolio is off in the third digit, and tightening the
 tolerances costs little time but does not reach round-off. On the S\&P~500, with few
-assets free at once, the trace is far cheaper: the \pkg{Clarabel} grid takes $25\times$ as
-long and the \pkg{OSQP} grid $100\times$ (\target{osqp}).
+assets free at once, the trace is far cheaper: the \pkg{Clarabel} grid takes $20\times$ as
+long and the \pkg{OSQP} grid $80\times$ (\target{osqp}).
 
 A grid parallelizes, the trace does not. Split over $14$ processes
 (\target{parallel-grid}), the \pkg{Clarabel} grid beats the factor trace at $n=2560$ and
-still takes more than three times as long on the S\&P~500. For a single risk target a
+still takes more than twice as long on the S\&P~500. For a single risk target a
 general solver is the natural choice. For the whole frontier, \pkg{cvxcla} returns it
 complete and exact to round-off at about the cost of a serial grid where the free set is
 large and at a fraction of it where the free set is small; a parallel grid on a large free
@@ -250,7 +255,7 @@ For speed we compare like with like, both codes on the dense $\Sig$, with the ca
 the times of \pkg{qpOASES} include \pkg{CasADi}'s interface. On small problems
 \pkg{qpOASES} is faster, by a factor of several up to $n=80$, where \pkg{cvxcla}'s Python
 per-step overhead dominates; the two meet near $n=200$, and at $n=2560$ \pkg{qpOASES}
-takes $9\times$ as long as the dense backend (Table~\ref{tab:timings}).
+takes $8\times$ as long as the dense backend (Table~\ref{tab:timings}).
 
 \subsection[Empirical example: the SP 500 frontier]{Empirical example: the S\&P 500 frontier}
 \label{sec:empirical}
@@ -266,10 +271,10 @@ split- and dividend-adjusted closes from \pkg{yfinance}, drops names missing mor
 $5\%$ of the trading days, and forward-fills short gaps. The universe is the index at the end of the window, with survivorship bias, so we use it
 only as a realistic covariance; it says nothing about investment performance. From the
 full-history sample moments (condition number $\approx 1.1\times 10^{5}$) the CLA
-traces the long-only frontier, $96$ turning points, in about $25$~ms
+traces the long-only frontier, $96$ turning points, in about $30$~ms
 (\target{real-frontier}). Its free set is small, at most $55$ of the $494$ assets, so each
 dense step is cheap, and a rank-$20$ factor approximation traces a near-identical frontier
-in $16$~ms, against $25$~ms for the dense backend on the same rank-$20$ matrix.
+in $21$~ms, against $29$~ms for the dense backend on the same rank-$20$ matrix.
 \pkg{cvxcla} controls only the computational error: an exact frontier of a noisy
 estimate is still noisy, and which estimate to trace is a statistical choice outside
 the package.
@@ -283,7 +288,7 @@ accepts box bounds and an implied budget on a dense covariance, so
 \target{existing-cla} runs it, as shipped, against \pkg{cvxcla}'s dense backend on the
 long-only problems of this paper: the S\&P~500 problems of Sections~\ref{sec:exactness}
 and~\ref{sec:empirical} and the factor markets of Figure~\ref{fig:scaling} up to $n=320$
-(Table~\ref{tab:existing}). \pkg{PyPortfolioOpt} is about $3\times$ slower at $n=20$ and
+(Table~\ref{tab:existing}). \pkg{PyPortfolioOpt} is about $2\times$ slower at $n=20$ and
 over $100\times$ at $n=320$ and on the $494$-asset S\&P~500, and the gap grows with $n$.
 On four of the seven problems its frontier misses turning points of \pkg{cvxcla}'s, by
 up to $6.5\times10^{-3}$ in a weight; every portfolio it returns lies on
@@ -307,13 +312,13 @@ same scope, is not timed.
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Problem & points & ms & points & ms & missed \\
 \midrule
-S\&P 500, $n=40$ & 28 & 4.2 & 26 & 32 & $1.1\times10^{-3}$ \\
-S\&P 500, $n=494$ & 95 & 27 & 82 & 6104 & $2.5\times10^{-3}$ \\
-factor, $n=20$ & 20 & 2.8 & 18 & 8.1 & $6.5\times10^{-3}$ \\
-factor, $n=40$ & 41 & 6.8 & 41 & 42 & -- \\
-factor, $n=80$ & 80 & 13 & 80 & 206 & -- \\
-factor, $n=160$ & 158 & 32 & 157 & 1456 & $7.6\times10^{-5}$ \\
-factor, $n=320$ & 322 & 108 & 322 & 15369 & -- \\
+S\&P 500, $n=40$ & 28 & 5.3 & 26 & 33 & $1.1\times10^{-3}$ \\
+S\&P 500, $n=494$ & 95 & 30 & 82 & 6904 & $2.5\times10^{-3}$ \\
+factor, $n=20$ & 20 & 3.8 & 18 & 8.1 & $6.5\times10^{-3}$ \\
+factor, $n=40$ & 41 & 7.7 & 41 & 41 & -- \\
+factor, $n=80$ & 80 & 15 & 80 & 210 & -- \\
+factor, $n=160$ & 158 & 36 & 157 & 1460 & $7.6\times10^{-5}$ \\
+factor, $n=320$ & 322 & 114 & 322 & 15877 & -- \\
 \bottomrule
 \end{tabular}
 \caption{\pkg{PyPortfolioOpt}'s CLA against \pkg{cvxcla}'s dense backend: distinct

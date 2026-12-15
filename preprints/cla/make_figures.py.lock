@@ -17,7 +17,7 @@ resolution-markers = [
 requirements = [
     { name = "casadi", specifier = "==3.8.1" },
     { name = "clarabel", specifier = "==0.11.1" },
-    { name = "cvxcla", specifier = "==3.0.1" },
+    { name = "cvxcla", specifier = "==3.1.1" },
     { name = "highspy", specifier = "==1.16.1" },
     { name = "matplotlib", specifier = "==3.11.0" },
     { name = "numpy", specifier = "==2.4.6" },
@@ -368,15 +368,15 @@ wheels = [
 
 [[package]]
 name = "cvxcla"
-version = "3.0.1"
+version = "3.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "highspy" },
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2c/3d/52e1a5c417317f355248f8634069ba3bfdc57e1bae46d4943830bf117bda/cvxcla-3.0.1.tar.gz", hash = "sha256:9887f82d3767948c7176cf9e30c7215815c09f18861712e82155762c96313aa8", size = 393182, upload-time = "2026-12-12T13:29:45.687Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/07/c4/65a7637211fcbd26ee03d013565185ad1ec7a44a36cc97b48cdc3da61c2b/cvxcla-3.1.1.tar.gz", hash = "sha256:7968526bd90deb0f948011258652d7d9ebb84c356bd98b6c818428ae6866a3bd", size = 413068, upload-time = "2026-12-15T05:02:34.62Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/45/eb7665add11e789298cabe2dbeda94174b074624ec62b20faacb29b8743e/cvxcla-3.0.1-py3-none-any.whl", hash = "sha256:3994e55993ffa07e92e057c7c92b932e1cec8a3b7d1437dc3ba9b104336da996", size = 147219, upload-time = "2026-12-12T13:29:44.294Z" },
+    { url = "https://files.pythonhosted.org/packages/08/77/029fdd72e3f762db96030db0bdd3d06f678b8b0bb029b2bfc1c738dea24f/cvxcla-3.1.1-py3-none-any.whl", hash = "sha256:d61b0d89ef1b202ca049539681669aad70412e92e41948549f6a8885c69bc51b", size = 155240, upload-time = "2026-12-15T05:02:33.213Z" },
 ]
 
 [[package]]

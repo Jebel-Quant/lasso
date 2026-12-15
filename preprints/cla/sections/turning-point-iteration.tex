@@ -143,10 +143,14 @@ so the frontier has finitely many turning points whether or not the constraints 
 independent. And an iteration cap of $100(n+p+1)$ stops every trace. A walk in which
 every coordinate changes status once takes $n+p+1$ steps, and the cap allows a hundred
 times that; a trace that reaches it raises an error and never returns a partial
-frontier. Under the gross-exposure lift $n$ counts the legs and $p$ includes the cap
+frontier. Since release~3.1.0 the walk also records the partitions it visits at each
+$\lambda$. As $\lambda$ never increases, a cycle can only revisit a partition at one
+$\lambda$, through steps of zero length, and the first such revisit stops the trace with
+a \code{CycleError}, long before the cap. Under the gross-exposure lift $n$ counts the legs and $p$ includes the cap
 row. No trace in Appendix~\ref{sec:degeneracy} used more than $1.5\%$ of it.
 Outside the hypotheses, then, what is left unproved is only that the walk leaves every
-tie without revisiting a partition.
+tie without revisiting a partition; where it does not, the trace stops with an error
+rather than returning a frontier.
 
 \begin{table}[t]
 \centering
@@ -173,8 +177,8 @@ Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singu
 \caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
 turning point: Proposition~\ref{prop:termination} covers the walk that follows it.
 ``Finite frontier'' is the finite number of
-turning points; ``cap'' is the iteration cap, which stops every trace with an error
-rather than a partial frontier. A partition with dependent active rows is refused
+turning points; ``cap'' is the iteration cap and the check for a revisited partition, which stop a
+trace with an error rather than a partial frontier. A partition with dependent active rows is refused
 (Section~\ref{sec:ineq}).}
 \label{tab:coverage}
 \end{table}
@@ -184,7 +188,9 @@ The tie window and the slope floor are meant to make the computed signs agree wi
 the exact ones; that is not proved either. At run time every turning point is validated
 against the bounds, $A w = b$ and $G w \le h$ before it is accepted, and the KKT
 certificate of Section~\ref{sec:exactness} checks the traces of Table~\ref{tab:kkt}
-and Appendix~\ref{sec:degeneracy} for optimality.
+and Appendix~\ref{sec:degeneracy} for optimality. Since release~3.1.0 every trace also
+ends with that certificate at the midpoint of each segment, and a trace that fails it is
+refused (Section~\ref{sec:exactness}).
 Appendix~\ref{sec:degeneracy} lists which test families satisfy the hypotheses.
 
 \subsection{Gross-exposure caps}

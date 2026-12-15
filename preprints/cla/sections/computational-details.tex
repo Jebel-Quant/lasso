@@ -1,7 +1,7 @@
 \section*{Computational details}
 \addcontentsline{toc}{section}{Computational details}
 
-This paper describes \pkg{cvxcla}~3.0.1 \citep{cvxcla}, and every result in it was
+This paper describes \pkg{cvxcla}~3.1.1 \citep{cvxcla}, and every result in it was
 computed with that release and \pkg{highspy}~1.16.1, on Python~3.12.13 and an Apple
 M4 Pro (14 cores, 48~GB of memory) running macOS~26.6.2, with \pkg{NumPy}~2.4.6 and
 \pkg{SciPy}~1.17.1 linked against Apple's Accelerate BLAS. The
@@ -12,14 +12,14 @@ read with \pkg{pandas}~3.0.3 and \pkg{pyarrow}~24.0.0.
 
 \paragraph{Software availability.}
 \pkg{cvxcla} is released under the MIT license on PyPI,
-\url{https://pypi.org/project/cvxcla/}. Release~3.0.1 is
-archived on Zenodo \citep{cvxcla} under \doi{10.5281/zenodo.25125575}, and every release
+\url{https://pypi.org/project/cvxcla/}. Release~3.1.1 is
+archived on Zenodo \citep{cvxcla} under \doi{10.5281/zenodo.25222639}, and every release
 under \doi{10.5281/zenodo.22209208}; the source is developed at
 \url{https://github.com/cvxgrp/cvxcla}, and every source link to the package in this
-paper points to the release tag \code{v3.0.1}. It requires only \pkg{NumPy} and
+paper points to the release tag \code{v3.1.1}. It requires only \pkg{NumPy} and
 \pkg{highspy}; \pkg{SciPy} is optional. The package declares only lower bounds on its
 dependencies, and its continuous integration also tests them at those bounds; the
-experiment script pins the exact versions above. The test suite, some $900$ unit and
+experiment script pins the exact versions above. The test suite, some $1{,}000$ unit and
 property-based tests (the latter with \pkg{Hypothesis}), enforces full line coverage of
 the library.
 
@@ -64,5 +64,5 @@ Appendix~\ref{sec:details} find the same turning points; the worst KKT residual 
 $3.5\times10^{-13}$ against $1.1\times10^{-13}$, and only round-off-level counts move,
 such as which zero-length segments of the $130/30$ trace occur and how often the
 projection of Appendix~\ref{sec:degeneracy} fires. In the same container the step
-\code{blas} times the $n=2560$ traces of Section~\ref{sec:scaling} (dense $260$~s,
-factor $1.5$~s); these are the only timings not taken on macOS.
+\code{blas} times the $n=2560$ traces of Section~\ref{sec:scaling} (dense $272$~s,
+factor $1.9$~s); these are the only timings not taken on macOS.

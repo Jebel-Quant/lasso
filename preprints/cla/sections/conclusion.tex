@@ -7,14 +7,14 @@ operator protocol, under box bounds, general linear constraints and a gross-expo
 cap, with a provably finite tie-break under standard nondegeneracy assumptions and an
 independent KKT certificate that checks the result. A structured backend pays where the
 free set is large: in the most favourable case, a factor market of $2560$ assets that
-all become free, the factor backend is about $35$ times faster than the dense one
+all become free, the factor backend is about $29$ times faster than the dense one
 (Table~\ref{tab:timings}); on the S\&P~500, where few assets are free at once, the gain
 is small, but the exact trace is far cheaper than a grid from a general solver.
 
 Two limitations remain. Below about $200$ assets the per-step overhead of
-Python dominates, about $0.13$ to $0.15$~ms per turning point ($20$ to $80$ assets), and
+Python dominates, about $0.2$~ms per turning point ($20$ to $80$ assets), and
 \pkg{qpOASES}, which follows the same path, is faster. A whole frontier there still
-takes under $35$~ms ($n=160$), so the overhead matters only when many frontiers are
+takes under $40$~ms ($n=160$), so the overhead matters only when many frontiers are
 traced in a loop; a compiled event scan would remove most of it. And a change in $\mu$
 or $\Sig$ needs a full new trace, with no warm start from the old one. Warm starting,
 which would serve resampling and rolling estimation, is future work: it needs a test
