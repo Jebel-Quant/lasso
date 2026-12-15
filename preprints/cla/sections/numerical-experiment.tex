@@ -114,10 +114,12 @@ OpenBLAS on Linux it is about $140\times$ (\target{blas}), since the dense solve
 more from Apple's Accelerate than the factor backend's small ones. This market is the
 favourable case, since every asset is free at some point. On the rank-$20$ factor model of
 the S\&P~500 (Section~\ref{sec:empirical}), with at most $55$ of $494$ assets free, the
-gain is $1.4\times$, and on its $130/30$ book, where per-step overhead rather than the solve
+gain is $1.4\times$ over the dense backend and $1.3\times$ over the incremental one, and on its $130/30$ book, where per-step overhead rather than the solve
 dominates, the two backends are close.
 
-The factor backend also never holds an $n\times n$ matrix. At $n=2560$ the trace's
+The factor backend also never holds an $n\times n$ matrix here; only the singularity
+guard's fallback, which these markets never reach, would form one of the size of the free
+set (Appendix~\ref{sec:degeneracy}). At $n=2560$ the trace's
 working memory, the \code{tracemalloc} peak less what the finished trace retains, is
 about $2$~MiB against $100$~MiB for the dense backend; most of it is the optimality
 check that ends every trace, which tests its points in blocks of bounded size. The stored frontier, $n$ weights per
@@ -218,16 +220,12 @@ $8\%$, the incremental backend at $n=640$ ($16\%$) excepted.}
 \subsection{Where the speed comes from}
 \label{sec:baseline}
 
-To separate the structured solve from the dense linear algebra, we set
-\pkg{cvxcla}'s own dense backend against its opt-in incremental one, \code{IncrementalDenseCovariance} (Section~\ref{sec:incremental}), which runs the same loop
-but maintains $\Sig_{\F\F}\inv$ by rank-one updates and reports the same turning points.
-A trace is then $O(n^3)$, and the incremental backend is up to $6\times$ faster than the
-dense one (Table~\ref{tab:timings}): block elimination is not the fastest dense strategy.
-The factor backend is still $5\times$ faster than the incremental one at $n=2560$, so the
-speed comes from the structured solve. Updating the Woodbury
-capacitance $W$ incrementally would add little at $K=10$, where the $O(n)$ work of each
-step (event scan, products with $\Sig$, bookkeeping) dominates, and matters only at
-large $K$, where the dense backend is already faster (Section~\ref{sec:rankscaling}).
+The incremental dense backend (Section~\ref{sec:incremental}) runs the same loop with
+rank-one updates of $\Sig_{\F\F}\inv$, an $O(n^3)$ trace up to $6\times$ faster than
+the dense one (Table~\ref{tab:timings}). The factor backend is still $5\times$ faster
+than it at $n=2560$, so the speed comes from the structured solve, not from block
+elimination. An incremental Woodbury update would add little at $K=10$, where each step's
+$O(n)$ work dominates.
 
 \subsection{Runtime versus factor rank}
 \label{sec:rankscaling}
@@ -286,7 +284,7 @@ from $n=320$ to $2560$, against hundreds to thousands for \pkg{OSQP}. Its soluti
 active-set solutions, within $2\times10^{-9}$ of the exact frontier. It is the closest a
 grid comes to the trace. Up to $n=160$, where \pkg{cvxcla}'s per-step overhead in Python
 dominates, it is faster than the dense trace; beyond, it is slower, $1.6\times$ the dense
-trace at $n=320$ and $2.4\times$ at $n=2560$, and $63\times$ the factor trace there, since
+trace at $n=320$ and $2.2\times$ at $n=2560$, and $64\times$ the factor trace there, since
 it has no use for the factor structure; on the S\&P~500 it takes $29\times$ as long as the
 factor trace (\target{osqp}).
 

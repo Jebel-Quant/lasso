@@ -193,7 +193,7 @@ optima & as above \\
 Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
 semidefinite & finite frontier; cap \\
 Singular $\Sig$, solved on the null space (Appendix~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
-Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost; cap at ties \\
+Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost if every tie is left; cap at ties \\
 \bottomrule
 \end{tabular}
 \caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
@@ -247,19 +247,18 @@ exact arithmetic,
 (i) no asset ever has both legs off their lower bound, so every free block is positive
 definite;
 (ii) whenever a dropped event would fire, an event that is not dropped fires at the same
-$\lambda$;
+$\lambda$; and, if the walk leaves every tie after finitely many steps,
 (iii) every segment of positive length is optimal for the lifted problem, its image under
 $P$ is the frontier of \eqref{eq:qp} under the cap, and every turning point of that
 frontier is a turning point of the trace; and
-(iv) if the walk leaves every tie after finitely many steps, it reaches $\lambda = 0$
-after finitely many turning points.
+(iv) the walk reaches $\lambda = 0$ after finitely many turning points.
 \end{proposition}
 
 Appendix~\ref{sec:liftproof} gives the proof. It shows that the multiplier of an idle
 leg is $2\eta + \pi$, where $\eta$ is the cap's multiplier and $\pi$ that of the other
 leg's upper bound. That sum can reach zero only where $\eta$ or $\pi$ does, so the idle
-leg's event is always tied with the release of the cap or of the other leg. What (iv)
-leaves open is the same as for Proposition~\ref{prop:termination} outside its
+leg's event is always tied with the release of the cap or of the other leg. What (iii) and
+(iv) assume is the same as for Proposition~\ref{prop:termination} outside its
 hypotheses: that the walk leaves every tie without revisiting a partition. Here the
 iteration cap covers it (Table~\ref{tab:coverage}). Appendix~\ref{sec:liftdetail}
 treats two edge cases of the first vertex.
