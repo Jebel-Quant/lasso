@@ -143,8 +143,7 @@ so the frontier has finitely many turning points whether or not the constraints 
 independent. And an iteration cap of $100(n+p+1)$ stops every trace. A walk in which
 every coordinate changes status once takes $n+p+1$ steps, and the cap allows a hundred
 times that; a trace that reaches it raises an error and never returns a partial
-frontier. Since release~3.1.0 the walk also records the partitions it visits at each
-$\lambda$. As $\lambda$ never increases, a cycle can only revisit a partition at one
+frontier. The walk also records the partitions it visits at each $\lambda$. As $\lambda$ never increases, a cycle can only revisit a partition at one
 $\lambda$, through steps of zero length, and the first such revisit stops the trace with
 a \code{CycleError}, long before the cap. Under the gross-exposure lift $n$ counts the legs and $p$ includes the cap
 row. No trace in Appendix~\ref{sec:degeneracy} used more than $1.5\%$ of it.
@@ -188,8 +187,8 @@ The tie window and the slope floor are meant to make the computed signs agree wi
 the exact ones; that is not proved either. At run time every turning point is validated
 against the bounds, $A w = b$ and $G w \le h$ before it is accepted, and the KKT
 certificate of Section~\ref{sec:exactness} checks the traces of Table~\ref{tab:kkt}
-and Appendix~\ref{sec:degeneracy} for optimality. Since release~3.1.0 every trace also
-ends with that certificate at the midpoint of each segment, and a trace that fails it is
+and Appendix~\ref{sec:degeneracy} for optimality. Every trace also ends with that
+certificate at the midpoint of each segment, and a trace that fails it is
 refused (Section~\ref{sec:exactness}).
 Appendix~\ref{sec:degeneracy} lists which test families satisfy the hypotheses.
 

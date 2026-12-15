@@ -40,7 +40,10 @@ Along the walk the events place blocked weights exactly on their bounds, so it p
 part there. The default, $10^{-5}$, is loose because at a linear-programming first vertex
 \pkg{HiGHS} meets its constraints only to its own feasibility tolerance, $10^{-7}$ by
 default, so \code{tol} must stay well above that; the projection itself stops at
-$10^{-12}$, so the tolerance is a ceiling, not the accuracy of the turning points. From $10^{-3}$ to $10^{-10}$ it leaves bit for bit unchanged the four traces
+$10^{-12}$, so the tolerance is a ceiling, not the accuracy of the turning points.
+
+\paragraph{Sensitivity to the tolerance.}
+From $10^{-3}$ to $10^{-10}$ \code{tol} leaves bit for bit unchanged the four traces
 above, the three constrained frontiers of Section~\ref{sec:exactness} (whose first
 vertex is a linear program for the neutrality row, and whose $130/30$ book is
 validated through the lift), and three tied-means problems with $20$, $60$ and $120$

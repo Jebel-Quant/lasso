@@ -201,22 +201,23 @@ materials and is also in the package documentation
 \codefile{block_diagonal}
 \end{codeblock}
 
-\code{CLA} runs on it unchanged: on four groups of five assets it traces the same $19$
-turning points as the dense matrix. The package's test suite,
+A sparse matrix with a sparse Cholesky factor, a Kronecker product, or a matrix-free
+operator with an iterative \code{solve\_free} fit the same five members. The frontier is
+exact to the accuracy of \code{solve\_free}; an approximate solver traces the frontier of
+the matrix it effectively applies.
+
+\paragraph{Checking a backend.}
+\code{CLA} runs on the block-diagonal backend unchanged: on four groups of five assets it
+traces the same $19$ turning points as the dense matrix. The package's test suite,
 \srcfile{tests/test_custom_backend.py}{tests/test\_custom\_backend.py}, checks the same
 with general constraints and with a gross-exposure cap, which goes through
-\code{block\_matvec}.
-The frontier is exact to the accuracy of \code{solve\_free}; an approximate solver
-traces the frontier of the matrix it effectively applies. The package checks each
-turning point for feasibility, and each trace for optimality against the backend it was
-given (Section~\ref{sec:exactness}); optimality against the intended $\Sig$ is what the
-KKT certificate tests when it is given an explicit dense matrix. Since release~3.0.0 the package
-ships it as \code{cvxcla.certify}
+\code{block\_matvec}. The package checks each turning point for feasibility, and each
+trace for optimality against the backend it was given (Section~\ref{sec:exactness});
+optimality against the intended $\Sig$ is what the KKT certificate tests when it is given
+an explicit dense matrix. The package ships it as \code{cvxcla.certify}
 (\srcfile{src/cvxcla/certificate.py}{certificate.py}): it applies to any trace, takes
 $\Sig$ only through products, so it runs on any backend, and given an explicit dense
 matrix it checks the backend as well as the trace; it needs a linear program at
 vertices whose multipliers are not determined. The numbers reported in this paper come
 from the replication script's own implementation (\code{\_kkt\_check} in
-\code{make\_figures.py}), written independently of the package. A sparse matrix
-with a sparse Cholesky factor, a Kronecker product, or a matrix-free operator with an
-iterative \code{solve\_free} fit the same five members.
+\code{make\_figures.py}), written independently of the package.
