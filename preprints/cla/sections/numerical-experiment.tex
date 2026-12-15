@@ -7,13 +7,8 @@ solve rather than from bookkeeping (Sections~\ref{sec:scaling}--\ref{sec:ranksca
 how it compares with the alternatives, a QP swept over a grid and a parametric QP solver
 (Sections~\ref{sec:clarabel} and~\ref{sec:qpoases}). A real S\&P 500 frontier closes the section
 (Section~\ref{sec:empirical}); further checks are in Appendices~\ref{sec:details} and~\ref{sec:degeneracy}.
-Table~\ref{tab:timings} collects the timings. Each is a median of repeated runs in a fresh
-interpreter on the machine of Computational details, with each method's default
-threading; restricting \pkg{cvxcla} to one BLAS thread leaves the comparisons with the
-single-threaded solvers unchanged (\target{threads}). A second complete run, with
-release~3.1.0, whose loop is the same, agrees to within $5\%$ at $n \ge 320$, except for
-one incremental-backend time ($22\%$), so the ratios below are indicative to that extent;
-the replication materials give the spread of every timing.
+Table~\ref{tab:timings} collects the timings, each a median of repeated runs in a fresh
+interpreter; Computational details says how they were taken and how far they vary.
 
 \subsection{Correctness: a reference solver and a KKT certificate}
 \label{sec:exactness}
@@ -134,8 +129,7 @@ same share ($2\%$) of the mean variance as on the S\&P~500 (Table~\ref{tab:large
 \target{large-scale}). On the market above, where every asset turns free, a trace has
 about $n$ turning points of $n$ weights each, so the stored frontier, $9n^2$ bytes with
 the free masks, is what limits it: $21$~GiB at $n = 5\times10^4$, and $84$~GiB at $10^5$,
-more than the machine holds, so that size is not run. (The peak resident memory stays
-below the stored frontier because the operating system compresses pages not in use.)
+more than the machine holds, so that size is not run.
 Time is not the limit: the factor backend takes $411$~s at $n = 5\times 10^4$, $8$~ms a
 step, about half of it in the KKT solves, and the rest split between the event scan, the
 closing optimality check and the per-step bookkeeping in Python; the Gram backend, whose
@@ -213,9 +207,7 @@ same path, and a grid $100$ portfolios: \pkg{DAQP} on the dense $\Sig$, warm-sta
 point to point (Section~\ref{sec:clarabel}), the others on the factor form; the last
 column is the \pkg{Clarabel} grid split over $14$ processes. Produced by \target{scaling},
 \target{osqp}, \target{real-frontier} and \target{parallel-grid}; the \pkg{DAQP} column and
-the incremental S\&P~500 entry come from a later rerun of \target{scaling} and
-\target{osqp} on the same machine, whose other times agree with the full run to within
-$8\%$, the incremental backend at $n=640$ ($16\%$) excepted.}
+the incremental S\&P~500 entry come from a later rerun (Computational details).}
 \label{tab:timings}
 \end{table}
 
