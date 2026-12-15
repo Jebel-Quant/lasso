@@ -459,3 +459,28 @@ annualised vol range    : [0.103, 0.865]
 max Sharpe (annualised) : 2.672
 short window W=120     : rank(S)=119 < N=494, traced: 117 turning points
 [ok] real-frontier
+
+# make_figures.py large-scale, run alone on the same machine (2026-12-15)
+=== large-scale  ->  Section 7.2: the operator backends at n = 10^4 to 10^5 ===
+physical memory 48 GiB; a dense covariance at n = 100000 needs 75 GiB
+market       backend       n  points  max|F|      time    kkt events  feas   opt  rest   frontier      peak
+all-free     factor    10000   10003   10000     20.6s    40%     9%    2%   31%   18%     0.84Gi    0.94Gi
+all-free     factor    20000   20005   20000     67.4s    49%    13%    2%   15%   21%     3.35Gi    3.19Gi
+all-free     factor    50000   50001   50000    411.3s    51%    15%    1%   12%   21%    20.96Gi   10.44Gi
+all-free     factor   100000  not run: about 100002 turning points would hold 84 GiB, more than half the memory
+market       backend       n  points  max|F|      time    kkt events  feas   opt  rest   frontier      peak
+all-free     gram      10000   10021   10000     52.1s    65%     4%    1%   19%   11%     0.84Gi    2.10Gi
+all-free     gram      20000   20027   20000    197.7s    75%     5%    1%    8%   12%     3.36Gi    6.05Gi
+all-free     gram      50000   50023   50000   1161.5s    75%     6%    0%    8%   11%    20.96Gi   13.09Gi
+all-free     gram     100000  not run: about 100002 turning points would hold 84 GiB, more than half the memory
+market       backend       n  points  max|F|      time    kkt events  feas   opt  rest   frontier      peak
+concentrated factor    10000     263     143      0.4s    19%     7%    3%   46%   25%     0.02Gi    0.13Gi
+concentrated factor    20000     345     187      0.7s    25%    10%    2%   29%   34%     0.06Gi    0.19Gi
+concentrated factor    50000     528     301      2.5s    24%    11%    3%   26%   36%     0.22Gi    0.42Gi
+concentrated factor   100000     770     437      6.9s    25%    12%    2%   24%   36%     0.65Gi    0.93Gi
+market       backend       n  points  max|F|      time    kkt events  feas   opt  rest   frontier      peak
+concentrated gram      10000     181      66      0.5s    24%     4%    3%   43%   26%     0.02Gi    0.20Gi
+concentrated gram      20000     196      67      0.9s    36%     5%    2%   25%   33%     0.03Gi    0.30Gi
+concentrated gram      50000     224      83      2.3s    36%     5%    1%   24%   34%     0.09Gi    0.64Gi
+concentrated gram     100000     295      89      5.9s    37%     5%    2%   23%   34%     0.25Gi    1.28Gi
+[ok] large-scale

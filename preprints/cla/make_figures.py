@@ -32,7 +32,7 @@ single-thread timings (``threads``), the KKT certificate of the largest traces, 
 
     uv run make_figures.py            # choose interactively
     uv run make_figures.py all         # every figure + every check
-    uv run make_figures.py all --quick # skip the four slow steps
+    uv run make_figures.py all --quick # skip the five slow steps
     uv run make_figures.py frontier    # just one figure
 
 Targets (artefact in parentheses; sections, figures and tables are the paper's):
@@ -73,8 +73,10 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     process pool, against the serial grid and the factor trace (no figure).
   * ``blas``            -- Section 7.2: the n=2560 dense and factor traces, with the BLAS
     they ran on; run under Linux for the OpenBLAS comparison (no figure).  SLOW.
+  * ``large-scale``     -- Section 7.2: the factor and Gram backends at n = 10^4 to 10^5,
+    with where the time and memory go (no figure).  SLOW: about half an hour.
   * ``figures``         -- all five figures.
-  * ``checks``          -- all sixteen numerical checks.
+  * ``checks``          -- all seventeen numerical checks.
   * ``all``             -- every figure and every check.
 
 Beyond ``cvxcla`` itself the steps need a few third-party packages: ``matplotlib`` (all
@@ -86,7 +88,7 @@ script's inline (PEP 723) metadata, so ``uv run`` provisions them automatically.
 whose optional dependency is missing, or which raises, is reported and skipped rather
 than aborting the whole run.
 
-Pass ``--quick`` to ``all``/``figures``/``checks`` to skip the four slow steps
+Pass ``--quick`` to ``all``/``figures``/``checks`` to skip the five slow steps
 (``scaling``, ``rank-scaling``, ``threads`` and ``blas``); selecting one explicitly always runs it.
 """
 
@@ -773,6 +775,178 @@ def check_parallel_grid(out_dir: Path) -> None:  # noqa: ARG001 - the shared run
             f"{parallel / trace:.2f}x the trace)"
         )
 
+
+
+# ======================================================================================
+# Check: the operator backends where a dense matrix does not fit  (SLOW)
+# ======================================================================================
+_LARGE_SIZES = [10_000, 20_000, 50_000, 100_000]
+_LARGE_SEED = 11
+_LARGE_K = 10  # factors, as in the scaling sweep
+_LARGE_T = 250  # observations behind the Gram backend: a year of daily returns
+# The Gram ridge as a share of the mean sample variance: 2%, as the ridge of Section 7.7
+# (1e-5) is of the S&P 500's last 300 days (1.9%).
+_LARGE_RIDGE_SHARE = 0.02
+_LARGE_MEMORY_SHARE = 0.5  # skip a size whose stored frontier would need more of the RAM
+_LARGE_TIME_LIMIT = 1200.0  # seconds: stop a series once one size takes longer
+# Bytes one turning point holds per asset: its weights (8) and the free mask (1), the
+# size measured on the traces below.
+_LARGE_BYTES_PER_ASSET = 9
+
+
+def _large_market(kind: str, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """(d, U, delta, mean) of a size-n K-factor market.
+
+    ``all-free`` is the market of the scaling sweep, on which every asset becomes free:
+    the worst case, a trace of about n turning points. ``concentrated`` is shaped like
+    an equity market: a market factor that every asset loads on positively (betas around
+    one), nine smaller sector-like factors, specific risk below the market's, and returns
+    priced by beta plus a small alpha. As on the S&P 500 (Section 7.7), the long-only
+    minimum-variance portfolio then holds only the low-beta assets, and few are free at once.
+    """
+    rng = np.random.default_rng(_LARGE_SEED)
+    if kind == "all-free":
+        u = rng.standard_normal((n, _LARGE_K)) / np.sqrt(n)
+        delta = rng.uniform(0.5, 2.0, _LARGE_K) * n
+        return rng.uniform(0.5, 2.0, n), u, delta, rng.uniform(0.0, 1.0, n)
+    beta = rng.uniform(0.5, 1.5, n)
+    u = np.column_stack([beta, rng.standard_normal((n, _LARGE_K - 1)) * 0.3])
+    delta = np.r_[0.04, np.full(_LARGE_K - 1, 0.01)]  # market variance, then the others
+    d = 0.02 * rng.lognormal(0.0, 0.5, n)  # specific variance, below the market's
+    mean = 0.06 * beta + 0.02 * rng.standard_normal(n)
+    return d, u, delta, mean
+
+
+def _large_covariance(backend: str, kind: str, n: int) -> tuple[object, np.ndarray]:
+    """The size-n market as a covariance operator, and its mean.
+
+    ``factor`` is the diagonal-plus-low-rank model itself; ``gram`` is the sample
+    covariance of ``_LARGE_T`` returns drawn from it, with a small ridge, so the backend
+    holds a T x n matrix and solves in the T-dimensional observation space. The ridge
+    is the same share of the mean variance as on the S&P 500 (Section 7.7); a fixed
+    1e-5 would be far smaller relative to these markets, and on the all-free one the
+    near-singular trace is then refused by cvxcla's closing optimality check.
+    """
+    d, u, delta, mean = _large_market(kind, n)
+    if backend == "factor":
+        return FactorCovariance(d=d, u=u, delta=delta), mean
+    from cvxcla import GramCovariance
+
+    rng = np.random.default_rng(_LARGE_SEED + 1)
+    returns = (rng.standard_normal((_LARGE_T, _LARGE_K)) * np.sqrt(delta)) @ u.T
+    returns += rng.standard_normal((_LARGE_T, n)) * np.sqrt(d)
+    ridge = _LARGE_RIDGE_SHARE * float(np.mean(np.var(returns, axis=0, ddof=1)))
+    return GramCovariance(returns, ridge=ridge), mean
+
+
+def _large_measure(backend: str, kind: str, n: int) -> dict:
+    """Trace one market once and say where the time and the memory went (in a fresh process).
+
+    The kernels the loop calls are wrapped with timers: the reduced KKT solves of each
+    segment (``critical_segment``, where the backend's ``solve_free`` runs), the event
+    scan (``segment_events``), the feasibility check and projection of each turning
+    point, and the optimality check that ends the trace. The rest is the loop's own
+    bookkeeping in Python, including storing the turning points. Peak memory is the
+    process's resident high-water mark, so it includes the operator and the interpreter.
+    """
+    import dataclasses
+    import resource
+    import sys
+
+    import cvxcla.certificate
+    import cvxcla.cla
+
+    spent: dict[str, float] = {}
+
+    def timed(module: object, name: str, bucket: str) -> None:
+        inner = getattr(module, name)
+
+        def wrapper(*args: object, **kwargs: object) -> object:
+            start = time.perf_counter()
+            try:
+                return inner(*args, **kwargs)
+            finally:
+                spent[bucket] = spent.get(bucket, 0.0) + time.perf_counter() - start
+
+        setattr(module, name, wrapper)
+
+    timed(cvxcla.cla, "critical_segment", "kkt")
+    timed(cvxcla.cla, "segment_events", "events")
+    timed(cvxcla.cla, "check_feasible", "feasibility")
+    timed(cvxcla.cla, "project_feasible", "feasibility")
+    timed(cvxcla.certificate, "check_optimal", "optimality")
+    covariance, mean = _large_covariance(backend, kind, n)
+    start = time.perf_counter()
+    cla = CLA(covariance=covariance, mean=mean, **_real_problem(n))
+    total = time.perf_counter() - start
+    stored = sum(
+        sum(
+            a.nbytes
+            for a in (getattr(tp, f.name) for f in dataclasses.fields(tp))
+            if isinstance(a, np.ndarray)
+        )
+        for tp in cla.turning_points
+    )
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
+    return {
+        "points": len(cla),
+        "free": max(int(np.sum(tp.free)) for tp in cla.turning_points),
+        "seconds": total,
+        "spent": spent,
+        "stored": stored,
+        "peak": peak,
+    }
+
+
+def _large_fresh(backend: str, kind: str, n: int) -> dict:
+    """Run ``_large_measure`` in its own spawned interpreter (see ``_scale_fresh``)."""
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
+        return pool.submit(_large_measure, backend, kind, n).result()
+
+
+def _physical_memory() -> int:
+    """Bytes of physical memory on this machine."""
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+
+
+def check_large_scale(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
+    """Trace the factor and Gram backends at n = 10^4 to 10^5, where a dense matrix does not fit."""
+    ram = _physical_memory()
+    budget = _LARGE_MEMORY_SHARE * ram
+    print(f"physical memory {ram / 2**30:.0f} GiB; a dense covariance at n = {_LARGE_SIZES[-1]} needs "
+          f"{8 * _LARGE_SIZES[-1] ** 2 / 2**30:.0f} GiB")
+    head = (
+        f"{'market':12s} {'backend':7s} {'n':>7s} {'points':>7s} {'max|F|':>7s} {'time':>9s}  "
+        f"{'kkt':>5s} {'events':>6s} {'feas':>5s} {'opt':>5s} {'rest':>5s}  {'frontier':>9s} {'peak':>9s}"
+    )
+    for kind in ("all-free", "concentrated"):
+        for backend in ("factor", "gram"):
+            print(head)
+            previous = None
+            for n in _LARGE_SIZES:
+                label = f"{kind:12s} {backend:7s} {n:7d}"
+                points_guess = (n + 2) if kind == "all-free" else (previous["points"] if previous else 0)
+                need = _LARGE_BYTES_PER_ASSET * n * points_guess
+                if need > budget:
+                    print(f"{label}  not run: about {points_guess} turning points would hold "
+                          f"{need / 2**30:.0f} GiB, more than half the memory")
+                    continue
+                if previous is not None and previous["seconds"] > _LARGE_TIME_LIMIT:
+                    print(f"{label}  not run: the previous size took {previous['seconds']:.0f} s")
+                    continue
+                r = _large_fresh(backend, kind, n)
+                share = {k: r["spent"].get(k, 0.0) / r["seconds"] for k in ("kkt", "events", "feasibility", "optimality")}
+                rest = 1.0 - sum(share.values())
+                print(
+                    f"{label} {r['points']:7d} {r['free']:7d} {r['seconds']:8.1f}s  "
+                    f"{share['kkt']:5.0%} {share['events']:6.0%} {share['feasibility']:5.0%} "
+                    f"{share['optimality']:5.0%} {rest:5.0%}  {r['stored'] / 2**30:7.2f}Gi {r['peak'] / 2**30:7.2f}Gi",
+                    flush=True,
+                )
+                previous = r
 
 def check_blas(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
     """Time the n = 2560 dense and factor traces and name the BLAS they ran on.
@@ -2998,6 +3172,7 @@ class Target(enum.StrEnum):
     threads = "threads"
     parallel_grid = "parallel-grid"
     blas = "blas"
+    large_scale = "large-scale"
     worked_example = "worked-example"
     article_code = "article-code"
     figures = "figures"
@@ -3028,6 +3203,7 @@ STEPS: list[Step] = [
     Step(Target.threads, "Section 7: cvxcla's backends on one BLAS thread", check_threads, True),
     Step(Target.parallel_grid, "Section 7.5: the Clarabel grid on a process pool", check_parallel_grid, False),
     Step(Target.blas, "Section 7.2: the n=2560 traces and the BLAS they ran on", check_blas, True),
+    Step(Target.large_scale, "Section 7.2: the operator backends at n = 10^4 to 10^5", check_large_scale, True),
 ]
 
 _STEP_BY_TARGET: dict[Target, Step] = {s.target: s for s in STEPS}
@@ -3057,6 +3233,7 @@ _CHECK_TARGETS = [
     Target.threads,
     Target.parallel_grid,
     Target.blas,
+    Target.large_scale,
 ]
 
 
@@ -3106,7 +3283,7 @@ def _expand(target: Target, quick: bool) -> list[Step]:
 _DESCRIPTIONS: dict[Target, str] = {
     **{step.target: step.artefact for step in STEPS},
     Target.figures: "all five figures",
-    Target.checks: "all sixteen numerical checks",
+    Target.checks: "all seventeen numerical checks",
     Target.all: "every figure and every check",
 }
 
