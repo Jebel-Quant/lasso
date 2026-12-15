@@ -58,7 +58,7 @@ numerical guards:
 \begin{itemize}
 \item \textbf{Slope floor.} A slope at round-off level is treated as zero. The floor is
 $\sqrt{\varepsilon_{\text{mach}}}$ in the problem's own units, so the trace is
-invariant to rescaling $\mu$ or $\Sig$ (Appendix~\ref{sec:guards}).
+invariant to rescaling $\mu$ or $\Sig$ (Section~S6.1).
 \item \textbf{$\lambda$ window.} Candidates above the current $\lambda$, beyond a
 relative $10^{-10}$, lie outside the segment and are discarded; the same window decides
 which events are tied.
@@ -255,5 +255,5 @@ leg's event is always tied with the release of the cap or of the other leg. What
 where the cap binds with a positive multiplier. Where it is slack or binds with a zero
 multiplier it is open, and the iteration cap covers it (Table~\ref{tab:coverage}); on
 the long-short stress families of Appendix~\ref{sec:degeneracy} the walk leaves all
-$8{,}017$ such ties. Appendix~\ref{sec:liftdetail}
+$8{,}017$ such ties. Section~S6.2
 treats two edge cases of the first vertex.

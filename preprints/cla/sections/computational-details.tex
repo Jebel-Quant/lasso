@@ -16,56 +16,33 @@ read with \pkg{pandas}~3.0.3 and \pkg{pyarrow}~24.0.0.
 archived on Zenodo \citep{cvxcla} under \doi{10.5281/zenodo.25222639}, and every release
 under \doi{10.5281/zenodo.22209208}; the source is developed at
 \url{https://github.com/cvxgrp/cvxcla}, and every source link to the package in this
-paper points to the release tag \code{v3.1.1}. Release~3.0.0 added the KKT certificate
-\code{cvxcla.certify}; release~3.1.0 added its check at the end of every trace and the
-\code{CycleError} on a revisited partition, and release~3.1.1 bounded the memory of
-that check. It requires only \pkg{NumPy} and
-\pkg{highspy}; \pkg{SciPy} is optional. The package declares only lower bounds on its
-dependencies, and its continuous integration also tests them at those bounds; the
-experiment script pins the exact versions above. The test suite, some $1{,}000$ unit and
-property-based tests (the latter with \pkg{Hypothesis}), enforces full line coverage of
-the library.
+paper points to the release tag \code{v3.1.1}. Its test suite, some $1{,}000$ unit and
+property-based tests, enforces full line coverage of the library.
 
 \paragraph{Reproducing the results.}
 Every figure, table, and number is produced by one script, \code{make\_figures.py},
-which the replication materials of this article hold together with its locked
-environment, the code listings of Sections~\ref{sec:custom} and~\ref{sec:usage} (files in \code{listings/},
-included verbatim with the output they print, which \target{article-code} runs as
-printed, one interpreter session per example, failing if an output differs), the returns snapshot, the console
-output of a full run, and the two scripts of Section~\ref{sec:existing} that check
-\pkg{PyPortfolioOpt}'s CLA and the R package \pkg{CLA} (through R and its package,
-which they call) against an independent solver. They are the
-folder \repltree{} of the paper's repository; the tag \code{\replref} freezes them as
-submitted, and its \code{replication/README.md} says how to run them. The script is the experiment script of release~2.7.1
-(\href{\repourl/blob/v2.7.1/experiments/make_figures.py}{\texttt{make\_figures.py}} in the
-\pkg{cvxcla} repository, which no longer carries it), less two
-steps whose results this paper does not use (covariance estimators and resampled
-frontiers), and extended for this article: by the comparison with
-\pkg{PyPortfolioOpt}'s CLA of Section~\ref{sec:existing}, the
-worked example of Section~\ref{sec:worked}, the factor-form grids of
-Section~\ref{sec:clarabel}, the step cost against the active rows of Section~\ref{sec:ineq}, the traces at $n = 10^4$ to $10^5$ of Section~\ref{sec:scaling}, the drift of the incremental backend, the single-thread timings, the parallel grid, the
-Gram backend's certificate and timing, the KKT certificate of the largest traces, the
-wrong-start test of Appendix~\ref{sec:degeneracy}, and the tolerance study of
-Appendix~\ref{sec:guards}; the dense \pkg{OSQP} grid of the release, which this paper
-does not use, is removed. Every step named in the text is run by this script against
-the released package, unchanged; the links on step names point to this script at that
-tag. The script declares the versions above as
-inline (PEP~723) metadata, so with \pkg{uv} installed
+run against the released package, unchanged. The replication materials, the folder
+\repltree{} frozen by the tag \code{\replref}, hold it with its locked environment, the
+returns snapshot, the console output of a full run, the two scripts of
+Section~\ref{sec:existing}, and the code listings of Sections~\ref{sec:custom}
+and~\ref{sec:usage} (files in \code{listings/}, printed verbatim with their output, which
+\target{article-code} runs and compares); \code{replication/README.md} says how to run
+them and where the script comes from. The script declares the versions above as inline
+(PEP~723) metadata, so with \pkg{uv} installed
 \begin{codeblock}
 \begin{codeinput}
 uv run make_figures.py all
 \end{codeinput}
 \end{codeblock}
 installs them into an isolated environment and rebuilds everything. A target name in
-place of \code{all} rebuilds one artifact, and \code{all -{}-quick} skips the two scaling
-sweeps (Sections~\ref{sec:scaling} and~\ref{sec:rankscaling}) and the single-thread timings, which take most of the run, under an hour
-on the machine above. Random inputs are drawn from fixed seeds and the S\&P 500 returns
+place of \code{all} rebuilds one artifact, and \code{all -{}-quick} skips the scaling sweeps
+and the single-thread timings, which take most of the run, under an hour on the machine above. Random inputs are drawn from fixed seeds and the S\&P 500 returns
 are a committed snapshot (Section~\ref{sec:empirical}), so the run needs no network access
-once the packages are installed. Timings and memory were measured on this machine only and will differ elsewhere; the
-turning-point counts and accuracy figures should agree up to round-off. On Linux
+once the packages are installed. Timings will differ elsewhere; the turning-point counts and accuracy figures should
+agree up to round-off. On Linux
 (Debian, Python~3.12, \pkg{NumPy}'s bundled OpenBLAS, in a container on the same
 machine) the six correctness checks of Section~\ref{sec:exactness} and
-Appendix~\ref{sec:details} find the same turning points; the worst KKT residual is
+Section~S6 find the same turning points; the worst KKT residual is
 $3.5\times10^{-13}$ against $1.1\times10^{-13}$, and only round-off-level counts move,
 such as which zero-length segments of the $130/30$ trace occur and how often the
 projection of Appendix~\ref{sec:degeneracy} fires. In the same container the step
