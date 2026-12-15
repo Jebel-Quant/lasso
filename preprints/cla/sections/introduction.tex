@@ -40,8 +40,9 @@ universe it usually has more structure than that: multi-factor risk models, whic
 generalize the single-index model \citep{sharpe1963}, write it as a diagonal matrix
 plus a low-rank term. The large-scale methods cited above exploit structure through
 incremental factorizations, sparsity, or pivoting tied to an explicit matrix.
-\pkg{cvxcla} computes the same turning points as any CLA; its contribution is a
-turning-point loop written so that it never needs the covariance as a matrix. Every
+\pkg{cvxcla} computes the same turning points as any CLA. Its contribution is a
+turning-point loop that resolves ties with its own events and never needs the covariance
+as a matrix. Every
 step, including the start on a tied face, the gross-exposure lift and the singularity
 guard, uses only products with $\Sig$ or its blocks, solves against its free block and
 a condition estimate, so the structure becomes a property of an exchangeable backend. The operator
@@ -54,6 +55,16 @@ documents the software.
 
 \paragraph{Contributions.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Ties resolved by the walk's own events.} Where several constraints change
+status at one critical value, the slope of the next segment solves a strictly convex
+direction problem, which \citet{arseneau1999} solve as a separate quadratic program.
+Proposition~\ref{prop:termination} shows that no such solve is needed: each event the
+walk detects (a weight reaching or leaving a bound, a row of $G$ binding or releasing)
+pivots one complementary pair of that problem (Table~\ref{tab:pivots}), so the walk's
+ordinary lowest-index single flip is Murty's least-index principal pivoting rule
+\citep{murty1974}. The trace is therefore deterministic and finite under the linear
+independence of the active constraints, with no auxiliary solver and no perturbation
+(Section~\ref{sec:bland}).
 \item \textbf{A matrix-free CLA.} The turning-point loop reaches the covariance only
 through the five members of the \code{QuadraticForm} protocol
 (Section~\ref{sec:operators}), and so do the three steps where a CLA usually needs the
@@ -66,8 +77,10 @@ explicit matrix. Here the structure is a property of an exchangeable backend. De
 user-written backends run the same loop, return the same turning points and inherit
 every feature; with a diagonal-plus-low-rank backend the trace never forms an
 $n\times n$ matrix, not even for the lifted problem, unless a free block is numerically
-singular (Appendix~\ref{sec:degeneracy}), and its gain over the dense backend
-grows with the number of free assets (Section~\ref{sec:experiment}).
+singular (Appendix~\ref{sec:degeneracy}), and its gain over the dense backends
+grows with the number of free assets: $5\times$ over an incremental dense trace where all
+$2560$ assets of a factor market turn free, $1.3\times$ on the S\&P~500
+(Section~\ref{sec:experiment}).
 \item \textbf{The gross-exposure lift on any backend.} The cap
 $\lVert w\rVert_1 \le c$ is lifted into long and short legs, the construction of
 \citet{jacobs2005,jacobs2006}, whose result is a condition under which an existing
@@ -77,9 +90,8 @@ backend without forming its covariance; Proposition~\ref{prop:lift} shows that t
 walk on the lifted problem loses no turning point (Section~\ref{sec:leverage}). The cap combines
 with box bounds and general linear constraints $A w = b$, $G w \le h$ (Section~\ref{sec:ineq}). The open
 CLAs below accept box bounds and one budget row only.
-\item \textbf{A tested implementation.} A least-index tie-break makes the trace
-deterministic and provably finite under standard nondegeneracy assumptions
-(Section~\ref{sec:bland}). Outside them, for a singular covariance, dependent constraints
+\item \textbf{A tested implementation.} Outside the assumptions of
+Proposition~\ref{prop:termination}, for a singular covariance, dependent constraints
 at a tie and ties under the gross-exposure cap, termination is safeguarded, not proved:
 a partition revisited at one $\lambda$ stops the trace with a \code{CycleError}, a trace
 that fails the optimality check that ends it is refused with an \code{OptimalityError},
