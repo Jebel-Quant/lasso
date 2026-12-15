@@ -29,8 +29,9 @@ the library.
 \paragraph{Reproducing the results.}
 Every figure, table, and number is produced by one script, \code{make\_figures.py},
 which the replication materials of this article hold together with its locked
-environment, the code listings of Sections~\ref{sec:custom} and~\ref{sec:usage} (which
-the step \code{article-code} runs as printed), the returns snapshot, the console
+environment, the code listings of Sections~\ref{sec:custom} and~\ref{sec:usage} (files in \code{listings/},
+included verbatim with the output they print, which \target{article-code} runs as
+printed, one interpreter session per example, failing if an output differs), the returns snapshot, the console
 output of a full run, and the two scripts of Section~\ref{sec:existing} that check
 \pkg{PyPortfolioOpt}'s CLA and the R package \pkg{CLA} (through R and its package,
 which they call) against an independent solver. They are the

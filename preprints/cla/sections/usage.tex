@@ -16,15 +16,9 @@ row \code{a}, \code{b} makes the weights sum to one.
 \outputfile{quickstart}
 \end{codeblock}
 
-Switching to a structured backend changes only the covariance argument; because the
-factor backend represents the \emph{same} $\Sig$, it returns the same frontier to round-off.
-
-\begin{codeblock}
-\codefile{factor}
-\outputfile{factor}
-\end{codeblock}
-
-A fluent builder, \code{CLA.problem}, assembles the same arguments step by step through
+Switching to a structured backend changes only the covariance argument: passing
+\code{FactorCovariance(d=d, u=U, delta=Delta)}, the \emph{same} $\Sig$, returns the same frontier to
+round-off (\code{listings/factor.py}). A fluent builder, \code{CLA.problem}, assembles the same arguments step by step through
 methods such as \code{.budget}, \code{.equality} and \code{.inequality}; an extra \code{.equality} row,
 such as a fixed sector weight, makes the first turning point the linear program of
 Section~\ref{sec:first}.
@@ -41,11 +35,10 @@ Section~\ref{sec:operators}), \code{lower\_bounds}, \code{upper\_bounds}, and \c
 \code{b} for $Aw=b$ (a budget is \code{a = np.ones((1, n))}, \code{b = np.ones(1)}).
 Optional are \code{g}, \code{h} for $Gw\le h$, \code{leverage} for the cap
 $\lVert w\rVert_1\le c$, and \code{tol} (default $10^{-5}$), which decides which weights
-sit on a bound at the first vertex and bounds the violation that validation accepts;
-Appendix~\ref{sec:guards} explains the default and shows that the traces do not depend on
-it. The inputs are validated and copied read-only, and redundant equality rows are
-dropped; the package documentation lists these conventions. A changed $\mu$ or $\Sig$
-needs a new object and a full trace: there is no warm start.
+sit on a bound at the first vertex and bounds the violation that validation accepts
+(Appendix~\ref{sec:guards}). The inputs are validated and copied read-only, and redundant
+equality rows are dropped. A changed $\mu$ or $\Sig$ needs a new object and a full trace:
+there is no warm start.
 
 The result is \code{cla.turning\_points}, a list of \code{TurningPoint} objects with the
 \code{weights}, the value \code{lamb} of $\lambda$, the mask \code{free} of free assets
@@ -74,17 +67,11 @@ $0 < t^\star < 1$, $S(t^\star)$ on every segment and returns the best, the exact
 over the computed frontier, without assuming the ratio is unimodal, at the cost of one
 matrix--vector product with $\Sig$ per segment.
 
-Points of zero variance are skipped (\code{sharpe\_ratio} reports NaN there); with no
-positive variance \code{max\_sharpe} raises a \code{ValueError}, and with no positive
-expected return it warns and returns the least negative ratio. Whether the ratio,
-computed from estimated $\mu$ and $\Sig$, predicts future performance is a statistical
-question outside the package.
+Points of zero variance are skipped, and with no positive expected return
+\code{max\_sharpe} warns and returns the least negative ratio.
 
 \subsection{Supported inputs and errors}
 \label{sec:errors}
-
-
-
 
 The constructor sorts unsupported inputs by the exception it raises, each a test in
 \srcfile{tests/test_errors.py}{tests/test\_errors.py}. Malformed data (a non-symmetric
@@ -97,41 +84,21 @@ failed projection, validation or iteration cap a \code{NumericalError}. All deri
 working. Redundant rows, tied maximum returns and a singular $\Sig$ that the active rows
 keep positive definite on the free block are traced without error.
 
-A sample covariance from fewer observations than assets is supported. It is singular, and its free block becomes singular partway
-along the frontier. The budget row still holds the free assets on its null space, where
-the block stays positive definite, so the trace goes on there (Appendix~\ref{sec:degeneracy}).
-Termination is then guaranteed by the iteration cap, not by
-Proposition~\ref{prop:termination}, which assumes $\Sig \succ 0$.
-Four days of returns on the six assets give a sample covariance of rank three. A
-ridged Gram backend (Section~\ref{sec:gram}) traces a different, regularized frontier:
-
-\noindent\begin{minipage}{\textwidth}
-\begin{codeblock}
-\codefile{gram}
-\outputfile{gram}
-\end{codeblock}
-\end{minipage}
-
-Every turning point of the trace above matches an interior-point solve of the same
-quadratic program. With a singular $\Sig$ the optimal weights at a given $\lambda$ need
-not be unique, although their return and variance are: \pkg{cvxcla} returns the optimal
-portfolio its active set determines, and another solver may return a different one
-(Appendix~\ref{sec:degeneracy}).
-
-
+A sample covariance from fewer observations than assets is supported: its free block
+turns singular partway along the frontier, and the trace goes on, on the null space of
+the budget row (Section~\ref{sec:gram}). Four days of returns on the six assets of the
+example give a covariance of rank three, traced in $5$ turning points, and a ridged Gram
+backend traces a different, regularized frontier in $7$ (\code{listings/gram.py}). The
+optimal weights are then not unique, although their return and variance are, so another
+solver may return a different optimal portfolio (Appendix~\ref{sec:degeneracy}).
 
 \subsection{A worked example: a 130/30 book}
 \label{sec:worked}
 
 The example puts the pieces together on the S\&P 500 snapshot of
-Section~\ref{sec:empirical}, $494$ stocks over $1213$ days; the path to the data is
-relative to the folder \code{figures/} of the replication materials, and the moments are annualized over $252$
-trading days. The book is fully invested,
-holds at most $5\%$ and is short at most $3\%$ of any stock, keeps ten large technology
-names at $6\%$ in total, and caps gross exposure at $130\%$. The builder
-\code{CLA.problem} states the problem term by term: \code{.bounds} sets the limits on
-each stock, \code{.budget} adds the budget row, \code{.inequality} adds the group
-cap as one row of $G w \le h$ and \code{.leverage} the gross cap, which
+Section~\ref{sec:empirical}, $494$ stocks over $1213$ days, with annualized moments. The
+book is fully invested, holds at most $5\%$ and is short at most $3\%$ of any stock, keeps
+ten large technology names at $6\%$ in total, and caps gross exposure at $130\%$, which
 \pkg{cvxcla} lifts (Section~\ref{sec:leverage}).
 
 \begin{codeblock}
@@ -148,19 +115,13 @@ The book is then stated and traced in one expression:
 The group cap binds over part of the frontier and is released elsewhere, both events of
 Section~\ref{sec:ineq}; the gross cap binds at every turning point. The data carry the
 survivorship bias of Section~\ref{sec:empirical}, so the maximum-Sharpe book illustrates
-the interface, not an investment. Between turning points the
-frontier is exact, so \code{interpolate(20)} fills it in with $20$ portfolios per
-segment without re-solving, and
-\code{book.frontier.plot()} draws it (with \pkg{plotly}, an optional dependency).
-Figure~\ref{fig:worked} sets the book against the long-only one with the same $5\%$
+the interface, not an investment. \code{book.frontier.plot()} draws the frontier
+(with \pkg{plotly}, an optional dependency), and Figure~\ref{fig:worked} sets the book against the long-only one with the same $5\%$
 limit, traced by \code{.bounds(0.0, 0.05)} in place of the last three constraints. A
 problem with no feasible point is refused before the walk starts, with an
-\code{InfeasibleProblemError} (Section~\ref{sec:errors}):
-
-\begin{codeblock}
-\codefile{worked_infeasible}
-\outputfile{worked_infeasible}
-\end{codeblock}
+\code{InfeasibleProblemError} (Section~\ref{sec:errors}), as is a long-only book capped at
+$0.1\%$ per stock, whose $494$ stocks cannot hold the whole budget
+(\code{listings/worked\_infeasible.py}).
 
 \begin{figure}[t]
 \centering
@@ -171,10 +132,4 @@ long-only book with the same $5\%$ limit per stock, both drawn with
 technology names binds (\code{make\_figures.py worked-example}).}
 \label{fig:worked}
 \end{figure}
-
-Every listing of this section and of Section~\ref{sec:custom} is a file in
-\code{listings/} of the replication materials, included here verbatim with the output
-it prints. \target{article-code} runs them as printed, in one interpreter session per
-example, and fails if an output differs; \target{worked-example} draws
-Figure~\ref{fig:worked} from the same three listings.
 

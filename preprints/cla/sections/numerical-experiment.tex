@@ -24,7 +24,12 @@ market match the same reference QP to $2\times10^{-12}$ or better
 (\target{validate-constraints}): a neutrality row, which makes the first vertex a linear
 program; per-sector caps, an inequality active along most of the path; and a $130/30$
 book whose gross-exposure cap (Section~\ref{sec:leverage}) the reference QP models with
-auxiliary variables $t \ge \lvert w\rvert$, independently of the lift.
+auxiliary variables $t \ge \lvert w\rvert$, independently of the lift. The factor backend
+matches the dense trace of the same $\Sig$ on ill-conditioned models ($\Delta$ with
+condition numbers up to $10^{14}$, loadings collinear to within $10^{-10}$, and the full
+rank $K = n = 120$): the same turning points, weights equal to within
+$1.0\times10^{-12}$, and KKT residuals of at most $1.0\times10^{-13}$
+(\target{validate-factor}).
 
 A reference solver only shows that two codes agree; a KKT certificate tests the trace
 itself (\target{validate-kkt}). At three interior points of every segment of nonzero
@@ -212,7 +217,10 @@ the incremental S\&P~500 entry come from a later rerun (Computational details).}
 
 The incremental dense backend (Section~\ref{sec:incremental}) runs the same loop with
 rank-one updates of $\Sig_{\F\F}\inv$, an $O(n^3)$ trace up to $6\times$ faster than
-the dense one (Table~\ref{tab:timings}). The factor backend is still $5\times$ faster
+the dense one (Table~\ref{tab:timings}). Its drift is small: up to $n = 2560$ its weights
+stay within $2.1\times10^{-13}$ of the dense ones, at the same turning points, and at
+$n = 2560$ its KKT residual is $3.4\times10^{-13}$ against the dense backend's
+$1.1\times10^{-13}$ (\target{validate-incremental}). The factor backend is still $5\times$ faster
 than it at $n=2560$, so the speed comes from the structured solve, not from block
 elimination. An incremental Woodbury update would add little at $K=10$, where each step's
 $O(n)$ work dominates.
@@ -337,7 +345,12 @@ backend on the same rank-$20$ matrix. Its frontier is close to the full one but 
 same: at $201$ expected returns spanning both, the weights differ by at most $0.061$
 (median $0.022$), and the rank-$20$ portfolio, held under the full sample covariance, has
 a volatility at most $1.3\%$ above the least attainable at that return (median
-$0.22\%$); the model itself misjudges that volatility by $-0.9\%$ to $+0.4\%$.
+$0.22\%$); the model itself misjudges that volatility by $-0.9\%$ to $+0.4\%$. On the
+last $300$ days ($T = 300 < n = 494$) the Gram backend (Section~\ref{sec:gram}) and the
+dense one trace the same $81$ turning points, with weights within $2\times10^{-14}$; the
+Gram backend takes $46$~ms against $34$~ms without a ridge, and $27$ against $26$~ms with a
+ridge of $10^{-5}$. A $494\times494$ matrix is small and $T = 300$ is not small against
+$n = 494$, so neither case in which the Gram backend pays off holds here.
 \pkg{cvxcla} controls only the computational error: an exact frontier of a noisy
 estimate is still noisy, and which estimate to trace is a statistical choice outside
 the package.
