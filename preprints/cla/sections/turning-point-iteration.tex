@@ -119,7 +119,8 @@ On degenerate problems (tied returns, exchangeable assets, several constraints a
 once) several events can share $\lambda^{\star}$, and a naive rule can cycle. Among all
 events within tolerance of $\lambda^{\star}$ the implementation picks the lowest
 coordinate index, and within it the lowest event column, and flips that coordinate
-alone. Call a partition (free set, blocked bounds, active rows $\Sset$) \emph{valid} at
+alone; under a gross-exposure cap the cap's own events come first
+(Section~\ref{sec:leverage}). Call a partition (free set, blocked bounds, active rows $\Sset$) \emph{valid} at
 $\lambda$ when its segment respects the bounds and the inactive rows there and its
 multipliers have the right signs.
 
@@ -193,7 +194,8 @@ optima & as above \\
 Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
 semidefinite & finite frontier; cap \\
 Singular $\Sig$, solved on the null space (Appendix~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
-Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost if every tie is left; cap at ties \\
+Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost if every tie is left; finite at ties
+where the cap binds; cap at the other ties \\
 \bottomrule
 \end{tabular}
 \caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
@@ -237,7 +239,10 @@ asset leaves $w$ unchanged. The loop never meets that singularity. Call a leg
 drops the leave-a-bound events of idle legs, so both legs of an asset are never free
 together. Every free block is then a signed principal submatrix of $\Sig$, served
 through the operator interface without forming $P\trans\Sig P$, and a factor backend
-keeps its Woodbury solve. Dropping these events loses nothing:
+keeps its Woodbury solve. At a tie the cap's own events, its release or activation, are
+taken before the lowest-index rule applies (\code{tie\_priority} in
+\srcfile{src/cvxcla/cla.py}{cla.py}). Dropping these events loses nothing, and where the
+cap binds the walk leaves every tie:
 
 \begin{proposition}\label{prop:lift}
 Let $\Sig \succ 0$. Start the walk on the lifted problem from a valid partition in which
@@ -251,14 +256,20 @@ $\lambda$; and, if the walk leaves every tie after finitely many steps,
 (iii) every segment of positive length is optimal for the lifted problem, its image under
 $P$ is the frontier of \eqref{eq:qp} under the cap, and every turning point of that
 frontier is a turning point of the trace; and
-(iv) the walk reaches $\lambda = 0$ after finitely many turning points.
+(iv) the walk reaches $\lambda = 0$ after finitely many turning points. Moreover,
+(v) at a tie at which the cap holds with a positive multiplier, if the gradients of the
+lifted constraints holding with equality there (the rows of $AP$, the active rows of
+$GP$, the cap row and the leg bounds on which a leg sits) are linearly independent, the
+walk leaves the tie after finitely many steps.
 \end{proposition}
 
 Appendix~\ref{sec:liftproof} gives the proof. It shows that the multiplier of an idle
 leg is $2\eta + \pi$, where $\eta$ is the cap's multiplier and $\pi$ that of the other
 leg's upper bound. That sum can reach zero only where $\eta$ or $\pi$ does, so the idle
 leg's event is always tied with the release of the cap or of the other leg. What (iii) and
-(iv) assume is the same as for Proposition~\ref{prop:termination} outside its
-hypotheses: that the walk leaves every tie without revisiting a partition. Here the
-iteration cap covers it (Table~\ref{tab:coverage}). Appendix~\ref{sec:liftdetail}
+(iv) assume, that the walk leaves every tie without revisiting a partition, (v) proves
+where the cap binds with a positive multiplier. Where it is slack or binds with a zero
+multiplier it is open, and the iteration cap covers it (Table~\ref{tab:coverage}); on
+the long-short stress families of Appendix~\ref{sec:degeneracy} the walk leaves all
+$8{,}017$ such ties. Appendix~\ref{sec:liftdetail}
 treats two edge cases of the first vertex.

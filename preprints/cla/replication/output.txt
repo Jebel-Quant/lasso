@@ -612,3 +612,19 @@ n=1280  dense: storage=   12.50 working=   25.19   factor: storage= 0.107 workin
 n=2560  dense: storage=   50.00 working=  100.37   factor: storage= 0.215 working=  2.068
 wrote figures/scaling.pdf
 [ok] scaling
+
+# make_figures.py lift-ties, run alone on the same machine (2026-12-15) for the ties
+# of the lifted walk under a gross-exposure cap (Appendix B, Proposition 2 (v))
+=== lift-ties  ->  Appendix B: ties under a gross-exposure cap ===
+128 instances per family; sizes [20, 60, 120, 240], seeds 0..7, caps (1.1, 1.3, 1.6, 2.0), boxes (-0.3, 0.5)
+
+family               certified  off declined cycles other err. released  tps/cap ties, cap bound other ties
+tied means                 127    0        1      0          0      127    1.0%               1       4281
+exchangeable pairs         128    0        0      0          0      119    1.1%            7244       1916
+zero-mean block            128    0        0      0          0      122    0.6%              21       1820
+
+'certified': every turning point passes the lifted KKT certificate to 1e-08.
+'released': traces whose cap binds at the first turning point and is slack at the last.
+'ties, cap bound': ties at which the cap binds on both sides, the case Proposition 2 covers;
+'other ties': the cap slack or binding on one side only, where finiteness is not proved.
+[ok] lift-ties
