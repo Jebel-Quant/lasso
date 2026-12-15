@@ -78,8 +78,8 @@ scenario code returns the right long--short frontier. Here the package performs 
 inside the loop and serves the lifted problem on any backend without forming its
 covariance; Proposition~\ref{prop:lift} shows that the walk loses no turning point
 (Section~\ref{sec:leverage}). The cap combines with box bounds and general linear
-constraints $Aw = b$, $Gw \le h$ (Section~\ref{sec:ineq}); the open CLAs below accept box
-bounds and one budget row only.
+constraints $Aw = b$, $Gw \le h$ (Section~\ref{sec:ineq}); some open CLAs accept general
+linear rows, but none accepts the cap.
 \item \textbf{A tested implementation.} Outside the assumptions of
 Proposition~\ref{prop:termination}, for a singular covariance, dependent constraints
 at a tie and ties at which a gross-exposure cap does not bind, termination is
@@ -90,15 +90,21 @@ found, an independent KKT certificate checks the traces of Section~\ref{sec:exac
 unsupported inputs stop with an error that names the cause (Section~\ref{sec:errors}),
 and one script regenerates every figure and number.
 \end{enumerate}
-Table~\ref{tab:compare} sets these capabilities against the alternatives. The open CLAs,
-the R package \pkg{CLA} \citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, accept
-box bounds and one budget row on a dense covariance, as does the \pkg{MATLAB} package of
-\citet{niedermayer2007}, which wraps compiled Fortran and was available from its authors
-on request; \citet{markowitz2000} treat general linear constraints. We found no public
-implementation of the large-scale methods of \citet{perold1984}, \citet{stein2008},
-\citet{hirschberger2010} and \citet{jacobs2005}, and to our knowledge no other openly
-available CLA accepts a gross-exposure cap or takes the covariance as an operator.
-Section~\ref{sec:existing} compares \pkg{cvxcla} with both open CLAs.
+Table~\ref{tab:compare} sets these capabilities against the alternatives. The two open
+CLAs that Section~\ref{sec:existing} compares with \pkg{cvxcla}, the R package \pkg{CLA} \citep{rcla} and the \code{CLA} of
+\pkg{PyPortfolioOpt}, accept box bounds and one budget row on a dense covariance, as does
+the compiled Fortran code of \citet{niedermayer2007}, with \pkg{MATLAB} and Python
+bindings; \citet{markowitz2000} treat general linear constraints. A search of GitHub,
+CRAN, PyPI, the Julia registry and the web in December 2026 found nine open CLAs besides
+those two, Niedermayer's among them (Section~S5.1 of the supplementary material). Some, such as \pkg{Markowitz.jl}, accept
+general linear constraints, but each takes the covariance as an explicit matrix and none
+accepts a gross-exposure cap. Three capabilities are worth keeping apart: a factor model
+built into the problem, as \citet{perold1984} and \citet{jacobs2005} do; the covariance
+taken as an exchangeable operator; and the frontier returned in full as turning points.
+The open CLAs offer only the third. We found no public implementation of the large-scale
+methods of \citet{perold1984}, \citet{stein2008}, \citet{hirschberger2010} and
+\citet{jacobs2005}, which offer the first, and to our knowledge no other openly available
+CLA accepts a gross-exposure cap or takes the covariance as an operator.
 
 \begin{table}[t]
 \centering
@@ -112,13 +118,15 @@ Software & Output & Covariance & Constraints & Gross cap \\
 \hline
 \pkg{CLA} (R) & turning points & dense matrix & box bounds, one budget row & no \\
 \pkg{PyPortfolioOpt} & turning points & dense matrix & box bounds, one budget row & no \\
+nine other open CLAs (Section~S5.1) & turning points & dense matrix & box bounds; some general linear & no \\
 QP over a $\lambda$ grid & one portfolio per grid point & as the solver accepts it & any convex & reformulated \\
 \pkg{qpOASES} via \pkg{CasADi} & path followed, endpoint returned & matrix & general linear & reformulated \\
 \pkg{cvxcla} & every turning point & any operator & box bounds, $Aw=b$, $Gw\le h$ & native lift \\
 \hline
 \end{tabular}
 \caption{What each route to the mean--variance frontier delivers. Section~\ref{sec:experiment}
-compares all but the R package. ``Gross cap'' is $\lVert w\rVert_1 \le c$; ``reformulated''
+compares all but the R package and the nine other open CLAs; Section~S5 of the
+supplementary material compares the R package. ``Gross cap'' is $\lVert w\rVert_1 \le c$; ``reformulated''
 means the user adds auxiliary variables, ``native lift'' that \pkg{cvxcla} does it
 (Section~\ref{sec:leverage}). \pkg{qpOASES} passes the same turning points but
 \pkg{CasADi} does not expose them.}
