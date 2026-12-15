@@ -99,7 +99,11 @@ data-matrix and user-written backends are interchangeable. Box bounds, linear eq
 and inequalities, and a gross-exposure cap are supported; to our knowledge no other
 openly available CLA accepts that cap or takes the covariance as an operator. The walk
 provably terminates under standard nondegeneracy assumptions and loses no turning point
-under the cap, and an independent Karush--Kuhn--Tucker certificate checks the traces. On
+under the cap. Outside those assumptions (a singular covariance, dependent constraints at
+a tie, ties under the cap) termination is safeguarded rather than proved: a revisited
+partition, or a trace that fails a closing optimality check, stops with an error instead
+of returning a frontier. An independent Karush--Kuhn--Tucker certificate checks the
+traces. On
 a synthetic factor market of 2560 assets, the most favourable case, the factor backend
 traces the frontier about 5 times faster than an incremental dense trace, in under a
 fiftieth of the memory; on a factor model of the S\&P~500 the gain is about 1.4 times,
