@@ -193,12 +193,34 @@ The argument of Appendix~\ref{sec:proof} that leaving is permanent uses only tha
 condition is affine in $\lambda$, so it holds for (L) unchanged. A partition can recur
 only within a tie, and there are finitely many partitions.
 
+\paragraph{(v) Ties at which the cap binds.}
+Let the cap hold at $\lambda^\star$ with $\eta > 0$. A leg off zero, free or at its upper
+bound, has a multiplier $r \le 0$, so by \eqref{eq:legsum} no asset has both legs off zero
+in an optimiser of (L), which is therefore unique, as $w^\star$ is. Every asset with two
+legs has a leg at zero with a positive multiplier: if its other leg is off zero, that
+multiplier is $2\eta + \pi > 0$ by \eqref{eq:idle}, and if both legs are at zero their
+multipliers sum to $2\eta > 0$. These leg bounds and the cap hold with nonzero
+multipliers, so none of them fires at $\lambda^\star$ and all of them are among the rows
+$E$ of the direction problem of Appendix~\ref{sec:proof}; by the linear independence
+assumed, the multipliers at $\lambda^\star$ are unique too. A direction with $Pd = 0$
+raises the two legs of each asset by the same amount, and a leg held by $E$ does not
+move, so such a direction with $Ed = 0$ is zero. Hence $d\trans P\trans \Sig P d > 0$ for
+every nonzero $d$ with $Ed = 0$, the direction problem is strictly convex, and its
+complementarity matrix is positive definite by the argument given there. No dropped
+event is among the tied ones, since an idle leg's multiplier is positive, and the cap's
+events, which take precedence, cannot fire. The walk's choice is then the least-index
+pivot in a fixed order of the pairs, and Murty's method terminates for any fixed order
+\citep{murty1974}; so the walk leaves $\lambda^\star$ after finitely many steps.
+
 \paragraph{What is not proved.}
-The least-index argument of Appendix~\ref{sec:proof} does not carry over to ties in
-(L). Its direction problem is not strictly convex in the legs: raising both legs of an
-asset held at zero leaves the objective unchanged. And such ties are common. By
-\eqref{eq:legsum}, when the cap releases, both legs of every asset held at zero have zero
-multipliers at once. Whether the walk leaves every such tie without revisiting a
-partition is open, and it is the one point at which the lifted walk relies on its
-safeguards (Section~\ref{sec:bland}): a revisited partition stops the trace with a
-\code{CycleError}, and the iteration cap bounds it in any case.
+Part (v) needs a cap that binds with a positive multiplier. Where the cap is slack, or
+binds with a zero multiplier, as at its release, \eqref{eq:legsum} gives $\eta = 0$:
+both legs of an asset held at zero then have zero multipliers, and so does an idle leg
+whose partner is free. Nothing in $E$ then holds such an asset's legs, the direction
+problem is flat along raising both, and its complementarity matrix is only positive
+semidefinite, where the least-index rule is not known to terminate. Whether the walk
+leaves every such tie without revisiting a partition is open, and it is the one point at
+which the lifted walk relies on its safeguards (Section~\ref{sec:bland}): a revisited
+partition stops the trace with a \code{CycleError}, and the iteration cap bounds it in
+any case. Such ties are common, and on the stress families of
+Appendix~\ref{sec:degeneracy} the walk leaves every one of them.

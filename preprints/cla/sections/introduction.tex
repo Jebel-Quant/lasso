@@ -92,7 +92,8 @@ with box bounds and general linear constraints $A w = b$, $G w \le h$ (Section~\
 CLAs below accept box bounds and one budget row only.
 \item \textbf{A tested implementation.} Outside the assumptions of
 Proposition~\ref{prop:termination}, for a singular covariance, dependent constraints
-at a tie and ties under the gross-exposure cap, termination is safeguarded, not proved:
+at a tie and ties at which a gross-exposure cap does not bind, termination is
+safeguarded, not proved:
 a partition revisited at one $\lambda$ stops the trace with a \code{CycleError}, a trace
 that fails the optimality check that ends it is refused with an \code{OptimalityError},
 and an iteration cap bounds every walk (Table~\ref{tab:coverage}). Every turning point is checked for feasibility as it is

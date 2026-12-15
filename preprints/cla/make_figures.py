@@ -54,6 +54,7 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     group cap, run from the paper's listings (worked_example.pdf).
   * ``degeneracy``      -- Appendix B, Figure 6: the degeneracy boundary (degeneracy.pdf).
   * ``tie-degeneracy``  -- Appendix B: the tie-heavy stress families (no figure).
+  * ``lift-ties``       -- Appendix B: ties of the lifted walk under a gross-exposure cap (no figure).
   * ``active-rows``     -- Section 4.4: step cost against the number of active rows (no figure).
   * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
   * ``existing-cla``    -- Section 7.8: PyPortfolioOpt's CLA against cvxcla on the paper's
@@ -2425,6 +2426,141 @@ def check_tie_degeneracy(out_dir: Path) -> None:  # noqa: ARG001 - the shared ru
 
 
 # ======================================================================================
+# Check: lift-ties (Appendix B: ties of the walk under a gross-exposure cap)
+# ======================================================================================
+# Proposition 2 proves that the lifted walk leaves a tie when the cap holds there with a
+# positive multiplier. Where the cap is slack, or binds with a zero multiplier, the
+# direction problem is flat along "raise both legs of one asset", and finiteness rests on
+# the safeguards. These families are long-short (every box straddles zero) under a cap
+# that binds at the maximum-return end and releases along the path, so that most of
+# their ties fall in that unproved case.
+_LIFT_SIZES = [20, 60, 120, 240]
+_LIFT_SEEDS = range(8)
+_LIFT_CAPS = (1.1, 1.3, 1.6, 2.0)
+_LIFT_BOX = (-0.3, 0.5)
+
+
+def _lift_problem(mean: np.ndarray, cov: np.ndarray, a: np.ndarray | None = None) -> dict:
+    """A fully-invested long-short problem dict (the cap is passed separately)."""
+    n = len(mean)
+    return {
+        "mean": mean,
+        "covariance": cov,
+        "lower_bounds": np.full(n, _LIFT_BOX[0]),
+        "upper_bounds": np.full(n, _LIFT_BOX[1]),
+        "a": np.ones((1, n)) if a is None else a,
+        "b": np.ones(1),
+    }
+
+
+def _lift_tied_means(rng: np.random.Generator, n: int) -> dict:
+    """Means in 4 exactly-tied groups, as in tie-degeneracy, but long-short."""
+    base = rng.uniform(0.0, 1.0, 4)
+    return _lift_problem(np.resize(np.repeat(base, int(np.ceil(n / 4))), n), _tie_factor_cov(rng, n, _TIE_N_FACTORS))
+
+
+def _lift_pairs(rng: np.random.Generator, n: int) -> dict:
+    """Exchangeable pairs, as in tie-degeneracy, but long-short."""
+    kwargs = _tie_duplicated_assets(rng, n)
+    return _lift_problem(kwargs["mean"], kwargs["covariance"])
+
+
+def _lift_zero_block(rng: np.random.Generator, n: int) -> dict:
+    """Half the assets independent, of zero mean and outside the budget.
+
+    They are held at zero along the whole path, so both legs of each sit at zero with a
+    multiplier equal to the cap's: zero once the cap releases.
+    """
+    half = n // 2
+    cov = np.zeros((n, n))
+    cov[:half, :half] = _tie_factor_cov(rng, half, _TIE_N_FACTORS)
+    cov[half:, half:] = np.diag(rng.uniform(0.5, 2.0, n - half))
+    mean = np.concatenate([rng.uniform(0.0, 1.0, half), np.zeros(n - half)])
+    a = np.concatenate([np.ones(half), np.zeros(n - half)])[None, :]
+    return _lift_problem(mean, cov, a)
+
+
+def _lift_ties(cla: CLA, cap: float) -> tuple[int, int]:
+    """Return (ties where the cap binds on both sides, all other ties).
+
+    A tie is a run of turning points at one lambda (within the relative window of the
+    event selection), the first vertex excepted. Where the cap binds on the segments on
+    both sides its multiplier is positive, unless it vanishes at that very lambda; every
+    other tie, with the cap slack or binding on one side only, has a zero cap multiplier
+    and lies outside the finiteness part of Proposition 2.
+    """
+    tps = cla.turning_points
+    bound = other = 0
+    i = 1
+    while i < len(tps) - 1:
+        j = i
+        while j + 1 < len(tps) and abs(tps[j + 1].lamb - tps[i].lamb) <= 1e-10 * max(1.0, abs(tps[i].lamb)):
+            j += 1
+        if j > i and np.isfinite(tps[i].lamb) and j + 1 < len(tps):
+            before = 0.5 * (tps[i - 1].weights + tps[i].weights) if np.isfinite(tps[i - 1].lamb) else tps[i].weights
+            after = 0.5 * (tps[j].weights + tps[j + 1].weights)
+            binds = [abs(float(np.abs(w).sum()) - cap) <= 1e-9 for w in (before, after)]
+            bound += all(binds)
+            other += not all(binds)
+        i = j + 1
+    return bound, other
+
+
+def check_lift_ties(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
+    """Trace long-short tie families under a gross cap; certify every trace in its lifted form."""
+    from cvxcla import CycleError
+
+    families = {
+        "tied means": _lift_tied_means,
+        "exchangeable pairs": _lift_pairs,
+        "zero-mean block": _lift_zero_block,
+    }
+    grid = [(n, s, c) for n in _LIFT_SIZES for s in _LIFT_SEEDS for c in _LIFT_CAPS]
+    print(
+        f"{len(grid)} instances per family; sizes {_LIFT_SIZES}, seeds {_LIFT_SEEDS.start}..{_LIFT_SEEDS.stop - 1}, "
+        f"caps {_LIFT_CAPS}, boxes {_LIFT_BOX}\n"
+    )
+    print(
+        f"{'family':<20}{'certified':>10}{'off':>5}{'declined':>9}{'cycles':>7}{'other err.':>11}"
+        f"{'released':>9}{'tps/cap':>9}{'ties, cap bound':>16}{'other ties':>11}"
+    )
+    for name, build in families.items():
+        counts = dict.fromkeys(("certified", "off", "declined", "cycle", "error"), 0)
+        released = bound = other = 0
+        worst_ratio = 0.0
+        for n, seed, cap in grid:
+            kwargs = build(np.random.default_rng(seed), n)
+            try:
+                cla = CLA(**kwargs, leverage=cap)
+            except CycleError:
+                counts["cycle"] += 1
+                continue
+            except ValueError:
+                counts["declined"] += 1
+                continue
+            except RuntimeError:  # any other NumericalError: the iteration cap, a failed check
+                counts["error"] += 1
+                continue
+            res = _kkt_check_leverage(cla, kwargs["mean"], kwargs["covariance"], kwargs, cap)
+            worst = max(res.primal, res.stationarity, res.dual, res.complementarity)
+            counts["certified" if worst <= _TIE_CERTIFIED else "off"] += 1
+            gross = [float(np.abs(tp.weights).sum()) for tp in cla.turning_points]
+            released += gross[1] >= cap - 1e-9 and gross[-1] < cap - 1e-9
+            b, o = _lift_ties(cla, cap)
+            bound += b
+            other += o
+            worst_ratio = max(worst_ratio, len(cla.turning_points) / (100 * (2 * n + 2)))
+        print(
+            f"{name:<20}{counts['certified']:>10}{counts['off']:>5}{counts['declined']:>9}{counts['cycle']:>7}"
+            f"{counts['error']:>11}{released:>9}{worst_ratio:>8.1%}{bound:>16}{other:>11}"
+        )
+    print(f"\n'certified': every turning point passes the lifted KKT certificate to {_TIE_CERTIFIED:g}.")
+    print("'released': traces whose cap binds at the first turning point and is slack at the last.")
+    print("'ties, cap bound': ties at which the cap binds on both sides, the case Proposition 2 covers;")
+    print("'other ties': the cap slack or binding on one side only, where finiteness is not proved.")
+
+
+# ======================================================================================
 # Check: osqp (Sections 7.2 and 7.5: the S&P 500 trace against the factor-form grids)
 # ======================================================================================
 
@@ -3361,6 +3497,7 @@ class Target(enum.StrEnum):
     real_frontier = "real-frontier"
     degeneracy = "degeneracy"
     tie_degeneracy = "tie-degeneracy"
+    lift_ties = "lift-ties"
     active_rows = "active-rows"
     osqp = "osqp"
     existing_cla = "existing-cla"
@@ -3393,6 +3530,7 @@ STEPS: list[Step] = [
     Step(Target.worked_example, "Section 6.4, Figure 3 (worked_example.pdf)", figure_worked_example, False),
     Step(Target.degeneracy, "Appendix B, Figure 6 (degeneracy.pdf)", figure_degeneracy, False),
     Step(Target.tie_degeneracy, "Appendix B: tie-heavy stress families", check_tie_degeneracy, False),
+    Step(Target.lift_ties, "Appendix B: ties under a gross-exposure cap", check_lift_ties, False),
     Step(Target.active_rows, "Section 4.4: step cost against the active rows", check_active_rows, False),
     Step(Target.osqp, "Sections 7.2 and 7.5: the S&P 500 trace against QP grids", check_osqp, False),
     Step(Target.existing_cla, "Section 7.8: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),

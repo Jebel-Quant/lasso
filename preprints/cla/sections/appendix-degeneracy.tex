@@ -53,6 +53,18 @@ to $\textrm{cond}(\Sig) = 10^{16}$ when the eigenvectors are random. When they a
 with the assets the free block inherits the full spread, and the guard declines a band of
 condition numbers just above its threshold of $10^{12}$ (Section~S3).
 
+\paragraph{Ties under the cap.}
+Three long-short families of $128$ instances each, every box $[-0.3, 0.5]$, put the
+lifted walk through the ties that part (v) of Proposition~\ref{prop:lift} does not cover:
+tied means and exchangeable pairs, as above, and a block of zero-mean assets outside the
+budget, held at zero along the whole path; $n$ runs up to $240$ and the cap from $1.1$ to
+$2$, so that it binds at the maximum-return end and, in $368$ traces, releases along the
+path (\target{lift-ties}). Every trace but one passes the KKT certificate of the lifted
+problem, built independently of the package's lift; the other is declined, none stops
+with a \code{CycleError} or another error, and none uses more than $1.1\%$ of the
+iteration cap. Of their $15{,}283$ ties, $8{,}017$ have the cap slack or binding on one
+side only, where its multiplier is zero, and the walk leaves all of them.
+
 \paragraph{Event ties.}
 Ties are handled by the least-index rule of Section~\ref{sec:bland}. On four deliberately
 degenerate families of $32$ instances each, with $n$ up to $240$ (tied means,
