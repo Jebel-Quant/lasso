@@ -232,9 +232,27 @@ asset leaves $w$ unchanged. The loop never meets that singularity. Call a leg
 drops the leave-a-bound events of idle legs, so both legs of an asset are never free
 together. Every free block is then a signed principal submatrix of $\Sig$, served
 through the operator interface without forming $P\trans\Sig P$, and a factor backend
-keeps its Woodbury solve. At a tie the cap's own events, its release or activation, are
-taken before the lowest-index rule applies. Dropping these events loses nothing, and where the
-cap binds the walk leaves every tie:
+keeps its Woodbury solve.
+
+One identity carries the analysis of the lift. Let $g$ be the gradient of the Lagrangian
+in $w$ without the cap and the box, and $\eta \ge 0$ the cap's multiplier ($\eta = 0$
+while the cap is slack). The multiplier of a leg's lower bound, its reduced gradient, is
+$r_{i^+} = g_i + \eta$ for the long leg of asset $i$ and $r_{i^-} = -g_i + \eta$ for the
+short one, so
+\begin{equation}\label{eq:legsum}
+r_{i^+} + r_{i^-} = 2\eta.
+\end{equation}
+Three consequences follow. A dropped event never fires alone: an idle leg's multiplier is
+$2\eta + \pi$, with $\pi \ge 0$ the multiplier of the other leg's upper bound, so it
+reaches zero only where $\eta$ or $\pi$ does, and the cap or the other leg then releases
+at the same $\lambda$. Ties come in groups: when the cap releases, $\eta$ reaches zero, and
+both legs of every asset held at zero have zero multipliers at once. And where the cap
+binds with $\eta > 0$, every asset held at zero has a leg whose multiplier is positive,
+so no direction of the next segment can raise both its legs, and the direction problem
+at a tie keeps the strict convexity that Proposition~\ref{prop:termination} needs. At a
+tie the cap's own events, its release or activation, are taken before the lowest-index
+rule applies. Dropping the idle legs' events loses nothing, and where the cap binds the
+walk leaves every tie:
 
 \begin{proposition}\label{prop:lift}
 Let $\Sig \succ 0$. Start the walk on the lifted problem from a valid partition in which
@@ -255,10 +273,8 @@ $GP$, the cap row and the leg bounds on which a leg sits) are linearly independe
 walk leaves the tie after finitely many steps.
 \end{proposition}
 
-Appendix~\ref{sec:liftproof} gives the proof. It shows that the multiplier of an idle
-leg is $2\eta + \pi$, where $\eta$ is the cap's multiplier and $\pi$ that of the other
-leg's upper bound. That sum can reach zero only where $\eta$ or $\pi$ does, so the idle
-leg's event is always tied with the release of the cap or of the other leg. What (iii) and
+Appendix~\ref{sec:liftproof} gives the proof, which rests on \eqref{eq:legsum}: its
+first consequence gives (ii) and its third gives (v). What (iii) and
 (iv) assume, that the walk leaves every tie without revisiting a partition, (v) proves
 where the cap binds with a positive multiplier. Where it is slack or binds with a zero
 multiplier it is open, and the iteration cap covers it (Table~\ref{tab:coverage}); on
