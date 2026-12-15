@@ -4,22 +4,22 @@ requires-python = ">=3.11"
 
 [manifest]
 requirements = [
-    { name = "cvxcla", specifier = "==3.1.0" },
+    { name = "cvxcla", specifier = "==3.1.1" },
     { name = "numpy", specifier = "==2.4.6" },
     { name = "scipy", specifier = "==1.17.1" },
 ]
 
 [[package]]
 name = "cvxcla"
-version = "3.1.0"
+version = "3.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "highspy" },
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c8/27/7f84e51421a09123272f119c67b53e69e96215056c07e7d54ca73b767b82/cvxcla-3.1.0.tar.gz", hash = "sha256:09bda82f57f885b1bd397610e0e52d333dc89fa8c40509cce871a75a1fbe6fa1", size = 412488, upload-time = "2026-12-15T03:50:31.618Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/07/c4/65a7637211fcbd26ee03d013565185ad1ec7a44a36cc97b48cdc3da61c2b/cvxcla-3.1.1.tar.gz", hash = "sha256:7968526bd90deb0f948011258652d7d9ebb84c356bd98b6c818428ae6866a3bd", size = 413068, upload-time = "2026-12-15T05:02:34.62Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ee/e1/8bd5789673a4aced303a0cd79a23631a1965107f0f4ea77a75811b0e720d/cvxcla-3.1.0-py3-none-any.whl", hash = "sha256:175f74c35ccdefaebf7317866b4ded4e8f75a4bd20a33ed6ecb790a121b812e7", size = 155041, upload-time = "2026-12-15T03:50:29.872Z" },
+    { url = "https://files.pythonhosted.org/packages/08/77/029fdd72e3f762db96030db0bdd3d06f678b8b0bb029b2bfc1c738dea24f/cvxcla-3.1.1-py3-none-any.whl", hash = "sha256:d61b0d89ef1b202ca049539681669aad70412e92e41948549f6a8885c69bc51b", size = 155240, upload-time = "2026-12-15T05:02:33.213Z" },
 ]
 
 [[package]]

@@ -25,9 +25,9 @@ $8\times10^{-15}$, and $\lambda c/s$ to a relative $1.2\times10^{-13}$. Multiply
 slope floors by any factor from $10^{-6}$ to $10^{4}$ leaves the traces of the $40$- and
 $494$-asset S\&P 500 problems, the $600$-day window and the $320$-asset factor market bit
 for bit unchanged. Only at $10^{6}$ does the floor start to swallow genuine slopes: the
-$40$-asset trace is still unchanged, the $600$-day window's weights move by
-$7\times10^{-2}$, and the trace of the $494$-asset problem and of the factor market is
-declined. So on these inputs genuine slopes and round-off are about ten orders of
+$40$-asset trace is still unchanged, the $600$-day window's trace leaves its path and is
+refused by the optimality check that ends every trace (an \code{OptimalityError}), and
+the trace of the $494$-asset problem and of the factor market is declined. So on these inputs genuine slopes and round-off are about ten orders of
 magnitude apart.
 
 \paragraph{The user tolerance.}

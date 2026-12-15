@@ -164,7 +164,7 @@ $T$-dimensional observation space. The saving is in storage: when the dense matr
 (or $K$) stays well below $n$ (Section~\ref{sec:rankscaling}). On the last $300$ days of
 the S\&P~500 data of Section~\ref{sec:empirical} ($T = 300 < n = 494$) both backends trace
 the same $81$ turning points, with weights within $2\times10^{-14}$; the Gram backend
-takes $42$~ms against $30$~ms for the dense one without a ridge, and $22$ against $21$~ms
+takes $46$~ms against $34$~ms for the dense one without a ridge, and $27$ against $26$~ms
 with a ridge of $10^{-5}$ (\target{real-frontier}). Both traces pass the KKT certificate
 (Table~\ref{tab:kkt}).
 
