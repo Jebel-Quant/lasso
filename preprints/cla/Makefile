@@ -19,7 +19,7 @@ LISTINGS := $(wildcard listings/*.py listings/*.out)
 INCLUDED += $(LISTINGS)
 $(MAIN).pdf $(ARXIV_TARBALL): $(LISTINGS)
 
-# The supplementary material: the full results of the robustness studies that Appendix B
+# The supplementary material: the full results of the robustness studies that Appendix A
 # summarizes. It cites the paper's labels through xr-hyper, so it is built after the paper
 # and from its own folder, with the bundled class on the search path.
 SUPP := supplement/supplement

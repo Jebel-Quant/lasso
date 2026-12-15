@@ -6,7 +6,7 @@ The experiments answer three questions, in this order: whether the trace is corr
 solve rather than from bookkeeping (Sections~\ref{sec:scaling}--\ref{sec:rankscaling}); and
 how it compares with the alternatives, a QP swept over a grid and a parametric QP solver
 (Sections~\ref{sec:clarabel} and~\ref{sec:qpoases}). A real S\&P 500 frontier closes the section
-(Section~\ref{sec:empirical}); further checks are in Appendices~\ref{sec:details} and~\ref{sec:degeneracy}.
+(Section~\ref{sec:empirical}); further checks are in Appendix~\ref{sec:degeneracy} and the supplementary material.
 Table~\ref{tab:timings} collects the timings, each a median of repeated runs in a fresh
 interpreter; Computational details says how they were taken and how far they vary.
 
@@ -24,7 +24,12 @@ market match the same reference QP to $2\times10^{-12}$ or better
 (\target{validate-constraints}): a neutrality row, which makes the first vertex a linear
 program; per-sector caps, an inequality active along most of the path; and a $130/30$
 book whose gross-exposure cap (Section~\ref{sec:leverage}) the reference QP models with
-auxiliary variables $t \ge \lvert w\rvert$, independently of the lift.
+auxiliary variables $t \ge \lvert w\rvert$, independently of the lift. The factor backend
+matches the dense trace of the same $\Sig$ on ill-conditioned models ($\Delta$ with
+condition numbers up to $10^{14}$, loadings collinear to within $10^{-10}$, and the full
+rank $K = n = 120$): the same turning points, weights equal to within
+$1.0\times10^{-12}$, and KKT residuals of at most $1.0\times10^{-13}$
+(\target{validate-factor}).
 
 A reference solver only shows that two codes agree; a KKT certificate tests the trace
 itself (\target{validate-kkt}). At three interior points of every segment of nonzero
@@ -44,9 +49,8 @@ test does detect errors: weights shifted by $10^{-3}$, or paired with the $\lamb
 another segment, raise the residual by six to nine orders of magnitude. At run time
 \pkg{cvxcla} checks each turning point for feasibility (Section~\ref{sec:bland}) and ends
 every trace with this certificate at the start and at the midpoint of each segment,
-refusing the trace with an \code{OptimalityError} if a residual exceeds $10^{-6}$; the
-full certificate is a separate, slower test, offered as \code{cvxcla.certify}
-(Section~\ref{sec:custom}).
+refusing the trace if a residual exceeds $10^{-6}$; the full certificate is a separate,
+slower test, shipped as \code{cvxcla.certify}.
 
 \begin{table}[t]
 \centering
@@ -122,21 +126,15 @@ $O(n^2)$ for either backend.
 Where the dense backend cannot run, from $n = 10^4$ to $10^5$, we trace two $K=10$ markets
 with the factor backend and with the Gram backend on $T = 250$ observations, its ridge the
 same share ($2\%$) of the mean variance as on the S\&P~500 (Table~\ref{tab:large},
-\target{large-scale}). On the market above, where every asset turns free, a trace has
-about $n$ turning points of $n$ weights each, so the stored frontier, $9n^2$ bytes with
-the free masks, is what limits it: $21$~GiB at $n = 5\times10^4$, and $84$~GiB at $10^5$,
-more than the machine holds, so that size is not run.
-Time is not the limit: the factor backend takes $411$~s at $n = 5\times 10^4$, $8$~ms a
-step, about half of it in the KKT solves, and the rest split between the event scan, the
-closing optimality check and the per-step bookkeeping in Python; the Gram backend, whose
-solve works in the $T$-dimensional observation space, spends three quarters of its time
-there. On a market shaped like an equity market (betas around one on a market factor,
-returns priced by beta, specific risk below the market's), few assets are free at once, as
-on the S\&P~500: at $n = 10^5$ the trace has $770$ turning points with at most $437$ assets
-free, and takes $7$~s with the factor backend and $6$~s with the Gram backend.
-\pkg{cvxcla} keeps every turning point, since they are its output, and has no streaming
-interface; a user who needs only part of a large all-free frontier can end the trace
-early with \code{stop}, at the turning point where a chosen asset leaves its bound.
+\target{large-scale}). Where every asset turns free, a trace has about $n$ turning points of $n$ weights each,
+so memory, not time, is the limit: the stored frontier takes $9n^2$ bytes, $21$~GiB at
+$n = 5\times10^4$ and $84$~GiB at $10^5$, more than the machine holds, while the factor
+backend takes $411$~s at $5\times10^4$, $8$~ms a step, about half of it in the KKT
+solves. On an equity-like market (betas around one, returns priced by beta) few assets are
+free at once, as on the S\&P~500: at $n = 10^5$ the trace has $770$ turning points, at
+most $437$ assets free, and takes $7$~s with the factor backend and $6$~s with the Gram
+backend. A user who needs only part of a large frontier can end the trace early with
+\code{stop}, at the turning point where a chosen asset leaves its bound.
 
 \begin{table}[t]
 \centering\small
@@ -145,10 +143,8 @@ early with \code{stop}, at the turning point where a chosen asset leaves its bou
 market & backend & $n$ & points & max $|\F|$ & time (s) & KKT & frontier \\
 \hline
 all free & factor & $10^4$ & $10{,}003$ & $10{,}000$ & $21$ & $40\%$ & $0.8$~GiB \\
- & & $2\times10^4$ & $20{,}005$ & $20{,}000$ & $67$ & $49\%$ & $3.4$~GiB \\
  & & $5\times10^4$ & $50{,}001$ & $50{,}000$ & $411$ & $51\%$ & $21$~GiB \\
  & Gram & $10^4$ & $10{,}021$ & $10{,}000$ & $52$ & $65\%$ & $0.8$~GiB \\
- & & $2\times10^4$ & $20{,}027$ & $20{,}000$ & $198$ & $75\%$ & $3.4$~GiB \\
  & & $5\times10^4$ & $50{,}023$ & $50{,}000$ & $1162$ & $75\%$ & $21$~GiB \\
 equity-like & factor & $10^4$ & $263$ & $143$ & $0.4$ & $19\%$ & $0.02$~GiB \\
  & & $10^5$ & $770$ & $437$ & $6.9$ & $25\%$ & $0.65$~GiB \\
@@ -159,7 +155,7 @@ equity-like & factor & $10^4$ & $263$ & $143$ & $0.4$ & $19\%$ & $0.02$~GiB \\
 \caption{Traces at $n = 10^4$ to $10^5$, each in a fresh process: turning points, the
 largest free set, the trace time, its share spent in the KKT solves, and the stored
 frontier. At $n = 10^5$ the all-free frontier would hold $84$~GiB and is not traced; the
-equity-like rows at $2\times10^4$ and $5\times10^4$ are in the console output.
+rows at $2\times10^4$, and the equity-like ones at $5\times10^4$, are in the console output.
 Produced by \target{large-scale}.}
 \label{tab:large}
 \end{table}
@@ -212,7 +208,10 @@ the incremental S\&P~500 entry come from a later rerun (Computational details).}
 
 The incremental dense backend (Section~\ref{sec:incremental}) runs the same loop with
 rank-one updates of $\Sig_{\F\F}\inv$, an $O(n^3)$ trace up to $6\times$ faster than
-the dense one (Table~\ref{tab:timings}). The factor backend is still $5\times$ faster
+the dense one (Table~\ref{tab:timings}). Its drift is small: up to $n = 2560$ its weights
+stay within $2.1\times10^{-13}$ of the dense ones, at the same turning points, and at
+$n = 2560$ its KKT residual is $3.4\times10^{-13}$ against the dense backend's
+$1.1\times10^{-13}$ (\target{validate-incremental}). The factor backend is still $5\times$ faster
 than it at $n=2560$, so the speed comes from the structured solve, not from block
 elimination. An incremental Woodbury update would add little at $K=10$, where each step's
 $O(n)$ work dominates.
@@ -337,7 +336,12 @@ backend on the same rank-$20$ matrix. Its frontier is close to the full one but 
 same: at $201$ expected returns spanning both, the weights differ by at most $0.061$
 (median $0.022$), and the rank-$20$ portfolio, held under the full sample covariance, has
 a volatility at most $1.3\%$ above the least attainable at that return (median
-$0.22\%$); the model itself misjudges that volatility by $-0.9\%$ to $+0.4\%$.
+$0.22\%$); the model itself misjudges that volatility by $-0.9\%$ to $+0.4\%$. On the
+last $300$ days ($T = 300 < n = 494$) the Gram backend (Section~\ref{sec:gram}) and the
+dense one trace the same $81$ turning points, with weights within $2\times10^{-14}$; the
+Gram backend takes $46$~ms against $34$~ms without a ridge, and $27$ against $26$~ms with a
+ridge of $10^{-5}$. A $494\times494$ matrix is small and $T = 300$ is not small against
+$n = 494$, so neither case in which the Gram backend pays off holds here.
 \pkg{cvxcla} controls only the computational error: an exact frontier of a noisy
 estimate is still noisy, and which estimate to trace is a statistical choice outside
 the package.
@@ -360,21 +364,13 @@ same code on the same machine and finds that most of the gap comes from solving 
 separate linear system for each candidate asset, so that any vectorized event search
 closes most of it.
 
-Speed aside, both open CLAs with this scope, \pkg{PyPortfolioOpt} and the R package
-\pkg{CLA}~0.96-3 \citep{rcla}, were checked against an independent convex solver on $90$
-problems in eight families (Section~S5 of the supplement,
-\replfile{replication/bldp_agree.py}{bldp\_agree.py} and
-\replfile{replication/rcla_agree.py}{rcla\_agree.py}): a trace counts if every turning
-point and chord midpoint is a minimum-variance portfolio by \pkg{Clarabel}. On the $57$
-feasible well-posed problems \pkg{PyPortfolioOpt} returns the efficient frontier on $24$,
-an incomplete one on $32$, and cycles on one; the R package and \pkg{cvxcla} return it on
-all $57$. The $30$ degenerate problems (identical or tied returns, duplicated assets, a
-rank-deficient sample covariance) separate the three codes: \pkg{PyPortfolioOpt} raises
-an error on $24$; the R package refuses $13$ at its check of the covariance or in a
-singular solve, is efficient on $2$, and on identical and tied returns returns $10$
-incomplete frontiers and does not finish $5$ within two minutes; \pkg{cvxcla} returns
-the efficient frontier on all $30$. The failures of both codes are those of their
-implementations, not of the algorithm.
+Checked against \pkg{Clarabel} on $90$ problems in eight families (Section~S5 of the
+supplement), \pkg{PyPortfolioOpt} returns the efficient frontier on $24$ of the $57$
+feasible well-posed problems and the R package \pkg{CLA}~0.96-3 \citep{rcla} on all
+$57$; on the $30$ degenerate ones (identical or tied returns, duplicated assets, a
+rank-deficient sample covariance) \pkg{PyPortfolioOpt} raises an error on $24$ and the R
+package is efficient on $2$. \pkg{cvxcla} returns the efficient frontier on all $87$.
+The failures are those of the implementations, not of the algorithm.
 
 \begin{table}[tb]
 \centering

@@ -52,21 +52,21 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     the paper includes verbatim, and checks its output against the paper's (no figure).
   * ``worked-example``  -- Section 6.4, Figure 3: a 130/30 book on the S&P 500 with a
     group cap, run from the paper's listings (worked_example.pdf).
-  * ``degeneracy``      -- Appendix B, Figure 6: the degeneracy boundary (degeneracy.pdf).
-  * ``tie-degeneracy``  -- Appendix B: the tie-heavy stress families (no figure).
-  * ``lift-ties``       -- Appendix B: ties of the lifted walk under a gross-exposure cap (no figure).
+  * ``degeneracy``      -- Appendix A, Figure 6: the degeneracy boundary (degeneracy.pdf).
+  * ``tie-degeneracy``  -- Appendix A: the tie-heavy stress families (no figure).
+  * ``lift-ties``       -- Appendix A: ties of the lifted walk under a gross-exposure cap (no figure).
   * ``active-rows``     -- Section 4.4: step cost against the number of active rows (no figure).
   * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
   * ``existing-cla``    -- Section 7.8: PyPortfolioOpt's CLA against cvxcla on the paper's
     long-only problems (no figure).
   * ``validate-kkt``    -- Section 7.1, Table 5: the KKT certificate (no figure).
-  * ``validate-scaling`` -- Appendix A.1: invariance under a change of units, and the
+  * ``validate-scaling`` -- Supplement S6.1: invariance under a change of units, and the
     sensitivity of the trace to the slope floor (no figure).
-  * ``validate-projection`` -- Appendix B: how often the feasibility projection fires
+  * ``validate-projection`` -- Appendix A: how often the feasibility projection fires
     and how large its corrections are (no figure).
   * ``validate-factor`` -- Section 5: the factor backend against the dense trace on
     ill-conditioned and degenerate factor models (no figure).
-  * ``validate-conditioning`` -- Appendix B: problems of prescribed condition number
+  * ``validate-conditioning`` -- Appendix A: problems of prescribed condition number
     across the singularity guard, each trace and its reference QP certified (no figure).
   * ``validate-incremental`` -- Section 5: round-off drift of the incremental backend
     against the dense one on the scaling problems (no figure).
@@ -2426,7 +2426,7 @@ def check_tie_degeneracy(out_dir: Path) -> None:  # noqa: ARG001 - the shared ru
 
 
 # ======================================================================================
-# Check: lift-ties (Appendix B: ties of the walk under a gross-exposure cap)
+# Check: lift-ties (Appendix A: ties of the walk under a gross-exposure cap)
 # ======================================================================================
 # Proposition 2 proves that the lifted walk leaves a tie when the cap holds there with a
 # positive multiplier. Where the cap is slack, or binds with a zero multiplier, the
@@ -3030,7 +3030,7 @@ def check_validate_kkt(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
 
 
 # ======================================================================================
-# Check: validate-scaling  (Appendix A.1: units and the slope floor)
+# Check: validate-scaling  (Supplement S6.1: units and the slope floor)
 # ======================================================================================
 _VSCALE_FACTORS = (1e-6, 1e-3, 1.0, 1e3, 1e6)  # rescalings of mu and of Sigma
 _VSCALE_FLOORS = (1e-6, 1e-4, 1e-2, 1.0, 1e2, 1e4, 1e6)  # multiples of the slope floors
@@ -3231,7 +3231,7 @@ def check_validate_incremental(out_dir: Path) -> None:  # noqa: ARG001 - the sha
 
 
 # ======================================================================================
-# Check: validate-projection  (Appendix A feasibility corrections)
+# Check: validate-projection  (Appendix A: feasibility corrections)
 # ======================================================================================
 def _vproj_trace(mean: np.ndarray, cov: np.ndarray) -> tuple[str, list[tuple[float, float, float]]]:
     """Trace a long-only problem, recording every feasibility projection that changes a point.
@@ -3374,7 +3374,7 @@ def check_validate_factor(out_dir: Path) -> None:  # noqa: ARG001 - the shared r
 
 
 # ======================================================================================
-# Check: validate-conditioning  (Appendix A conditioning study)
+# Check: validate-conditioning  (Appendix A: conditioning study)
 # ======================================================================================
 _VCOND_N = 60
 _VCOND_SEED = 5

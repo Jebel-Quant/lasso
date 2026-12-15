@@ -76,3 +76,8 @@ rather than returning a wrong frontier. The completed traces of the tied-means, 
 families satisfy the hypotheses of Proposition~\ref{prop:termination} at every turning
 point; the declined one and the overlapping caps do not, and no trace
 used more than $1.5\%$ of the iteration cap $100(n+p+1)$ (Section~S4).
+The overlapping caps also measure the cost of active rows (Section~\ref{sec:ineq}): with a
+median $|\Sset|$ of about $50$, $80$ and $170$ at $n = 60$, $120$ and $240$, a step takes
+about $5$, $10$ and $23$ times as long as on the same market without the caps, $6.2$~ms
+against $0.27$~ms at $n = 240$; loosening the caps until a median of $11$ rows is active
+brings it to $0.39$~ms (\target{active-rows}).

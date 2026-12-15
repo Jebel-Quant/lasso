@@ -15,21 +15,11 @@ the null space of the active rows, which \code{rcond\_free} lets it check before
 trusting the solve (Appendix~\ref{sec:degeneracy}). Four backends ship with the package, and a user can add
 others without touching the loop (Section~\ref{sec:custom}).
 
-The work is split between two layers of the package. The private subpackage
-\code{cvxcla.\_linalg} implements the protocol and the linear algebra behind it: the four
-operators and their free-block solves
-(\srcfile{src/cvxcla/_linalg/operators/dense.py}{dense.py},
-\srcfile{src/cvxcla/_linalg/operators/factor.py}{factor.py},
-\srcfile{src/cvxcla/_linalg/operators/gram.py}{gram.py}), the bordered solve of
-\eqref{eq:saddle} (\srcfile{src/cvxcla/_linalg/kkt/bordered.py}{bordered.py}) and the
-affine projection of Appendix~\ref{sec:degeneracy}
-(\srcfile{src/cvxcla/_linalg/kkt/projection.py}{projection.py}); it knows nothing of
-portfolios. The rest of \pkg{cvxcla} implements everything that is specific to the
-frontier: the turning-point loop, the starting portfolio, the event scan and tie-break,
-the gross-exposure lift, the feasibility checks and the error handling. Its four
-backends, \code{DenseCovariance} and the three of the paragraphs below, validate their
-inputs and return the corresponding operator of the linear-algebra layer
-(\srcfile{src/cvxcla/operators/builders.py}{operators/builders.py}).
+The protocol, the four operators, the bordered solve of \eqref{eq:saddle} and the affine
+projection of Appendix~\ref{sec:degeneracy} live in a private subpackage,
+\code{cvxcla.\_linalg} (\srcfile{src/cvxcla/_linalg/}{src/cvxcla/\_linalg}), which knows
+nothing of portfolios; the rest of \pkg{cvxcla} holds what is specific to the frontier:
+the loop, the first vertex, the event scan, the lift and the checks.
 
 \begin{figure}[t]
 \centering
@@ -87,9 +77,8 @@ Member & Returns & Used for \\
 \end{table}
 
 \paragraph{Dense.} \code{DenseCovariance} wraps an explicit matrix and solves the free
-block by Cholesky (\code{scipy.linalg.cho\_factor} when \pkg{SciPy} is installed,
-\code{numpy.linalg.cholesky} otherwise), falling back to LU on the rare
-block that is not numerically positive definite. It reproduces the classical CLA and is
+block by Cholesky, falling back to LU on the rare block that is not numerically
+positive definite. It reproduces the classical CLA and is
 the reference backend.
 
 \paragraph{Incremental dense.}
@@ -99,15 +88,8 @@ $\Sig_{\F\F}\inv$: because the free set changes by one asset per turning point, 
 bordered rank-one update or a symmetric deletion costs $O(n_\F^2)$ against a fresh
 $O(n_\F^3)$ factorization. A non-positive Schur pivot or a multi-asset change triggers a
 full refactorization. A maintained inverse carries round-off from step to step over the
-roughly $n$ updates of a trace, so the backend is opt-in.
-
-Section~\ref{sec:baseline} measures its gain, and it passes the same KKT certificate as
-the dense backend (Table~\ref{tab:kkt}). On the long-only problems of
-Section~\ref{sec:scaling} the drift is small: the incremental weights stay within $2.1\times10^{-13}$ of the dense ones
-up to $n = 2560$, at the same turning points, and at $n = 2560$ its KKT residual is
-$3.4\times10^{-13}$ against the dense backend's $1.1\times10^{-13}$
-(\code{make\_figures.py validate-incremental}); this trace is not among those of
-Table~\ref{tab:kkt}.
+roughly $n$ updates of a trace, so the backend is opt-in; Section~\ref{sec:baseline}
+measures its gain and its drift.
 
 \paragraph{Factor (diagonal-plus-low-rank).}
 \code{FactorCovariance} represents
@@ -138,16 +120,9 @@ $K$ is the number of directions kept. An indefinite $\Delta$ is refused: a signe
 low-rank term can still give a positive-definite $\Sig$, but $W$ would then be
 indefinite, so such a covariance is passed as a dense matrix. Since $d > 0$, $W$ is
 positive definite, and the factor solve needs no guard of its own beyond the one on
-$\Sig_{\F\F}$.
-
-The factor backend was tested against the dense trace of the same $\Sig$ on
-ill-conditioned models: $\Delta$ with condition numbers up to $10^{14}$, loadings
-collinear to within $10^{-10}$, and the full rank $K = n = 120$
-(\target{validate-factor}). It finds the same turning points, with weights equal to within
-$1.0\times10^{-12}$ and KKT residuals of at most $1.0\times10^{-13}$. A low-rank
-\emph{approximation} of a sample covariance is a different matter: it traces the
-frontier of the approximation, which is a different frontier
-(Section~\ref{sec:empirical}).
+$\Sig_{\F\F}$. Section~\ref{sec:exactness} checks the backend on ill-conditioned models. A
+low-rank \emph{approximation} of a sample covariance traces the frontier of the
+approximation, a different frontier (Section~\ref{sec:empirical}).
 
 \paragraph{Data matrix (Gram).}
 \label{sec:gram}
@@ -165,14 +140,7 @@ $T$-dimensional observation space. The backend is the right choice in two cases:
 is too large for an $n\times n$ matrix to be stored, since it holds $Tn$ numbers; and when
 there are few observations relative to the assets ($T \ll n$) and many assets are free,
 since its solve then costs $O(n_\F T)$ per step rather than $O(n_\F^3)$. Otherwise the
-dense matrix is as fast or faster, as for the factor backend (Section~\ref{sec:rankscaling}). On the last $300$ days of
-the S\&P~500 data of Section~\ref{sec:empirical} ($T = 300 < n = 494$) both backends trace
-the same $81$ turning points, with weights within $2\times10^{-14}$; the Gram backend
-takes $46$~ms against $34$~ms for the dense one without a ridge, and $27$ against $26$~ms
-with a ridge of $10^{-5}$ (\target{real-frontier}). Neither condition holds here: a
-$494\times494$ matrix is small, and $T = 300$ is not small against $n = 494$, so the Gram
-backend is not faster on this instance. Both traces pass the KKT certificate
-(Table~\ref{tab:kkt}).
+dense matrix is as fast or faster (Section~\ref{sec:empirical}).
 
 \subsection{Regularization through the operator}
 \label{sec:regularization}
@@ -196,11 +164,8 @@ A backend is a subclass of \code{QuadraticForm} that implements the five members
 Table~\ref{tab:protocol}. For a block-diagonal covariance $\Sig = \operatorname{blockdiag}(S_1, \dots, S_m)$,
 assets in groups with no cross-group covariance (a structure the package does not
 ship), the free-block solve
-splits into one Cholesky solve per block. The two members that carry the structure are
-below; the helper \code{\_free\_blocks} yields, for each group, the positions of its free
-assets and their sub-block of $\Sig$, and \code{n}, \code{matvec} and \code{block\_matvec} are a few lines each. The
-complete class, with the check below, is \code{custom\_backend.py} in the replication
-materials and is also in the package documentation
+splits into one Cholesky solve per block; the two members that carry the structure are
+below, and the complete class is in the package documentation
 (\srcfile{docs/custom-backend.md}{docs/custom-backend.md}).
 
 \begin{codeblock}
@@ -213,17 +178,8 @@ exact to the accuracy of \code{solve\_free}; an approximate solver traces the fr
 the matrix it effectively applies.
 
 \paragraph{Checking a backend.}
-\code{CLA} runs on the block-diagonal backend unchanged: on four groups of five assets it
-traces the same $19$ turning points as the dense matrix. The package's test suite,
-\srcfile{tests/test_custom_backend.py}{tests/test\_custom\_backend.py}, checks the same
-with general constraints and with a gross-exposure cap, which goes through
-\code{block\_matvec}. The package checks each turning point for feasibility, and each
-trace for optimality against the backend it was given (Section~\ref{sec:exactness});
-optimality against the intended $\Sig$ is what the KKT certificate tests when it is given
-an explicit dense matrix. The package ships it as \code{cvxcla.certify}
-(\srcfile{src/cvxcla/certificate.py}{certificate.py}): it applies to any trace, takes
-$\Sig$ only through products, so it runs on any backend, and given an explicit dense
-matrix it checks the backend as well as the trace; it needs a linear program at
-vertices whose multipliers are not determined. The numbers reported in this paper come
-from the replication script's own implementation (\code{\_kkt\_check} in
-\code{make\_figures.py}), written independently of the package.
+On four groups of five assets the block-diagonal backend traces the same $19$ turning
+points as the dense matrix, also with general constraints and a gross-exposure cap. A
+trace is checked at run time against the backend it was given; whether that backend
+applies the intended $\Sig$ is what the KKT certificate of Section~\ref{sec:exactness}
+tests when given the explicit matrix, shipped as \code{cvxcla.certify}.
