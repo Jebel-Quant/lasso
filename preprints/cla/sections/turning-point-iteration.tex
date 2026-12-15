@@ -144,6 +144,16 @@ Murty's least-index rule on a positive-definite complementarity problem
 correspondence of Table~\ref{tab:pivots} between them, which makes the walk's own
 lowest-index flip that rule, so a tie needs no auxiliary solve.
 
+\paragraph{Scope.}
+This is not an anti-cycling rule for degenerate parametric QPs in general. It uses two
+features of the problem: the parameter enters only the linear term, so every condition of
+a partition is affine in $\lambda$ and a partition once left is never valid again; and,
+under the hypotheses, the direction problem at a tie is strictly convex with independent
+tied constraints, so its complementarity matrix is a P-matrix, the class on which the
+least-index rule is finite. An event-based walk on any parametric QP with these features
+inherits the result. Where the Hessian is only positive semidefinite, as in the lift of
+Section~\ref{sec:leverage}, the matrix is only positive semidefinite and it does not.
+
 \paragraph{Beyond the hypotheses.}
 The proposition holds in exact arithmetic and under its hypotheses;
 Table~\ref{tab:coverage} sorts the features of the package by what is proved for them.
