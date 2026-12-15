@@ -93,24 +93,25 @@
 \abstract{
 \pkg{cvxcla} is an open-source Python implementation of Markowitz's Critical Line
 Algorithm (CLA), which returns the \emph{entire} mean--variance efficient frontier as a
-finite list of turning points, exact to round-off. Its turning-point loop uses the
-covariance only through a five-member operator protocol, so dense, diagonal-plus-low-rank,
-data-matrix and user-written backends are interchangeable. Box bounds, linear equalities
-and inequalities, and a gross-exposure cap are supported; to our knowledge no other
-openly available CLA accepts that cap or takes the covariance as an operator. At a
-degenerate critical value the walk needs no auxiliary quadratic program: its own
-lowest-index event is Murty's least-index principal pivot on the problem that fixes the
-next segment, so it provably terminates under standard nondegeneracy assumptions, and it
-loses no turning point under the cap. Outside those assumptions (a singular covariance, dependent constraints at
-a tie, ties at which the cap does not bind) termination is safeguarded rather than proved: a revisited
-partition, or a trace that fails a closing optimality check, stops with an error instead
-of returning a frontier. An independent Karush--Kuhn--Tucker certificate checks the
-traces. On
-a synthetic factor market of 2560 assets, the most favourable case, the factor backend
+finite list of turning points, exact to round-off. At a degenerate critical value the
+walk needs no auxiliary quadratic program: its own lowest-index event is Murty's
+least-index principal pivot on the problem that fixes the next segment, so it provably
+terminates under standard nondegeneracy assumptions, and it loses no turning point under
+a gross-exposure cap. Outside those assumptions (a singular covariance, dependent
+constraints at a tie, ties at which the cap does not bind) termination is safeguarded
+rather than proved: a revisited partition, or a trace that fails a closing optimality
+check, stops with an error instead of returning a frontier. The turning-point loop uses
+the covariance only through a five-member operator protocol, so dense,
+diagonal-plus-low-rank, data-matrix and user-written backends are interchangeable. Box
+bounds, linear equalities and inequalities, and the cap are supported; to our knowledge
+no other openly available CLA accepts that cap or takes the covariance as an operator.
+An independent Karush--Kuhn--Tucker certificate checks the traces. On a synthetic factor
+market of 2560 assets that all turn free, the most favourable case, the factor backend
 traces the frontier about 5 times faster than an incremental dense trace, in under a
-fiftieth of the memory; on a factor model of the S\&P~500 the gain is about 1.3 times,
-and the exact frontier costs an order of magnitude less than a grid of 100 portfolios
-from a general solver.
+fiftieth of the memory, and slightly faster than the fastest serial grid of 100
+portfolios from a general solver. On a factor model of the S\&P~500, where few assets are free at once,
+the backend gains about 1.3 times, and the exact frontier costs an order of magnitude
+less than such a grid.
 }
 
 \keywords{Critical Line Algorithm, mean--variance optimization, efficient frontier,
