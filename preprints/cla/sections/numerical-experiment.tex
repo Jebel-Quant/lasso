@@ -167,15 +167,18 @@ Produced by \target{large-scale}.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.54\textwidth]{scaling.pdf}
-\caption{Frontier trace time against $n$ (log--log). Exponents $p$ of time $\approx n^p$,
+\caption{Time to the frontier against $n$ (log--log). The curves deliver different
+outputs: \pkg{cvxcla}'s dense, incremental and factor backends return every turning
+point, the exact frontier; the \pkg{OSQP} and \pkg{Clarabel} grids return $100$
+approximate portfolios each; and \pkg{qpOASES} follows the same exact path but returns
+only its minimum-variance endpoint, so its time covers the path following alone.
+Exponents $p$ of time $\approx n^p$,
 fitted over the largest four sizes ($n = 320$--$2560$) with no overhead removed: $2.9$
 dense, $2.2$ incremental dense and $1.4$ factor, $1.3$ \pkg{OSQP} and $1.1$
 \pkg{Clarabel} on the factor form, and $3.6$ \pkg{qpOASES}; they describe these sizes on
 this machine, not asymptotic complexity. The grids have $100$ values of $\lambda$
 (Section~\ref{sec:clarabel}), and \pkg{qpOASES} is hot-started along the whole path
-(Section~\ref{sec:qpoases}).
-The methods deliver different outputs: \pkg{cvxcla} returns every turning point, the grids $100$ portfolios each, and \pkg{qpOASES} only the
-minimum-variance endpoint, so its time covers the path following alone.}
+(Section~\ref{sec:qpoases}).}
 \label{fig:scaling}
 \end{figure}
 
@@ -226,7 +229,9 @@ $O(n)$ work dominates.
 The factor backend's advantage must fade as $K$ approaches $n$. At fixed $n = 320$ and
 $K \in \{20, \dots, 320\}$ (Figure~\ref{fig:rankscaling}, \target{rank-scaling}), the dense time is
 roughly flat in $K$ while Woodbury grows as
-$O(n_\F K^2 + K^3)$: the factor backend is faster up to about $K = n/2$ and slower beyond. It pays off
+$O(n_\F K^2 + K^3)$: the factor backend is faster up to about $K = n/2$ and slower beyond.
+At $K = 40$ and $80$ it is still about $1.5$ and $1.25$ times faster than dense, and the crossover is set by $K$ against the free
+set, so it moves up as more assets turn free. It pays off
 in the regime real risk models inhabit, a few tens of factors over hundreds or thousands
 of assets.
 
@@ -254,7 +259,10 @@ here. The solvers get the factor model, as the factor backend does: with $K$ ext
 variables $y = U\trans w$, the risk of \eqref{eq:factor} becomes
 $w\trans D w + y\trans \Delta y$, a QP in $n + K$ variables with a diagonal Hessian and a
 sparse constraint matrix. Each grid point is compared with the exact frontier at the
-same $\lambda$, in its weights and in its expected return and variance.
+same $\lambda$, in its weights and in its expected return and variance. The comparison is
+therefore not like for like: in Figure~\ref{fig:scaling} and Table~\ref{tab:timings} a
+grid's time buys $100$ approximate portfolios, the trace's the exact frontier with all
+its turning points.
 
 In this form the warm-started \pkg{OSQP} grid is accurate to about $10^{-8}$ but costs
 $9\times$ to $23\times$ the factor trace beyond $n=160$, with an iteration count that
