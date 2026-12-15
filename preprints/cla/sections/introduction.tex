@@ -59,7 +59,10 @@ Proposition~\ref{prop:termination} shows that no such solve is needed: each even
 walk detects (a weight reaching or leaving a bound, a row of $G$ binding or releasing)
 pivots one complementary pair of that problem (Table~\ref{tab:pivots}), so the walk's
 ordinary lowest-index single flip is Murty's least-index principal pivoting rule
-\citep{murty1974}. The trace is therefore deterministic and finite under the linear
+\citep{murty1974}. Least-index rules for degenerate quadratic programs go back to
+\citet{chang1980}, and the CLA is known to be parametric principal pivoting
+\citep{cottle2010}; the contribution here is that the walk's own events already
+implement the rule. The trace is therefore deterministic and finite under the linear
 independence of the active constraints, with no auxiliary solver and no perturbation
 (Section~\ref{sec:bland}).
 \item \textbf{The gross-exposure lift on any backend.} The cap
