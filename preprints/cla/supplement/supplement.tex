@@ -71,18 +71,22 @@
 
 \begin{document}
 
-\title[cvxcla: supplementary material]{Supplementary material: numerical robustness of \pkg{cvxcla}}
+\title[cvxcla: supplementary material]{Supplementary material for \pkg{cvxcla}: robustness studies, existing implementations and further timings}
 
 \author*{\fnm{Thomas} \sur{Schmelzer}}\email{thomas@jqr.ae}
 \affil*{\orgname{Jebel Quant Research}, \orgaddress{\city{Abu Dhabi}, \country{United Arab Emirates}}}
 
-\abstract{These are the full results of the four robustness studies that Section~\ref{sec:degeneracy}
-of the article summarizes: the feasibility projection under round-off, the solve on the
-null space of a rank-deficient free block, a conditioning study, and four tie-heavy
-families of problems; and of the comparison with the two other open implementations of
-the CLA that Section~\ref{sec:existing} summarizes. Section, table, equation and proposition numbers without an S
-refer to the article. Every number is printed by the step of the reproduction script
-named with it.}
+\abstract{This supplement gives the full results behind three summaries in the article.
+Sections~S1 to S4 give the four robustness studies of Section~\ref{sec:degeneracy}: the
+feasibility projection under round-off, the solve on the null space of a rank-deficient
+free block, a conditioning study, and tie-heavy families of problems. Section~S5 gives the
+survey of open CLA implementations and the comparisons of Section~\ref{sec:existing}.
+Section~S6 describes the event guards, the tolerance, the edge cases of the lift and the
+degenerate first vertex,
+and Section~S7 gives the timings against the factor rank and beyond $n = 2560$ that
+Section~\ref{sec:scaling} summarizes. Section, table, equation and proposition numbers
+without an S refer to the article. Every measured number is printed by the step of the
+reproduction script named with it.}
 
 \maketitle
 
@@ -98,14 +102,10 @@ bisection, followed by a clip; under a general $A$ or an active row of $G$ the c
 alternates a box clip with the affine projection onto $\{w : C w = c\}$, $C = [\,A;\,G_{\Sset}\,]$,
 written in orthonormal rows, until the box is violated by at most $10^{-12}$, and raises
 a \code{ProjectionError} after $100$ iterations. The projection is a repair, safe only
-when the correction is small; measured on every trace of the studies below and on the
-S\&P~500 (\target{validate-projection}), it fires at a few turning points per trace and
-moves a weight by round-off only.
+when the correction is small and lies in near-flat directions of the objective, where
+round-off usually sits; under general rows it usually converges in one iteration.
 
-The projection keeps the point optimal to working accuracy only when the
-correction is small and lies in near-flat directions of the objective, where round-off
-usually sits; under general rows it usually converges in one iteration. The measurements of \target{validate-projection} support this for the problems tested.
-On the rank-deficiency sweep of Figure~\ref{supp:fig:degeneracy} and on sample covariances of
+We measured it with \target{validate-projection}. On the rank-deficiency sweep of Figure~\ref{supp:fig:degeneracy} and on sample covariances of
 the S\&P~500 (Section~\ref{sec:data}) over the last $T = 120$ to $1213$ days, the projection changes between none and four turning points per
 trace; the largest weight correction is $9.3\times10^{-15}$, the largest relative change
 of the objective $8.7\times10^{-19}$, and every projected point satisfies the box and the
@@ -131,21 +131,17 @@ $X_c$'s free columns, so none forms a block it does not hold. When it falls belo
 $10^{-12}$ the guard forms $Z\trans\Sig_{\F\F}Z$ through \code{block\_matvec} and reads
 its eigenvalues instead, an $O(n_\F^3)$ step taken only when the free block is
 numerically singular. It is the one step at which the factor backend forms a matrix of
-the size of the free set; it is reached only when the backend's Weyl bound falls below
-$10^{-12}$, and on the timed factor markets of Section~\ref{sec:scaling} that bound,
-taken over all assets and so valid for every free set, is $5\times10^{-7}$ or more, so
-there it never is. The segment is then solved
+the size of the free set. On the timed factor markets of Section~\ref{sec:scaling} the
+Weyl bound, taken over all assets and so valid for every free set, is $5\times10^{-7}$
+or more, so this step is never reached there. The segment is then solved
 on the null space, and the trace is declined with a diagnosis only when that block is
 singular too, since projecting its output could silently yield a suboptimal frontier.
 Singular constraint rows, at the first vertex or later in the trace, are declined in the
 same way (Section~\ref{sec:first}, Section~\ref{sec:ineq}). On sample covariances of $120$
 assets from as few as $15$ observations (\target{degeneracy}) the raw block is singular
 while the reduced block stays well conditioned, so every trace completes and matches a
-reference QP to round-off, including the windows a guard on the raw block would decline.
-
-A guard on $\Sig_{\F\F}$ alone would refuse the frontier of a sample covariance from
-fewer observations than assets as soon as its free set outgrows the data rank
-(\target{degeneracy}); Figure~\ref{supp:fig:degeneracy} shows the sweep.
+reference QP to round-off, including the windows a guard on the raw block would decline
+(Figure~\ref{supp:fig:degeneracy}).
 
 \begin{figure}[t]
 \centering
@@ -170,7 +166,7 @@ from $1$ to $1/\kappa$, under a long-only budget, and certify each trace
 (\target{validate-conditioning}). With a random orthogonal
 $Q$ the free blocks see only part of the spectrum, their worst condition number stays at
 $5.9\times10^{9}$ for $\kappa = 10^{16}$, and every trace completes with KKT residuals
-below $2.5\times10^{-14}$. With $Q = I$ the free block inherits the full spread: traces
+of at most $2.5\times10^{-14}$. With $Q = I$ the free block inherits the full spread: traces
 up to $\kappa = 10^{12}$ complete and are certified (residuals up to
 $2.7\times10^{-14}$), and from $3\times10^{12}$ to $10^{14}$ every trace is declined at
 the guard, so here its value decides the outcome. At $\kappa = 10^{16}$ the smallest
@@ -179,8 +175,9 @@ points, and is certified ($1.1\times10^{-15}$). It and \pkg{OSQP} reach differen
 up to $0.94$ apart, yet both meet the optimality conditions, so there the optimum is not
 unique.
 
-The reference QP is the less accurate of the two: OSQP leaves KKT residuals near
-$10^{-9}$ and differs from the trace by up to $0.2$ in a weight in the diagonal family,
+The reference QP is the less accurate of the two: \pkg{OSQP} leaves KKT residuals near
+$10^{-9}$ and differs from the trace by up to $0.14$ in a weight in the diagonal family
+up to $\kappa = 10^{12}$,
 where the KKT conditions only weakly determine the weights along directions of tiny
 variance. None of the $192$ reference solves failed.
 
@@ -247,7 +244,7 @@ brings it to $0.34$~ms (\target{active-rows}).
 \subsection{The openly available CLAs}
 \label{supp:survey}
 
-Section~1 of the paper says that no other openly available CLA accepts a gross-exposure
+Section~1 of the article says that no other openly available CLA accepts a gross-exposure
 cap or takes the covariance as an operator. This is the search behind that statement,
 made on 15 December 2026: the GitHub repository search for ``critical line algorithm''
 and for ``critical-line'' with ``portfolio'', CRAN, PyPI, the Julia General registry, a
@@ -265,7 +262,7 @@ the Rust crate, from its source.
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \begin{tabular}{L{0.34\textwidth}L{0.13\textwidth}L{0.10\textwidth}L{0.07\textwidth}L{0.24\textwidth}}
 \hline
-Implementation & Language & Licence & Last & Constraints \\
+Implementation & Language & License & Last & Constraints \\
 \hline
 \pkg{CLA} 0.96-3 (CRAN) & R & GPL & 2024 & box bounds, budget \\
 \code{CLA} of \pkg{PyPortfolioOpt} 1.6.0 & Python & MIT & 2026 & box bounds, budget \\
@@ -282,7 +279,7 @@ port of the code of Markowitz and Todd\newline\url{github.com/sweisser/critical_
 \end{tabular}
 \caption{Openly available implementations of the CLA other than \pkg{cvxcla}, as of
 15 December 2026. ``Last'' is the year of the last commit or release; ``none
-stated'' means the repository carries no licence; \pkg{RustCLA} states its MIT licence in its README only. Every one takes the covariance as an
+stated'' means the repository carries no license; \pkg{RustCLA} states its MIT license in its README only. Every one takes the covariance as an
 explicit matrix; none accepts a gross-exposure cap.}
 \label{supp:tab:survey}
 \end{table}
@@ -294,8 +291,9 @@ named \code{markowitz-critical-line-qp} (\url{github.com/ElNeMeR70}), does not d
 it accepts and is not counted.
 
 Three capabilities are worth keeping apart. A factor model can be built into the
-problem, as Perold (1984) and Jacobs, Levy and Markowitz (2005) do, but we found no
-public implementation of either. The covariance can be taken as an operator, which no
+problem, as Perold (1984), Jacobs, Levy and Markowitz (2005), Stein, Branke and Schmeck
+(2008) and Hirschberger, Qi and Steuer (2010) do, but we found no public implementation
+of any of them. The covariance can be taken as an operator, which no
 implementation in the table does. And the frontier can be returned in full as turning
 points, which all of them do. \pkg{cvxcla} does the last two and serves the first
 through its factor backend.
@@ -333,7 +331,7 @@ binding bounds & $15$ & $6$; $6$ off, $3$ error & $12$; $3$ error & $12$; $3$ re
 \hline
 identical returns & $6$ & $0$; $6$ error & $0$; $3$ off, $3$ over $120$~s & $6$ \\
 tied returns & $9$ & $0$; $2$ off, $7$ error & $0$; $7$ off, $2$ over $120$~s & $9$ \\
-duplicated assets & $9$ & $0$; $1$ off, $8$ error & $0$; $9$ refused & $9$ \\
+duplicated assets & $9$ & $0$; $1$ off, $8$ error & $0$; $8$ refused, $1$ error & $9$ \\
 rank-deficient & $6$ & $0$; $3$ off, $3$ error & $2$; $4$ refused & $6$ \\
 \hline
 \end{tabular}
@@ -427,7 +425,7 @@ $494$-asset S\&P 500 problems, the $600$-day window and the $320$-asset factor m
 for bit unchanged. Only at $10^{6}$ does the floor start to swallow genuine slopes: the
 $40$-asset trace is still unchanged, the $600$-day window's trace leaves its path and is
 refused by the optimality check that ends every trace (an \code{OptimalityError}), and
-the trace of the $494$-asset problem and of the factor market is declined. So on these inputs genuine slopes and round-off are about ten orders of
+the traces of the $494$-asset problem and of the factor market are declined. So on these inputs genuine slopes and round-off are about ten orders of
 magnitude apart.
 
 \paragraph{The user tolerance.}
@@ -461,8 +459,8 @@ certificate reports as a stationarity or dual-feasibility residual.
 
 The event search never frees both legs of an asset together, and
 Proposition~\ref{prop:lift} shows that this loses no turning point
-(Appendix~\ref{sec:liftproof}). Two edge cases of the first vertex remain.
-At the first vertex, overlapping legs (the cap tight with a zero multiplier) are removed
+(Appendix~\ref{sec:liftproof}). Two edge cases remain, both at the first vertex.
+Overlapping legs (the cap tight with a zero multiplier) are removed
 by subtracting $\min(x_i^+, x_i^-)$ from both, which leaves $w$ and every other
 constraint unchanged; a cap at the smallest feasible gross exposure ($c = 1$ under a
 full budget), which fails Slater's condition, is handled by solving
@@ -523,7 +521,8 @@ uses $T = 250$ observations and a ridge of the same share ($2\%$) of the mean va
 on the S\&P~500, so it traces its own sample covariance, not the factor model. Where
 every asset turns free, a trace has about $n$ turning points of $n$ weights each, so the
 stored frontier takes $9n^2$ bytes, $84$~GiB at $10^5$, more than the machine holds; that
-case is not traced. About half of the factor backend's time goes into the KKT solves.
+case is not traced. The column KKT is the share of the trace spent in the KKT solves:
+between a fifth and a half for the factor backend, more for the Gram backend.
 On the equity-like market (betas around one, returns priced by beta) the Gram backend
 traces $295$ turning points at $n = 10^5$ in $5$~s. How many assets of a real universe
 of $10^5$ securities turn free, and so how long its trace and how large its frontier,
