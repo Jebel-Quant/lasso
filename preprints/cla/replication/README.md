@@ -17,9 +17,9 @@ make_figures.py.lock                     the script's locked environment
 listings/                                the code listings of Sections 5.2 and 6, included in the paper verbatim, with their output (.out)
 replication/custom_backend.py            the complete block-diagonal backend of Section 5.2
 replication/output.txt                   the console output of `all` and of custom_backend.py, for comparison
-replication/bldp_agree.py                PyPortfolioOpt's CLA and cvxcla against Clarabel on 90 problems (Section 7.8, Section S5)
+replication/bldp_agree.py                PyPortfolioOpt's CLA and cvxcla against Clarabel on 90 problems (Section 7.7, Section S5)
 replication/bldp_gap.py                  its helpers, and the variants of PyPortfolioOpt's code it also runs
-replication/rcla_agree.py                the R package CLA on the same 90 problems and checks (Section 7.8, Section S5)
+replication/rcla_agree.py                the R package CLA on the same 90 problems and checks (Section 7.7, Section S5)
 replication/rcla_trace.R                 traces one problem with the R package, for rcla_agree.py
 replication/bldp_agree.txt               the console output of bldp_agree.py
 replication/rcla_agree.txt               the console output of rcla_agree.py
@@ -44,7 +44,7 @@ uv run make_figures.py all            # every figure and every check, writes fig
 uv run make_figures.py all --quick    # the same, without the five slow steps
 uv run make_figures.py frontier       # one figure; run with no argument for the list
 uv run make_figures.py article-code   # the paper's code listings, run as printed
-uv run make_figures.py existing-cla   # PyPortfolioOpt's CLA against cvxcla (Section 7.8), ~2 min
+uv run make_figures.py existing-cla   # PyPortfolioOpt's CLA against cvxcla (Section 7.7), ~2 min
 uv run replication/custom_backend.py  # the backend of Section 5.2 against the dense matrix
 uv run replication/bldp_agree.py      # PyPortfolioOpt's CLA on 90 problems (Section S5), ~3 min
 uv run replication/rcla_agree.py      # the R package CLA on the same problems, ~10 min; needs R and
@@ -81,7 +81,7 @@ between backends should be similar.
 
 `output.txt` is the console output of `make_figures.py all` and `custom_backend.py` for
 the run the paper reports (followed by a rerun of `real-frontier` alone for the rank-20
-comparison of Section 7.7, which that run predates, by the `large-scale` and `active-rows` steps, each run alone, and by reruns of `blas`, `osqp` and `scaling` for the DAQP grid), made on 15 December 2026 with cvxcla 3.1.1 in 46 minutes; every
+comparison of Section 7.8, which that run predates, by the `large-scale` and `active-rows` steps, each run alone, and by reruns of `blas`, `osqp` and `scaling` for the DAQP grid), made on 15 December 2026 with cvxcla 3.1.1 in 46 minutes; every
 step passed. A complete run with cvxcla 3.1.0 made just before it on the same machine gave
 identical output apart from timings: the two releases differ only in how the optimality
 check that ends every trace groups its points, which changes its memory, not its result.

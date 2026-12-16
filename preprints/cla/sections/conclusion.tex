@@ -1,4 +1,5 @@
 \section{Conclusion}
+\label{sec:conclusion}
 
 The Critical Line Algorithm computes the whole mean--variance frontier by walking its
 piecewise-linear path from the maximum-return to the minimum-variance portfolio. Its
@@ -7,10 +8,10 @@ them away \citep{arseneau1999}, and they have been resolved by an auxiliary quad
 program or by perturbation. Proposition~\ref{prop:termination} shows that the
 walk resolves them by itself: its lowest-index event is Murty's least-index pivot on the
 problem that fixes the next segment, so the walk is finite in exact arithmetic under
-standard nondegeneracy assumptions, and Proposition~\ref{prop:lift} carries the walk to a
+linear independence of the active constraints, and Proposition~\ref{prop:lift} carries the walk to a
 gross-exposure cap without losing a turning point whenever the trace completes.
 
-The second message reaches beyond portfolios. The CLA is an algorithm over an abstract
+The design reaches beyond portfolios. The CLA is an algorithm over an abstract
 quadratic form, not over a stored matrix: the walk needs a product with $\Sig$ and a
 solve on a principal block that changes at every turning point, and any covariance that
 offers those two, a risk model, a data matrix or a structured operator, gets the exact
@@ -31,7 +32,7 @@ those cases, for a singular covariance, dependent constraints at a tie or a cap 
 slack or releasing, it is safeguarded and stress-tested but not proved
 (Table~\ref{tab:coverage}), and the code agrees with the walk of
 Proposition~\ref{prop:termination} only where its margins exceed its thresholds, which a
-box narrower than the bound tolerance does not (Section~\ref{sec:bland}). Two practical
+box narrower than the bound tolerance does not (Section~\ref{sec:degeneracy}). Two practical
 limitations remain. Below about $200$ assets the per-step overhead of
 Python dominates, about $0.2$~ms per turning point ($20$ to $80$ assets), and
 \pkg{qpOASES}, which follows the same path, is faster. A whole frontier there still

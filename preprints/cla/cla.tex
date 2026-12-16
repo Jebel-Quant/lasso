@@ -97,7 +97,7 @@ Algorithm (CLA), which returns the \emph{entire} mean--variance efficient fronti
 finite list of turning points, exact to round-off. At a degenerate critical value the
 walk needs no auxiliary quadratic program: its own lowest-index event is Murty's
 least-index principal pivot on the problem that fixes the next segment, so in exact
-arithmetic it provably terminates under standard nondegeneracy assumptions, and a trace
+arithmetic it provably terminates when the active constraints are linearly independent, and a trace
 that completes loses no turning point under a gross-exposure cap. Outside those assumptions (a singular covariance, dependent
 constraints at a tie, ties at which the cap does not bind) termination is safeguarded
 rather than proved: a revisited partition, or a trace that fails a closing optimality

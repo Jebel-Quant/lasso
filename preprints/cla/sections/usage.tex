@@ -43,13 +43,13 @@ unchecked frontier: constraints with no feasible point before the walk starts; a
 degeneracy the walk cannot resolve, a dual set without a vertex at the start
 (Section~\ref{sec:first}) or a free block singular even on the null space of the active
 rows, where it occurs; and a failed validation, revisited partition, iteration cap or
-closing certificate at the end (Section~\ref{sec:bland}). Each case is a test of the
+closing certificate at the end (Section~\ref{sec:degeneracy}). Each case is a test of the
 package.
 
 \subsection{A worked example: a 130/30 book}
 \label{sec:worked}
 
-On the S\&P 500 snapshot of Section~\ref{sec:empirical}, $494$ stocks over $1213$ days,
+On the S\&P 500 snapshot of Section~\ref{sec:data}, $494$ stocks over $1213$ days,
 with annualized moments, the book is fully invested, holds at most $5\%$ and is short at
 most $3\%$ of any stock, keeps ten large technology names at $6\%$ in total, and caps
 gross exposure at $130\%$, which \pkg{cvxcla} lifts (Section~\ref{sec:leverage}). With
@@ -63,7 +63,7 @@ the problem term by term and traces it:
 
 The group cap binds over part of the frontier and is released elsewhere, both events of
 Section~\ref{sec:ineq}; the gross cap binds at every turning point. The data carry the
-survivorship bias of Section~\ref{sec:empirical}, so the maximum-Sharpe book, at a
+survivorship bias of Section~\ref{sec:data}, so the maximum-Sharpe book, at a
 risk-free rate of zero, illustrates the interface, not an investment. Figure~\ref{fig:worked} sets the book against the
 long-only one with the same $5\%$ limit.
 

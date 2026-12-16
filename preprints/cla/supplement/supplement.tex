@@ -104,7 +104,7 @@ The projection keeps the point optimal to working accuracy only when the
 correction is small and lies in near-flat directions of the objective, where round-off
 usually sits; under general rows it usually converges in one iteration. The measurements of \target{validate-projection} support this for the problems tested.
 On the rank-deficiency sweep of Figure~\ref{supp:fig:degeneracy} and on sample covariances of
-the S\&P~500 (Section~\ref{sec:empirical}) over the last $T = 120$ to $1213$ days, the projection changes between none and four turning points per
+the S\&P~500 (Section~\ref{sec:data}) over the last $T = 120$ to $1213$ days, the projection changes between none and four turning points per
 trace; the largest weight correction is $9.3\times10^{-15}$, the largest relative change
 of the objective $8.7\times10^{-19}$, and every projected point satisfies the box and the
 budget to $2.2\times10^{-16}$. The KKT certificate (Table~\ref{tab:kkt}) bounds every
@@ -214,7 +214,7 @@ termination is the theorem; in the exchangeable family that includes all $1751$ 
 turning points. The others do not. The declined tied-means instance stops at a turning
 point whose multipliers are not unique, where the constraint qualification fails. The
 overlapping-cap traces pass $2640$ ties, all with
-dependent constraints, so for them only the weaker guarantees of Section~\ref{sec:bland} hold.
+dependent constraints, so for them only the weaker guarantees of Section~\ref{sec:degeneracy} hold.
 The nine rank-deficient windows of Figure~\ref{supp:fig:degeneracy} have a singular $\Sig$,
 outside $\Sig\succ0$; all nine complete, the five with $T\le 60$ by solving on the
 budget's null space. No trace used more than $1.5\%$ of the iteration cap

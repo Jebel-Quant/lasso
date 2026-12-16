@@ -4,16 +4,30 @@
 The experiments answer three questions, in this order: whether the trace is correct
 (Section~\ref{sec:exactness}); whether its speed on large problems comes from the structured
 solve rather than from bookkeeping (Sections~\ref{sec:scaling}--\ref{sec:rankscaling}); and
-how it compares with the alternatives, a QP swept over a grid and a parametric QP solver
-(Sections~\ref{sec:clarabel} and~\ref{sec:qpoases}). A real S\&P 500 frontier closes the section
-(Section~\ref{sec:empirical}); further checks are in Section~\ref{sec:degeneracy} and the supplementary material.
+how it compares with the alternatives, a QP swept over a grid, a parametric QP solver
+and the existing open CLAs (Sections~\ref{sec:clarabel}--\ref{sec:existing}). A real
+S\&P 500 frontier closes the section (Section~\ref{sec:empirical}); further checks are in
+Section~\ref{sec:degeneracy} and the supplementary material.
 Table~\ref{tab:timings} collects the timings, each a median of repeated runs in a fresh
 interpreter; Computational details says how they were taken and how far they vary.
+
+\paragraph{The S\&P~500 data.}
+\label{sec:data}
+The real-data experiments, here and in Section~\ref{sec:worked}, use a frozen snapshot kept with the replication materials, not with the
+package: $N = 494$ assets over $T = 1213$ trading days, 2021-07-30 to 2026-05-29, in
+\replfile{figures/data/sp500_pct_returns.parquet}{sp500\_pct\_returns.parquet}
+(SHA-256 \texttt{b5faa522\ldots9937e}), produced once by
+\replfile{fetch_sp500.py}{fetch\_sp500.py} and kept for provenance. That script took the
+index constituents on the day it ran, downloaded their split- and dividend-adjusted
+closes from \pkg{yfinance}, dropped names missing more than $5\%$ of the days and
+forward-filled short gaps. The universe is the index at the end of the window, with
+survivorship bias, so it serves only as a realistic covariance, not as evidence about
+investment performance.
 
 \subsection{Correctness: a reference solver and a KKT certificate}
 \label{sec:exactness}
 
-On $40$ real assets (Section~\ref{sec:empirical}) we re-solve \eqref{eq:qp} with
+On $40$ real assets (Section~\ref{sec:data}) we re-solve \eqref{eq:qp} with
 \pkg{OSQP} \citep{stellato2020}, polished and at tight tolerances, at the midpoint of
 every segment of the trace and compare with the interpolated CLA weights; since each
 segment is affine, one interior point certifies it. The median discrepancy is
@@ -47,7 +61,7 @@ covering every backend, the general constraints, the lifted $130/30$ problem, th
 largest timed market and the worked example, no residual exceeds $2\times10^{-13}$. The
 test does detect errors: weights shifted by $10^{-3}$, or paired with the $\lambda$ of
 another segment, raise the residual by six to nine orders of magnitude. At run time
-\pkg{cvxcla} checks each turning point for feasibility (Section~\ref{sec:bland}) and ends
+\pkg{cvxcla} checks each turning point for feasibility (Section~\ref{sec:degeneracy}) and ends
 every trace with this certificate at the start and at the midpoint of each segment,
 refusing the trace if a residual exceeds $10^{-6}$; the full certificate is a separate,
 slower test, shipped as \code{cvxcla.certify}.
@@ -99,7 +113,7 @@ parametric quadratic program of the same kind, up to $(3^p + 1)/2$ segments for 
 predictors \citep{mairal2012}. Here the count stays near $n$: at most $n + 3$ in this
 sweep and $486$ on the tie-heavy families of Section~\ref{sec:degeneracy}
 ($n + p \le 480$), far below the iteration cap $100(n+p+1)$ that a pathologically long
-frontier would hit (Section~\ref{sec:bland}). With about $n$ steps, a dense trace costs
+frontier would hit (Section~\ref{sec:degeneracy}). With about $n$ steps, a dense trace costs
 $O(n^4)$ ($n$ solves of $O(n_\F^3)$) and a factor trace $O(n^2 K^2)$ (steps of
 $O(n_\F K^2 + nK)$). The measured growth is slower than both (Figure~\ref{fig:scaling}):
 at small $n$ a step's fixed overhead hides the solve, and the two backends are at parity
@@ -326,38 +340,6 @@ include \pkg{CasADi}'s interface, a small share at one call per trace. On small 
 per-step overhead dominates; the two meet near $n=200$, and at $n=2560$ \pkg{qpOASES}
 takes $8\times$ as long as the dense backend (Table~\ref{tab:timings}).
 
-\subsection[Empirical example: the SP 500 frontier]{Empirical example: the S\&P 500 frontier}
-\label{sec:empirical}
-
-The data are a frozen snapshot kept with the replication materials, not with the
-package: $N = 494$ assets over $T = 1213$ trading days, 2021-07-30 to 2026-05-29, in
-\replfile{figures/data/sp500_pct_returns.parquet}{sp500\_pct\_returns.parquet}
-(SHA-256 \texttt{b5faa522\ldots9937e}), produced once by
-\replfile{fetch_sp500.py}{fetch\_sp500.py} and kept for provenance. That script took the
-index constituents on the day it ran, downloaded their split- and dividend-adjusted
-closes from \pkg{yfinance}, dropped names missing more than $5\%$ of the days and
-forward-filled short gaps. The universe is the index at the end of the window, with
-survivorship bias, so it serves only as a realistic covariance, not as evidence about
-investment performance. From the
-full-history sample moments (condition number $\approx 1.1\times 10^{5}$) the CLA
-traces the long-only frontier, $96$ turning points, in about $30$~ms
-(\target{real-frontier}). Its free set is small, at most $55$ of the $494$ assets, so each
-dense step is cheap. A rank-$20$ factor approximation (the top $20$ eigenpairs and the
-diagonal remainder) traces $89$ turning points in $21$~ms, against $29$~ms for the dense
-backend on the same rank-$20$ matrix. Its frontier is close to the full one but not the
-same: at $201$ expected returns spanning both, the weights differ by at most $0.061$
-(median $0.022$), and the rank-$20$ portfolio, held under the full sample covariance, has
-a volatility at most $1.3\%$ above the least attainable at that return (median
-$0.22\%$); the model itself misjudges that volatility by $-0.9\%$ to $+0.4\%$. On the
-last $300$ days ($T = 300 < n = 494$) the Gram backend (Section~\ref{sec:gram}) and the
-dense one trace the same $81$ turning points, with weights within $2\times10^{-14}$; the
-Gram backend takes $46$~ms against $34$~ms without a ridge, and $27$ against $26$~ms with a
-ridge of $10^{-5}$. A $494\times494$ matrix is small and $T = 300$ is not small against
-$n = 494$, so neither case in which the Gram backend pays off holds here.
-\pkg{cvxcla} controls only the computational error: an exact frontier of a noisy
-estimate is still noisy, and which estimate to trace is a statistical choice outside
-the package.
-
 \subsection{Existing CLA implementations}
 \label{sec:existing}
 
@@ -410,3 +392,25 @@ frontier, the polyline through its turning points; -- means below $10^{-8}$. No
 $10^{-13}$. Produced by \target{existing-cla}.}
 \label{tab:existing}
 \end{table}
+
+\subsection[Empirical example: the SP 500 frontier]{Empirical example: the S\&P 500 frontier}
+\label{sec:empirical}
+
+From the full-history sample moments of the snapshot (Section~\ref{sec:data}),
+whose condition number is about $1.1\times 10^{5}$, the CLA traces the long-only frontier, $96$ turning points, in about $30$~ms
+(\target{real-frontier}). Its free set is small, at most $55$ of the $494$ assets, so each
+dense step is cheap. A rank-$20$ factor approximation (the top $20$ eigenpairs and the
+diagonal remainder) traces $89$ turning points in $21$~ms, against $29$~ms for the dense
+backend on the same rank-$20$ matrix. Its frontier is close to the full one but not the
+same: at $201$ expected returns spanning both, the weights differ by at most $0.061$
+(median $0.022$), and the rank-$20$ portfolio, held under the full sample covariance, has
+a volatility at most $1.3\%$ above the least attainable at that return (median
+$0.22\%$); the model itself misjudges that volatility by $-0.9\%$ to $+0.4\%$. On the
+last $300$ days ($T = 300 < n = 494$) the Gram backend (Section~\ref{sec:gram}) and the
+dense one trace the same $81$ turning points, with weights within $2\times10^{-14}$; the
+Gram backend takes $46$~ms against $34$~ms without a ridge, and $27$ against $26$~ms with a
+ridge of $10^{-5}$. A $494\times494$ matrix is small and $T = 300$ is not small against
+$n = 494$, so neither case in which the Gram backend pays off holds here.
+\pkg{cvxcla} controls only the computational error: an exact frontier of a noisy
+estimate is still noisy, and which estimate to trace is a statistical choice outside
+the package.

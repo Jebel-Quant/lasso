@@ -159,63 +159,6 @@ the least-index rule is finite. An event-based walk on any parametric QP with bo
 features inherits the result; the lift of Section~\ref{sec:leverage}, whose Hessian is
 only positive semidefinite, lacks the second.
 
-\paragraph{Beyond the hypotheses.}
-Table~\ref{tab:coverage} sorts the features of the package by what is proved for them.
-Two weaker statements hold more widely. Because $\Sig \succ 0$, $w(\lambda)$ is unique
-and affine wherever one set of active constraints is optimal, so the frontier has
-finitely many turning points whether or not the constraints are independent. And every
-trace stops: a cycle can only revisit a partition at a fixed $\lambda$, and the first
-revisit stops the trace, backed by an iteration cap of $100(n+p+1)$, a hundred times a
-walk in which every coordinate changes status once (under the lift $n$ counts the legs
-and $p$ includes the cap row). Either error refuses the trace rather than returning a
-partial frontier. The cap is a safeguard, not a bound, since the number of turning
-points can grow exponentially with $n$ (Section~\ref{sec:scaling}); no trace in this
-paper uses more than $1.5\%$ of it. Outside the hypotheses, what is unproved is only that
-the walk leaves every tie without revisiting a partition.
-
-\begin{table}[t]
-\centering
-\small
-\renewcommand{\arraystretch}{1.2}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\begin{tabular}{@{}L{0.34\textwidth}L{0.36\textwidth}L{0.24\textwidth}@{}}
-\toprule
-Feature & Outside the hypotheses because & What holds \\
-\midrule
-Box bounds, $Aw = b$, $Gw \le h$, $\Sig \succ 0$ & -- (if the active constraints are
-independent at every turning point) & Proposition~\ref{prop:termination} \\
-Degenerate or tied maximum-return start (Section~\ref{sec:first}) & only the start:
-dependent active constraints, or a face of optima & Proposition~\ref{prop:termination}
-from the first turning point, if its hypotheses hold there \\
-Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
-semidefinite & finite frontier; cap \\
-Singular $\Sig$, solved on the null space (Section~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
-Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost if every tie is left; finite at ties
-where the cap binds; cap at the other ties \\
-\bottomrule
-\end{tabular}
-\caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
-turning point: Proposition~\ref{prop:termination} covers the walk that follows it.
-``Finite frontier'' is the finite number of
-turning points; ``cap'' is the iteration cap and the check for a revisited partition, which stop a
-trace with an error rather than a partial frontier. A partition with dependent active rows is refused
-(Section~\ref{sec:ineq}).}
-\label{tab:coverage}
-\end{table}
-
-\paragraph{In floating point.}
-The code runs this walk with positive thresholds, and it agrees with the walk of
-Proposition~\ref{prop:termination} only where every margin exceeds them. The tie window
-and the slope floor are meant to make the computed signs agree with the exact ones; that
-is not proved either. One case is known where the thresholds matter: a box narrower
-than the tolerance that places a weight on a bound ($10^{-5}$ by default) can be held on
-the wrong bound, and on such a problem, which satisfies the hypotheses, \pkg{cvxcla}
-stops with an error at the held-bound check instead of returning the frontier; a smaller
-tolerance traces it. So every turning point is checked against the
-bounds, $A w = b$ and $G w \le h$ before it is accepted, and every trace ends with the
-KKT certificate of Section~\ref{sec:exactness} at the midpoint of each segment; a trace
-that fails it is refused.
-
 \subsection{Gross-exposure caps}
 \label{sec:leverage}
 
@@ -288,11 +231,72 @@ the long-short stress families of Section~\ref{sec:degeneracy} the walk leaves a
 $8{,}017$ such ties. Section~S6.2
 treats two edge cases of the first vertex.
 
-\subsection{Numerical safeguards}
+\subsection{What is proved, and the safeguards}
 \label{sec:degeneracy}
 
+Propositions~\ref{prop:termination} and~\ref{prop:lift} cover the walk in exact
+arithmetic under their hypotheses. This section says what holds outside them, how the
+code guards the walk in floating point, and what the stress tests find.
+
+\paragraph{Beyond the hypotheses.}
+Table~\ref{tab:coverage} sorts the features of the package by what is proved for them.
+Two weaker statements hold more widely. Because $\Sig \succ 0$, $w(\lambda)$ is unique
+and affine wherever one set of active constraints is optimal, so the frontier has
+finitely many turning points whether or not the constraints are independent. And every
+trace stops: a cycle can only revisit a partition at a fixed $\lambda$, and the first
+revisit stops the trace, backed by an iteration cap of $100(n+p+1)$, a hundred times a
+walk in which every coordinate changes status once (under the lift $n$ counts the legs
+and $p$ includes the cap row). Either error refuses the trace rather than returning a
+partial frontier. The cap is a safeguard, not a bound, since the number of turning
+points can grow exponentially with $n$ (Section~\ref{sec:scaling}); no trace in this
+paper uses more than $1.5\%$ of it. Outside the hypotheses, what is unproved is only that
+the walk leaves every tie without revisiting a partition.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}L{0.34\textwidth}L{0.36\textwidth}L{0.24\textwidth}@{}}
+\toprule
+Feature & Outside the hypotheses because & What holds \\
+\midrule
+Box bounds, $Aw = b$, $Gw \le h$, $\Sig \succ 0$ & -- (if the active constraints are
+independent at every turning point) & Proposition~\ref{prop:termination} \\
+Degenerate or tied maximum-return start (Section~\ref{sec:first}) & only the start:
+dependent active constraints, or a face of optima & Proposition~\ref{prop:termination}
+from the first turning point, if its hypotheses hold there \\
+Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
+semidefinite & finite frontier; cap \\
+Singular $\Sig$, solved on the null space (Section~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
+Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost if every tie is left; finite at ties
+where the cap binds; cap at the other ties \\
+\bottomrule
+\end{tabular}
+\caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
+turning point: Proposition~\ref{prop:termination} covers the walk that follows it.
+``Finite frontier'' is the finite number of
+turning points; ``cap'' is the iteration cap and the check for a revisited partition, which stop a
+trace with an error rather than a partial frontier. A partition with dependent active rows is refused
+(Section~\ref{sec:ineq}).}
+\label{tab:coverage}
+\end{table}
+
+\paragraph{In floating point.}
+The code runs this walk with positive thresholds, and it agrees with the walk of
+Proposition~\ref{prop:termination} only where every margin exceeds them. The tie window
+and the slope floor are meant to make the computed signs agree with the exact ones; that
+is not proved either. One case is known where the thresholds matter: a box narrower
+than the tolerance that places a weight on a bound ($10^{-5}$ by default) can be held on
+the wrong bound, and on such a problem, which satisfies the hypotheses, \pkg{cvxcla}
+stops with an error at the held-bound check instead of returning the frontier; a smaller
+tolerance traces it. So every turning point is checked against the
+bounds, $A w = b$ and $G w \le h$ before it is accepted, and every trace ends with the
+KKT certificate of Section~\ref{sec:exactness} at the midpoint of each segment; a trace
+that fails it is refused.
+
 Sections~S1--S4 of the supplementary material give the details and the full results of
-the studies summarized here.
+the studies summarized below.
 
 \paragraph{Round-off.}
 A turning point that round-off has left a hair outside its box is projected back onto the
