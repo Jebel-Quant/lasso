@@ -1,5 +1,5 @@
 # /// script
-# requires-python = "==3.12.*"
+# requires-python = "==3.12.13"
 # dependencies = [
 #     "cvxcla==3.1.3",
 #     "matplotlib==3.11.0",
