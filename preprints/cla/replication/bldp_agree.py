@@ -1,5 +1,5 @@
 # /// script
-# requires-python = "==3.12.*"
+# requires-python = "==3.12.13"
 # dependencies = [
 #     "clarabel==0.11.1",
 #     "cvxcla==3.1.3",

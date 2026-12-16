@@ -37,7 +37,9 @@ cd lasso/preprints/cla
 
 Then install [uv](https://docs.astral.sh/uv/). The script declares its exact dependencies
 (PEP 723 inline metadata, pinned, including `cvxcla==3.1.3`), so `uv run` installs them
-into an isolated environment:
+into an isolated environment. Each script also pins the interpreter it ran on: Python 3.14.6
+for `make_figures.py` and `custom_backend.py`, and Python 3.12.13 for the comparisons of
+Section S5. uv downloads that interpreter if it is not installed:
 
 ```sh
 uv run make_figures.py all            # every figure and every check, writes figures/
@@ -66,7 +68,7 @@ are installed nothing is downloaded.
 ## Expected runtime and output
 
 The paper's results were computed with cvxcla 3.1.3 on an Apple M4 Pro (14 cores, 48 GB) under macOS 26.6.2
-with Python 3.14.6. On that machine `all` takes about 2 hours 15 minutes, most of it in the
+with Python 3.14.6 (the comparisons of Section S5 on Python 3.12.13). On that machine `all` takes about 2 hours 15 minutes, most of it in the
 two scaling sweeps (Section 7.2 and supplement S7), the large-scale traces and the single-thread timings (`threads`);
 `all --quick` skips those three and takes a few minutes.
 
