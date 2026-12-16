@@ -6,7 +6,7 @@ The experiments answer three questions, in this order: whether the trace is corr
 solve rather than from bookkeeping (Sections~\ref{sec:scaling}--\ref{sec:rankscaling}); and
 how it compares with the alternatives, a QP swept over a grid and a parametric QP solver
 (Sections~\ref{sec:clarabel} and~\ref{sec:qpoases}). A real S\&P 500 frontier closes the section
-(Section~\ref{sec:empirical}); further checks are in Appendix~\ref{sec:degeneracy} and the supplementary material.
+(Section~\ref{sec:empirical}); further checks are in Section~\ref{sec:degeneracy} and the supplementary material.
 Table~\ref{tab:timings} collects the timings, each a median of repeated runs in a fresh
 interpreter; Computational details says how they were taken and how far they vary.
 
@@ -97,7 +97,7 @@ number of turning points has no polynomial bound in general: a parametric linear
 can have exponentially many breakpoints \citep{murty1980}, and the LASSO path, a
 parametric quadratic program of the same kind, up to $(3^p + 1)/2$ segments for $p$
 predictors \citep{mairal2012}. Here the count stays near $n$: at most $n + 3$ in this
-sweep and $486$ on the tie-heavy families of Appendix~\ref{sec:degeneracy}
+sweep and $486$ on the tie-heavy families of Section~\ref{sec:degeneracy}
 ($n + p \le 480$), far below the iteration cap $100(n+p+1)$ that a pathologically long
 frontier would hit (Section~\ref{sec:bland}). With about $n$ steps, a dense trace costs
 $O(n^4)$ ($n$ solves of $O(n_\F^3)$) and a factor trace $O(n^2 K^2)$ (steps of
@@ -116,7 +116,7 @@ dominates, the two backends are close.
 
 The factor backend also never holds an $n\times n$ matrix here: only the singularity
 guard's fallback, which these markets never reach, would form one the size of the free
-set (Appendix~\ref{sec:degeneracy}). At $n=2560$ its working memory, the
+set (Section~\ref{sec:degeneracy}). At $n=2560$ its working memory, the
 \code{tracemalloc} peak less what the finished trace retains, is about $2$~MiB against
 $100$~MiB for the dense backend, most of it the closing optimality check, which tests its
 points in blocks of bounded size. The stored frontier, $n$ weights per turning point, is
