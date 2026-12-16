@@ -40,7 +40,8 @@ $(SUPP).pdf: $(SUPP).tex $(MAIN).pdf figures/degeneracy.pdf
 # software/ is the source distribution of the cvxcla release the scripts pin, fetched from
 # the URL in make_figures.py.lock and checked against the hash there; replication-materials/
 # is this folder's committed replication files, the same as at the git tag the paper cites
-# (\replref in cla.tex). Create and push that tag on main before uploading.
+# (\replref in cla.tex). The workflow publication.yml runs this target when that tag is
+# pushed and publishes the zip on the `publication` branch, which holds nothing else.
 MPC_DIR  := mpc-submission
 MPC_ZIP  := cla-mpc-submission.zip
 REPL_TAG := $(shell sed -n 's/^\\newcommand{\\replref}{\(.*\)}$$/\1/p' $(MAIN).tex)

@@ -1,0 +1,119 @@
+# Build the MPC submission bundle of preprints/cla (make mpc) and publish it on the
+# `publication` branch, which holds nothing else: cla-mpc-submission.zip, ready to upload
+# to Editorial Manager as it is.
+#
+# The bundle carries the paper, its supplementary material, its LaTeX source, the cvxcla
+# release the scripts pin (checked against the hash in make_figures.py.lock) and the
+# replication files, and REPLICATION.txt points to the git tag the paper cites (\replref in
+# cla.tex). So it is built from that tag: pushing a tag cla-mpc-v* publishes the bundle of
+# exactly that commit, and the build fails if the tag is not the one cla.tex names. Run by
+# hand, it builds the bundle of the chosen branch and keeps it as a workflow artifact, to
+# look at before tagging; only a tag publishes, so the branch always holds a tagged bundle.
+#
+# Before it publishes, the job unpacks the zip into an empty directory and checks that the
+# LaTeX source compiles on its own, that the bundled cvxcla source installs and imports,
+# and that the replication files run outside the repository (custom_backend.py, the
+# quickest of them).
+name: publication
+
+on:
+  push:
+    tags: ["cla-mpc-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One publication at a time, so two tags pushed together cannot race for the branch.
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    # ubuntu-24.04, not ubuntu-latest, as in compile.yml: the TeX Live comes from its apt.
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: preprints/cla
+    steps:
+      - uses: actions/checkout@v6.1.0
+
+      - name: Check the tag is the one the paper cites
+        if: github.ref_type == 'tag'
+        run: |
+          cited=$(sed -n 's/^\\newcommand{\\replref}{\(.*\)}$/\1/p' cla.tex)
+          if [ "$cited" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::cla.tex cites the tag '$cited' in \\replref, but this build is of '$GITHUB_REF_NAME'"
+            exit 1
+          fi
+
+      # The TeX Live setup of compile.yml; see the comments there.
+      - name: Refresh the package index
+        run: sudo apt-get update -q
+
+      - name: Install TeX Live
+        uses: awalsh128/cache-apt-pkgs-action@v1.6.3
+        with:
+          packages: texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern
+          version: 1
+
+      - name: Rebuild TeX's generated files
+        run: sudo mktexlsr && sudo updmap-sys && sudo fmtutil-sys --byfmt pdflatex
+
+      - name: Make sure BibTeX is there
+        run: command -v bibtex || sudo apt-get install -y -q --reinstall texlive-binaries
+
+      # The figures are committed (their timings come from one machine), so make mpc only
+      # compiles: the paper, the supplementary material and the arXiv source.
+      - name: Build the bundle
+        run: make mpc
+
+      - uses: astral-sh/setup-uv@v7.6.0
+        with:
+          cache-dependency-glob: |
+            preprints/cla/replication/custom_backend.py
+            preprints/cla/replication/custom_backend.py.lock
+
+      - name: Check the unpacked bundle
+        run: |
+          check="$RUNNER_TEMP/unpacked"
+          mkdir "$check"
+          unzip -q cla-mpc-submission.zip -d "$check"
+          # The LaTeX source compiles alone, with only what the bundle carries.
+          (
+            cd "$check/source"
+            export TEXINPUTS=.: BSTINPUTS=.:
+            pdflatex -interaction=nonstopmode -halt-on-error cla.tex > /dev/null
+            bibtex cla
+            pdflatex -interaction=nonstopmode -halt-on-error cla.tex > /dev/null
+            pdflatex -interaction=nonstopmode -halt-on-error cla.tex > /dev/null
+            ! grep -E 'Reference .* undefined|Citation .* undefined' cla.log
+          )
+          # The bundled cvxcla source installs and imports.
+          sdist=$(ls "$check"/software/cvxcla-*.tar.gz)
+          uv run --isolated --no-project --python 3.14 --with "$sdist" \
+            python -c 'import importlib.metadata, cvxcla; print("cvxcla", importlib.metadata.version("cvxcla"))'
+          # The replication files run outside the repository.
+          (cd "$check/replication-materials" && uv run --locked replication/custom_backend.py)
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: github.ref_type != 'tag'
+        with:
+          name: cla-mpc-submission
+          path: preprints/cla/cla-mpc-submission.zip
+          if-no-files-found: error
+
+      - name: Publish to the publication branch
+        if: github.ref_type == 'tag'
+        run: |
+          out="$RUNNER_TEMP/publication"
+          mkdir "$out"
+          cp cla-mpc-submission.zip "$out/"
+          cd "$out"
+          git init -q -b publication
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cla-mpc-submission.zip
+          git commit -q -m "MPC submission bundle from $GITHUB_REF_NAME (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" publication
