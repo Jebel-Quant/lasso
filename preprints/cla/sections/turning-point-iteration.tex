@@ -117,74 +117,61 @@ $\lambda$ when its segment respects the bounds and the inactive rows there and i
 multipliers have the right signs.
 
 \begin{proposition}\label{prop:termination}
-Let $\Sig \succ 0$. Consider the walk in exact arithmetic with every threshold set to
-zero (the tie window, the slope floors and the tolerance that places a weight on a
-bound) and without its iteration cap, started from a partition valid for all
-sufficiently large $\lambda$. Suppose that at every $\lambda$ at which it changes
+Let $\Sig \succ 0$. Consider the walk in exact arithmetic with every threshold zero (the
+tie window, the slope floors and the bound tolerance) and no iteration cap, started from
+a partition valid for all sufficiently large $\lambda$. Suppose that wherever it changes
 partition, steps of zero length included, the constraints holding with equality (the
 rows of $A$, the rows of $G$ with $g_j\trans w = h_j$, and the bounds on which a weight
-sits) have linearly independent gradients: the linear independence constraint
-qualification over all active constraints, bounds and constraints with a zero
-multiplier included, which conditions on the strongly active constraints alone leave
-out. Then the walk never returns to a partition it has left, and it reaches
+sits) have linearly independent gradients, those with a zero multiplier included. Then the walk never returns to a partition it has left, and it reaches
 $\lambda = 0$ after finitely many turning points.
 \end{proposition}
 
 \begin{proof}[Outline]
-A partition stays valid while finitely many conditions, each affine in $\lambda$,
-hold; once one fails below a turning point it fails for every smaller $\lambda$, so a
-partition never recurs at a later $\lambda$, and without ties every step uses a new one.
-At a tie, the slope of the next segment solves a strictly convex QP whose KKT system is a
-linear complementarity problem with a positive-definite matrix, and the implementation's
-lowest-index single flip is Murty's least-index principal pivot on it, which is finite.
-Appendix~\ref{sec:proof} gives the full argument, including the correspondence between
-the event types of the code and the complementary pairs of the problem.
+Every condition of a partition is affine in $\lambda$, so a partition left at a turning
+point is invalid at every smaller $\lambda$ and can recur only within a tie. At a tie the
+slope of the next segment solves a strictly convex QP with a positive-definite
+complementarity matrix, and the lowest-index flip is Murty's least-index pivot on it,
+which is finite (Appendix~\ref{sec:proof}).
 \end{proof}
 
 \paragraph{Relation to earlier work.}
-The ingredients are classical. The CLA is a parametric principal-pivoting method on a
-linear complementarity problem \citep{cottle2010}. Least-index rules have made pivoting
-methods for quadratic programming finite on degenerate problems since \citet{chang1980},
-and \citet[Appendix]{gould1991} carries them over to an active-set method; Murty's
-least-index rule is finite on a complementarity problem with a P-matrix
-\citep{murty1974, cottle2009}. In parametric quadratic programming, by contrast, most
-algorithms assume that every critical value is nondegenerate \citep{arseneau1999}, as
+The ingredients are classical: the CLA is parametric principal pivoting on a linear
+complementarity problem \citep{cottle2010}; least-index rules make pivoting methods for
+quadratic programming finite on degenerate problems \citep{chang1980}, also in an
+active-set method \citep[Appendix]{gould1991}; and Murty's rule is finite on a
+complementarity problem with a P-matrix \citep{murty1974, cottle2009}. Parametric methods
+mostly assume every critical value nondegenerate \citep{arseneau1999}, as
 \citet[Section~5]{gould1991} does; \citet{ritter1981} shows how to relax that
-assumption, and \citet{arseneau1999} solve the direction problem of the next segment at
-a degenerate critical value with a separate quadratic program. We claim no priority for
-the idea of resolving such values by least-index pivoting inside a parametric method.
-What Proposition~\ref{prop:termination} contributes is a proof for the CLA as specified
-here and implemented in \pkg{cvxcla}: the correspondence of Table~\ref{tab:pivots}
-between its own event types and the complementary pairs of the direction problem, which
-makes its ordinary lowest-index flip Murty's rule at the critical value, with general
-rows $Gw \le h$, so a tie needs neither an auxiliary solve nor a modified pivot.
+assumption, and \citet{arseneau1999} solve the direction problem at a degenerate
+critical value as a separate quadratic program. We claim no priority for resolving such
+values by least-index pivoting inside a parametric method. What
+Proposition~\ref{prop:termination} contributes is a proof for the CLA as specified here
+and implemented in \pkg{cvxcla}: the correspondence of Table~\ref{tab:pivots} between its
+own event types and the complementary pairs of the direction problem makes its ordinary
+lowest-index flip Murty's rule, with general rows $Gw \le h$, so a tie needs neither an
+auxiliary solve nor a modified pivot.
 
 \paragraph{Scope.}
-This is not an anti-cycling rule for degenerate parametric QPs in general. It uses two
-features of the problem: the parameter enters only the linear term, so every condition of
-a partition is affine in $\lambda$ and a partition once left is never valid again; and,
-under the hypotheses, the direction problem at a tie is strictly convex with independent
-tied constraints, so its complementarity matrix is a P-matrix, the class on which the
-least-index rule is finite. An event-based walk on any parametric QP with these features
-inherits the result. Where the Hessian is only positive semidefinite, as in the lift of
-Section~\ref{sec:leverage}, the matrix is only positive semidefinite and it does not.
+This is not an anti-cycling rule for degenerate parametric QPs in general. It needs the
+parameter in the linear term only, so that every condition is affine in $\lambda$, and a
+direction problem at a tie whose complementarity matrix is a P-matrix, the class on which
+the least-index rule is finite. An event-based walk on any parametric QP with both
+features inherits the result; the lift of Section~\ref{sec:leverage}, whose Hessian is
+only positive semidefinite, lacks the second.
 
 \paragraph{Beyond the hypotheses.}
-The proposition holds in exact arithmetic and under its hypotheses;
 Table~\ref{tab:coverage} sorts the features of the package by what is proved for them.
-Two weaker statements hold more widely. Because $\Sig \succ 0$ the optimiser
-$w(\lambda)$ is unique and affine in $\lambda$ wherever one set of active constraints is
-optimal, so the frontier has finitely many turning points whether or not the constraints
-are independent. And every trace stops. The walk records the partitions it visits at each
-$\lambda$; as $\lambda$ never increases, a cycle can only revisit one at a fixed
-$\lambda$, and the first revisit stops the trace. An iteration cap of
-$100(n+p+1)$, a hundred times a walk in which every coordinate changes status once,
-backs this up (under the lift $n$ counts the legs and $p$ includes the cap row). Either
-error refuses the trace rather than returning a partial frontier. The cap is a
-safeguard, not a bound: the number of turning points can grow exponentially with $n$
-(Section~\ref{sec:scaling}), so a correct frontier longer than the cap would be refused,
-but no trace in this paper uses more than $1.5\%$ of it. Outside the hypotheses, what is
-left unproved is only that the walk leaves every tie without revisiting a partition.
+Two weaker statements hold more widely. Because $\Sig \succ 0$, $w(\lambda)$ is unique
+and affine wherever one set of active constraints is optimal, so the frontier has
+finitely many turning points whether or not the constraints are independent. And every
+trace stops: a cycle can only revisit a partition at a fixed $\lambda$, and the first
+revisit stops the trace, backed by an iteration cap of $100(n+p+1)$, a hundred times a
+walk in which every coordinate changes status once (under the lift $n$ counts the legs
+and $p$ includes the cap row). Either error refuses the trace rather than returning a
+partial frontier. The cap is a safeguard, not a bound, since the number of turning
+points can grow exponentially with $n$ (Section~\ref{sec:scaling}); no trace in this
+paper uses more than $1.5\%$ of it. Outside the hypotheses, what is unproved is only that
+the walk leaves every tie without revisiting a partition.
 
 \begin{table}[t]
 \centering
@@ -197,11 +184,9 @@ Feature & Outside the hypotheses because & What holds \\
 \midrule
 Box bounds, $Aw = b$, $Gw \le h$, $\Sig \succ 0$ & -- (if the active constraints are
 independent at every turning point) & Proposition~\ref{prop:termination} \\
-Degenerate maximum-return vertex (Section~\ref{sec:first}) & only the start, which has
-dependent active constraints & Proposition~\ref{prop:termination} from the first turning
-point, if its hypotheses hold there \\
-Tied maximum returns (Section~\ref{sec:first}) & only the start, resolved on a face of
-optima & as above \\
+Degenerate or tied maximum-return start (Section~\ref{sec:first}) & only the start:
+dependent active constraints, or a face of optima & Proposition~\ref{prop:termination}
+from the first turning point, if its hypotheses hold there \\
 Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
 semidefinite & finite frontier; cap \\
 Singular $\Sig$, solved on the null space (Section~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
