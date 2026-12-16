@@ -96,7 +96,7 @@ stacked rows, a step costs one solve against $\Sig_{\F\F}$ with $r + 2$ right-ha
 $O(n_\F^3 + n_\F^2 r)$ on the dense backend and $O(n_\F K (K + r) + K^3)$ on the factor
 one; $O(n_\F r^2 + r^3)$ for the Schur complement and the independence test of the rows;
 and $O(n + pn)$ for the event scan. With many active rows the terms in $r$ dominate
-(Appendix~\ref{sec:degeneracy}). A row that is tight but a combination of the active rows on the
+(Section~\ref{sec:degeneracy}). A row that is tight but a combination of the active rows on the
 free set is supported: at the first vertex only an independent subset of the tight rows
 is made active (Section~\ref{sec:first}), and during the trace such a row has zero slope,
 $g_j\trans\beta = 0$ (since $C_\F\beta_\F = 0$), so its activation event does not fire.
@@ -204,7 +204,7 @@ Tied maximum returns (Section~\ref{sec:first}) & only the start, resolved on a f
 optima & as above \\
 Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
 semidefinite & finite frontier; cap \\
-Singular $\Sig$, solved on the null space (Appendix~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
+Singular $\Sig$, solved on the null space (Section~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
 Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost if every tie is left; finite at ties
 where the cap binds; cap at the other ties \\
 \bottomrule
@@ -299,6 +299,45 @@ first consequence gives (ii) and its third gives (v). What (iii) and
 (iv) assume, that the walk leaves every tie without revisiting a partition, (v) proves
 where the cap binds with a positive multiplier. Where it is slack or binds with a zero
 multiplier it is open, and the iteration cap covers it (Table~\ref{tab:coverage}); on
-the long-short stress families of Appendix~\ref{sec:degeneracy} the walk leaves all
+the long-short stress families of Section~\ref{sec:degeneracy} the walk leaves all
 $8{,}017$ such ties. Section~S6.2
 treats two edge cases of the first vertex.
+
+\subsection{Numerical safeguards}
+\label{sec:degeneracy}
+
+Sections~S1--S4 of the supplementary material give the details and the full results of
+the studies summarized here.
+
+\paragraph{Round-off.}
+A turning point that round-off has left a hair outside its box is projected back onto the
+feasible set before it is validated; measured on every trace of the studies below and on
+the S\&P~500 (\target{validate-projection}), the projection moves a weight by round-off
+only.
+
+\paragraph{Rank deficiency.}
+A singular free block $\Sig_{\F\F}$ need not make the reduced system \eqref{eq:kkt}
+singular: it is uniquely solvable when $Z\trans\Sig_{\F\F}Z$ is positive definite, where
+the columns of $Z$ span $\{v : C_\F v = 0\}$. A guard asks the backend for the reciprocal
+condition number of $\Sig_{\F\F}$, or a lower bound on it, without forming a block the
+backend does not hold. Below $10^{-12}$ it forms $Z\trans\Sig_{\F\F}Z$ through
+\code{block\_matvec}, solves the segment on that null space, and declines the trace with a
+diagnosis only when that block is singular too. This is the one step at which the factor
+backend forms a matrix the size of the free set; on the timed factor markets of
+Section~\ref{sec:scaling} its bound is $5\times10^{-7}$ or more, so it is not reached.
+
+\paragraph{Stress tests.}
+On sample covariances of $120$ assets from as few as $15$ observations every trace
+completes and matches a reference QP (\target{degeneracy}); with a prescribed spectrum
+every trace is certified up to $\textrm{cond}(\Sig) = 10^{16}$ when the eigenvectors are
+random, and the guard declines a band just above $10^{12}$ when they are aligned with the
+assets (\target{validate-conditioning}). On four tie-heavy families of $32$ instances
+each (\target{tie-degeneracy}), $127$ of $128$ traces pass the KKT certificate of
+Table~\ref{tab:kkt} and the other is declined; started at a wrong vertex of a tied face,
+every trace is declined rather than returning a wrong frontier. On three long-short
+families under the cap (\target{lift-ties}), $383$ of $384$ traces are certified and one
+is declined, and the walk leaves all $8{,}017$ ties at which the cap's multiplier is zero.
+No trace stops with a \code{CycleError}, and none uses more than $1.5\%$ of the
+iteration cap. With many active rows a step costs more: about $23$ times a box-only step
+at $n = 240$ with a median of $170$ active rows (\target{active-rows}).
+

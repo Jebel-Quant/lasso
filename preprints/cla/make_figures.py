@@ -52,9 +52,9 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     the paper includes verbatim, and checks its output against the paper's (no figure).
   * ``worked-example``  -- Section 6.4, Figure 3: a 130/30 book on the S&P 500 with a
     group cap, run from the paper's listings (worked_example.pdf).
-  * ``degeneracy``      -- Appendix A, Figure 6: the degeneracy boundary (degeneracy.pdf).
-  * ``tie-degeneracy``  -- Appendix A: the tie-heavy stress families (no figure).
-  * ``lift-ties``       -- Appendix A: ties of the lifted walk under a gross-exposure cap (no figure).
+  * ``degeneracy``      -- Section 4.6, supplement S2: the degeneracy boundary (degeneracy.pdf).
+  * ``tie-degeneracy``  -- Section 4.6, supplement S4: the tie-heavy stress families (no figure).
+  * ``lift-ties``       -- Section 4.6, supplement S4: ties of the lifted walk under a gross-exposure cap (no figure).
   * ``active-rows``     -- Section 4.4: step cost against the number of active rows (no figure).
   * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
   * ``existing-cla``    -- Section 7.8: PyPortfolioOpt's CLA against cvxcla on the paper's
@@ -62,11 +62,11 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
   * ``validate-kkt``    -- Section 7.1, Table 5: the KKT certificate (no figure).
   * ``validate-scaling`` -- Supplement S6.1: invariance under a change of units, and the
     sensitivity of the trace to the slope floor (no figure).
-  * ``validate-projection`` -- Appendix A: how often the feasibility projection fires
+  * ``validate-projection`` -- Section 4.6, supplement S1: how often the feasibility projection fires
     and how large its corrections are (no figure).
   * ``validate-factor`` -- Section 5: the factor backend against the dense trace on
     ill-conditioned and degenerate factor models (no figure).
-  * ``validate-conditioning`` -- Appendix A: problems of prescribed condition number
+  * ``validate-conditioning`` -- Section 4.6, supplement S3: problems of prescribed condition number
     across the singularity guard, each trace and its reference QP certified (no figure).
   * ``validate-incremental`` -- Section 5: round-off drift of the incremental backend
     against the dense one on the scaling problems (no figure).
@@ -2441,7 +2441,7 @@ def check_tie_degeneracy(out_dir: Path) -> None:  # noqa: ARG001 - the shared ru
 
 
 # ======================================================================================
-# Check: lift-ties (Appendix A: ties of the walk under a gross-exposure cap)
+# Check: lift-ties (Section 4.6, supplement S4: ties of the walk under a gross-exposure cap)
 # ======================================================================================
 # Proposition 2 proves that the lifted walk leaves a tie when the cap holds there with a
 # positive multiplier. Where the cap is slack, or binds with a zero multiplier, the
@@ -3246,7 +3246,7 @@ def check_validate_incremental(out_dir: Path) -> None:  # noqa: ARG001 - the sha
 
 
 # ======================================================================================
-# Check: validate-projection  (Appendix A: feasibility corrections)
+# Check: validate-projection  (Section 4.6, supplement S1: feasibility corrections)
 # ======================================================================================
 def _vproj_trace(mean: np.ndarray, cov: np.ndarray) -> tuple[str, list[tuple[float, float, float]]]:
     """Trace a long-only problem, recording every feasibility projection that changes a point.
@@ -3389,7 +3389,7 @@ def check_validate_factor(out_dir: Path) -> None:  # noqa: ARG001 - the shared r
 
 
 # ======================================================================================
-# Check: validate-conditioning  (Appendix A: conditioning study)
+# Check: validate-conditioning  (Section 4.6, supplement S3: conditioning study)
 # ======================================================================================
 _VCOND_N = 60
 _VCOND_SEED = 5
@@ -3543,17 +3543,17 @@ STEPS: list[Step] = [
     Step(Target.real_frontier, "Section 7.7: the S&P 500 frontier", check_real_frontier, False),
     Step(Target.article_code, "Sections 5.2 and 6: the code listings, run as printed", check_article_code, False),
     Step(Target.worked_example, "Section 6.4, Figure 3 (worked_example.pdf)", figure_worked_example, False),
-    Step(Target.degeneracy, "Appendix B, Figure 6 (degeneracy.pdf)", figure_degeneracy, False),
-    Step(Target.tie_degeneracy, "Appendix B: tie-heavy stress families", check_tie_degeneracy, False),
-    Step(Target.lift_ties, "Appendix B: ties under a gross-exposure cap", check_lift_ties, False),
+    Step(Target.degeneracy, "Section 4.6, supplement S2 (degeneracy.pdf)", figure_degeneracy, False),
+    Step(Target.tie_degeneracy, "Section 4.6, supplement S4: tie-heavy stress families", check_tie_degeneracy, False),
+    Step(Target.lift_ties, "Section 4.6, supplement S4: ties under a gross-exposure cap", check_lift_ties, False),
     Step(Target.active_rows, "Section 4.4: step cost against the active rows", check_active_rows, False),
     Step(Target.osqp, "Sections 7.2 and 7.5: the S&P 500 trace against QP grids", check_osqp, False),
     Step(Target.existing_cla, "Section 7.8: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),
     Step(Target.validate_kkt, "Section 7.1, Table 5: the KKT certificate", check_validate_kkt, False),
-    Step(Target.validate_scaling, "Appendix A.1: units and the slope floor", check_validate_scaling, False),
-    Step(Target.validate_projection, "Appendix B: feasibility corrections", check_validate_projection, False),
+    Step(Target.validate_scaling, "supplement S6: units and the slope floor", check_validate_scaling, False),
+    Step(Target.validate_projection, "Section 4.6, supplement S1: feasibility corrections", check_validate_projection, False),
     Step(Target.validate_factor, "Section 5: factor-model conditioning", check_validate_factor, False),
-    Step(Target.validate_conditioning, "Appendix B: conditioning study", check_validate_conditioning, False),
+    Step(Target.validate_conditioning, "Section 4.6, supplement S3: conditioning study", check_validate_conditioning, False),
     Step(Target.validate_incremental, "Section 5: drift of the incremental backend", check_validate_incremental, False),
     Step(Target.threads, "Section 7: cvxcla's backends on one BLAS thread", check_threads, True),
     Step(Target.parallel_grid, "Section 7.5: the Clarabel grid on a process pool", check_parallel_grid, False),

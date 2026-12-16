@@ -1,5 +1,5 @@
 % Supplementary material for the cvxcla paper: the full results of the robustness studies
-% that Appendix A of the paper summarizes. It cites the paper's labels through xr-hyper
+% that Section 4.6 of the paper summarizes. It cites the paper's labels through xr-hyper
 % and so reads ../cla.aux: build the paper first, then this (`make supplement`).
 
 \documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
@@ -74,7 +74,7 @@
 \author*{\fnm{Thomas} \sur{Schmelzer}}\email{thomas@jqr.ae}
 \affil*{\orgname{Jebel Quant Research}, \orgaddress{\city{Abu Dhabi}, \country{United Arab Emirates}}}
 
-\abstract{These are the full results of the four robustness studies that Appendix~\ref{sec:degeneracy}
+\abstract{These are the full results of the four robustness studies that Section~\ref{sec:degeneracy}
 of the article summarizes: the feasibility projection under round-off, the solve on the
 null space of a rank-deficient free block, a conditioning study, and four tie-heavy
 families of problems; and of the comparison with the two other open implementations of
@@ -88,8 +88,19 @@ named with it.}
 \section{Round-off}
 \label{supp:roundoff}
 
-Appendix~\ref{sec:degeneracy} of the paper describes the projection that repairs
-round-off at a turning point. It keeps the point optimal to working accuracy only when the
+A candidate turning point can be optimal to solver precision but not exactly feasible:
+round-off accumulated over hundreds of turning points can leave a free weight a hair
+outside its box. \code{CLA.\_emit} projects such a point back onto the feasible set
+before it validates it. For the plain budget the projection is a single shift found by
+bisection, followed by a clip; under a general $A$ or an active row of $G$ the code
+alternates a box clip with the affine projection onto $\{w : C w = c\}$, $C = [\,A;\,G_{\Sset}\,]$,
+written in orthonormal rows, until the box is violated by at most $10^{-12}$, and raises
+a \code{ProjectionError} after $100$ iterations. The projection is a repair, safe only
+when the correction is small; measured on every trace of the studies below and on the
+S\&P~500 (\target{validate-projection}), it fires at a few turning points per trace and
+moves a weight by round-off only.
+
+The projection keeps the point optimal to working accuracy only when the
 correction is small and lies in near-flat directions of the objective, where round-off
 usually sits; under general rows it usually converges in one iteration. The measurements of \target{validate-projection} support this for the problems tested.
 On the rank-deficiency sweep of Figure~\ref{supp:fig:degeneracy} and on sample covariances of
@@ -103,9 +114,34 @@ completed trace of the sweep matches a reference QP in objective to $\sim\!10^{-
 \section{Rank deficiency}
 \label{supp:rank}
 
-Appendix~\ref{sec:degeneracy} of the paper describes the guard, which reads the
-condition number of the free block and, once that block is singular, of the block
-$Z\trans\Sig_{\F\F}Z$ on the null space of the active rows. A guard on $\Sig_{\F\F}$ alone would refuse the frontier of a sample covariance from
+The two regimes are told apart by the \emph{conditioning} of the free block. While it
+stays numerically full rank any infeasibility is round-off and is projected away. Once
+the free set outgrows the covariance rank, $\Sig_{\F\F}$ is singular, but the reduced
+system \eqref{eq:kkt} need not be: the active rows $C_\F$ hold the free weights on their
+null space, and the system is uniquely solvable when $Z\trans\Sig_{\F\F}Z$ is positive
+definite, where the columns of $Z$ span $\{v : C_\F v = 0\}$. A guard asks the backend
+for the reciprocal condition number of $\Sig_{\F\F}$, a quantity that, unlike the size of
+a violation, is stable across BLAS builds: the dense backend reads it from the
+eigenvalues of the block, the factor backend bounds it from below by Weyl's
+inequalities, $\min_\F d / (\max_\F d + \lVert U_\F\rVert_2^2\,\lambda_{\max}(\Delta))$,
+at $O(n_\F K^2 + K^3)$, and the Gram backend reads it from the singular values of
+$X_c$'s free columns, so none forms a block it does not hold. When it falls below
+$10^{-12}$ the guard forms $Z\trans\Sig_{\F\F}Z$ through \code{block\_matvec} and reads
+its eigenvalues instead, an $O(n_\F^3)$ step taken only when the free block is
+numerically singular. It is the one step at which the factor backend forms a matrix of
+the size of the free set; it is reached only when the backend's Weyl bound falls below
+$10^{-12}$, and on the timed factor markets of Section~\ref{sec:scaling} that bound,
+taken over all assets and so valid for every free set, is $5\times10^{-7}$ or more, so
+there it never is. The segment is then solved
+on the null space, and the trace is declined with a diagnosis only when that block is
+singular too, since projecting its output could silently yield a suboptimal frontier.
+Singular constraint rows, at the first vertex or later in the trace, are declined in the
+same way (Section~\ref{sec:first}, Section~\ref{sec:ineq}). On sample covariances of $120$
+assets from as few as $15$ observations (\target{degeneracy}) the raw block is singular
+while the reduced block stays well conditioned, so every trace completes and matches a
+reference QP to round-off, including the windows a guard on the raw block would decline.
+
+A guard on $\Sig_{\F\F}$ alone would refuse the frontier of a sample covariance from
 fewer observations than assets as soon as its free set outgrows the data rank
 (\target{degeneracy}); Figure~\ref{supp:fig:degeneracy} shows the sweep.
 
@@ -183,6 +219,25 @@ The nine rank-deficient windows of Figure~\ref{supp:fig:degeneracy} have a singu
 outside $\Sig\succ0$; all nine complete, the five with $T\le 60$ by solving on the
 budget's null space. No trace used more than $1.5\%$ of the iteration cap
 $100(n+p+1)$.
+
+\paragraph{Ties under the cap.}
+Three long-short families of $128$ instances each, every box $[-0.3, 0.5]$, put the
+lifted walk through the ties that part (v) of Proposition~\ref{prop:lift} does not cover:
+tied means and exchangeable pairs, as above, and a block of zero-mean assets outside the
+budget, held at zero along the whole path; $n$ runs up to $240$ and the cap from $1.1$ to
+$2$, so that it binds at the maximum-return end and, in $368$ traces, releases along the
+path (\target{lift-ties}). Every trace but one passes the KKT certificate of the lifted
+problem, built independently of the package's lift; the other is declined, none stops
+with a \code{CycleError} or another error, and none uses more than $1.1\%$ of the
+iteration cap. Of their $15{,}283$ ties, $8{,}017$ have the cap slack or binding on one
+side only, where its multiplier is zero, and the walk leaves all of them.
+
+\paragraph{The cost of active rows.}
+The overlapping caps also measure the cost of active rows (Section~\ref{sec:ineq}): with a
+median $|\Sset|$ of about $50$, $80$ and $170$ at $n = 60$, $120$ and $240$, a step takes
+about $5$, $10$ and $23$ times as long as on the same market without the caps, $6.2$~ms
+against $0.27$~ms at $n = 240$; loosening the caps until a median of $11$ rows is active
+brings it to $0.39$~ms (\target{active-rows}).
 
 \section{Existing implementations}
 \label{supp:existing}
@@ -357,7 +412,7 @@ above, the three constrained frontiers of Section~\ref{sec:exactness} (whose fir
 vertex is a linear program for the neutrality row, and whose $130/30$ book is
 validated through the lift), and three tied-means problems with $20$, $60$ and $120$
 assets, drawn from one seed and not members of the family of
-Appendix~\ref{sec:degeneracy}, whose $60$-asset instance is a different problem. The
+Section~\ref{sec:degeneracy}, whose $60$-asset instance is a different problem. The
 $120$-asset one is the exception: at $10^{-3}$ its start on the
 tied face is declined with a \code{DegenerateProblemError}, and from $10^{-4}$ down it is
 unchanged. A loose \code{tol} therefore weakens validation and can misread the start of

@@ -12,7 +12,7 @@ Table~\ref{tab:protocol}; two of them serve the gross-exposure lift and the sing
 guard. The algorithm never assumes an explicit matrix, and it assumes of a backend only
 that $\Sig$ is symmetric and that every free block it solves is positive definite on
 the null space of the active rows, which \code{rcond\_free} lets it check before
-trusting the solve (Appendix~\ref{sec:degeneracy}). Four backends ship with the package, and a user can add
+trusting the solve (Section~\ref{sec:degeneracy}). Four backends ship with the package, and a user can add
 others without touching the loop (Section~\ref{sec:custom}).
 
 The protocol is therefore more than a matrix-free product. A generic linear operator,
@@ -28,7 +28,7 @@ again block diagonal. So the protocol hands the solve, and the condition estimat
 it, to the backend, which knows the structure and can solve directly.
 
 The protocol, the four operators, the bordered solve of \eqref{eq:saddle} and the affine
-projection of Appendix~\ref{sec:degeneracy} live in a private subpackage,
+projection of Section~\ref{sec:degeneracy} live in a private subpackage,
 \code{cvxcla.\_linalg} (\srcfile{src/cvxcla/_linalg/}{src/cvxcla/\_linalg}), which knows
 nothing of portfolios; the rest of \pkg{cvxcla} holds what is specific to the frontier:
 the loop, the first vertex, the event scan, the lift and the checks.
@@ -143,7 +143,7 @@ $X_c\in\R^{T\times n}$, $\Sig = X_c\trans X_c/(T-1)$. \code{GramCovariance} impl
 the protocol straight from $X_c$ in $O(Tn)$ storage; \citet{jacobs2005} note a fast CLA
 for historical covariances with more securities than periods. When $T<n$ the matrix is singular,
 and once the free set outgrows the data rank the free block is singular too; the active
-rows still hold it on their null space, where it is solved (Appendix~\ref{sec:degeneracy});
+rows still hold it on their null space, where it is solved (Section~\ref{sec:degeneracy});
 Proposition~\ref{prop:termination} assumes $\Sig \succ 0$, so for such a trace only the
 iteration cap guarantees termination (Table~\ref{tab:coverage}).
 An optional ridge $\theta I$ (the argument \code{ridge}) makes $\Sig$ positive definite,
@@ -166,7 +166,7 @@ form is supplied as the covariance, a bundled or a user-written \code{QuadraticF
 (Section~\ref{sec:custom}). \code{GramCovariance} with $\theta>0$ and \code{FactorCovariance}
 already are such forms. A rank-deficient sample covariance needs neither: its frontier
 is traced as it is, as long as the active rows keep the free block positive definite on
-their null space (Appendix~\ref{sec:degeneracy}); a small ridge or a factor model is the
+their null space (Section~\ref{sec:degeneracy}); a small ridge or a factor model is the
 fix when they do not.
 
 \subsection{Writing a backend}

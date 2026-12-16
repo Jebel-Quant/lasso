@@ -13,7 +13,7 @@ before the move remains.
 ```
 cla.tex                  main file: preamble and an \input of each section
 sections/                one .tex per section
-supplement/supplement.tex  the supplementary material: the full robustness studies of Appendix A
+supplement/supplement.tex  the supplementary material: the full robustness studies that Section 4.6 summarizes
 refs/references.bib      the BibTeX database
 cls/sn/                  the Springer Nature class (sn-jnl, December 2024) and BibTeX style, bundled
 figures/                 the figure PDFs the paper includes, committed
