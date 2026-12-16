@@ -42,7 +42,7 @@ and checks the arXiv source.
 `REPLICATION.txt`. The Springer Nature
 template asks for one `.tex` file; the sections are still `\input`, so flatten them before
 uploading if the submission system insists. The replication materials are not
-bundled: they are this folder at the git tag `cla-mpc-v3`, which the paper cites
+bundled: they are this folder at the git tag `cla-mpc-v4`, which the paper cites
 (`\replref` in `cla.tex`) and `REPLICATION.txt` names. Create and push the tag on
 `main` once this folder is final, before uploading; `make mpc` warns while it is missing. The JSS version of the paper, rejected without review in
 December 2026, is in the git history up to commit `cfdb4f3`.

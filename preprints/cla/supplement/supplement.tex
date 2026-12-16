@@ -61,10 +61,10 @@
 % repository. The Makefile reads the tag from here; \repltree spells it out in its
 % display text, so change both together.
 \newcommand{\replurl}{https://github.com/Jebel-Quant/lasso}
-\newcommand{\replref}{cla-mpc-v3}
+\newcommand{\replref}{cla-mpc-v4}
 \newcommand{\replfile}[2]{\href{\replurl/blob/\replref/preprints/cla/#1}{\texttt{#2}}}
 % \repltree: the folder of the replication materials at that tag.
-\newcommand{\repltree}{\href{\replurl/tree/\replref/preprints/cla}{\nolinkurl{https://github.com/Jebel-Quant/lasso/tree/cla-mpc-v3/preprints/cla}}}
+\newcommand{\repltree}{\href{\replurl/tree/\replref/preprints/cla}{\nolinkurl{https://github.com/Jebel-Quant/lasso/tree/cla-mpc-v4/preprints/cla}}}
 % \target{name}: one step of the reproduction script, run as
 % `uv run make_figures.py name`.
 \newcommand{\target}[1]{\replfile{make_figures.py}{make\_figures.py~#1}}
