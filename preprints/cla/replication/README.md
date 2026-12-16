@@ -8,7 +8,7 @@ Computational details in the paper (among them `existing-cla`, `worked-example`,
 paper uses only its numbers. The paper describes cvxcla 3.1.3, and the script pins it.
 
 The materials are the folder `preprints/cla/` of
-[Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v3`
+[Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v4`
 freezes them as submitted. In the submission bundle the same files are the folder
 `replication-materials/`. Paths below are relative to that folder:
 
@@ -34,7 +34,7 @@ fetch_sp500.py                           how that snapshot was made, for provena
 From the submission bundle, `cd replication-materials` instead of cloning.
 
 ```sh
-git clone --depth 1 --branch cla-mpc-v3 https://github.com/Jebel-Quant/lasso.git
+git clone --depth 1 --branch cla-mpc-v4 https://github.com/Jebel-Quant/lasso.git
 cd lasso/preprints/cla
 ```
 
