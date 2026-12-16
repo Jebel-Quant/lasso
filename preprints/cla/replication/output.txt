@@ -15,7 +15,7 @@ max Sharpe (model units): 2.0821
 wrote figures/frontier.pdf
 [ok] frontier
 
-=== scaling  ->  Figure 4 (scaling.pdf), Sections 7.2-7.6 ===
+=== scaling  ->  Figure 4 (scaling.pdf), Sections 7.2-7.4 ===
 n=  20  points=  21  dense=     2.2 ms  factor=     2.6 ms  speedup= 0.85x  |F| max=  18 median=  11.0  inverse=      2.1 ms  qpoases=      0.6 ms (21 working-set changes, endpoint gap 1.1e-16)
         factor form: osqp=      6.8 ms (max |dw| 1.7e-15)  clarabel=     12.4 ms (max |dw| 8.1e-05)  vs cvxcla factor: osqp 2.6x, clarabel 4.7x
         dense, warm-started active set: daqp=      2.0 ms (max |dw| 1.1e-13, 1 iterations per grid point)  vs cvxcla dense 0.88x, incremental 0.94x, factor 0.7x
@@ -91,7 +91,7 @@ n=2560  dense: storage=   50.00 working=  100.34   factor: storage= 0.215 workin
 wrote figures/scaling.pdf
 [ok] scaling
 
-=== rank-scaling  ->  Figure 5 (rank_scaling.pdf), Section 7.4 ===
+=== rank-scaling  ->  supplement S7, Figure S2 (rank_scaling.pdf) ===
 K=  20  points= 323  dense=    86.7 ms  factor=    43.3 ms  speedup= 2.00x
 K=  40  points= 334  dense=    86.5 ms  factor=    47.6 ms  speedup= 1.82x
 K=  80  points= 348  dense=    82.2 ms  factor=    57.0 ms  speedup= 1.44x
@@ -140,7 +140,7 @@ Scenario 3 -- gross-exposure cap (130/30: ||w||_1 <= 1.3)
 worst discrepancy across scenarios: 1.39e-12  ->  EXACT (matches QP to solver tolerance)
 [ok] validate-constraints
 
-=== real-frontier  ->  Section 7.8: the S&P 500 frontier ===
+=== real-frontier  ->  Section 7.6: the S&P 500 frontier ===
 universe                : 494 assets x 1213 days (2021-07-30 -> 2026-05-29)
 covariance condition no.: 106,037
 dense frontier          : 96 turning points in 22.5 ms (median)
@@ -263,11 +263,11 @@ n = 240, caps loosened by a factor (seed 0): step time against |S|
   3.00     245        3        0     0.20     0.17    1.2
 [ok] active-rows
 
-=== osqp  ->  Sections 7.2 and 7.5: the S&P 500 trace against QP grids ===
+=== osqp  ->  Sections 7.2 and 7.3: the S&P 500 trace against QP grids ===
 universe                : 494 assets x 1213 days
 cvxcla exact trace      : 96 turning points in 21.8 ms (median)
 free sets, sample covariance  : |F| max 55, median 38 of n = 494
-rank-20 factor model (Section 7.8): 89 turning points in 13.0 ms (median), |F| max 55, median 41
+rank-20 factor model (Section 7.6): 89 turning points in 13.0 ms (median), |F| max 55, median 41
 same rank-20 matrix, dense backend: 89 turning points in 20.8 ms (median); factor backend 1.60x faster
 same rank-20 matrix, incremental backend: 89 turning points in 21.2 ms (median)
 daqp     grid, dense, warm-started: 100 solves in 628.9 ms (median), 48.5x the factor trace; max|w - w*| = 5.7e-13, relative return / variance error 6.6e-13 / 5.3e-13, 9 iterations per point
@@ -278,7 +278,7 @@ osqp     grid, factor form : 100 solves in 1615.2 ms (median), 124.5x the factor
 clarabel grid, factor form : 100 solves in 403.1 ms (median), 31.1x the factor trace; max|w - w*| = 9.0e-04, relative return / variance error 1.2e-04 / 1.5e-03, 8 iterations per point
 [ok] osqp
 
-=== existing-cla  ->  Section 7.7: PyPortfolioOpt's CLA on this paper's problems ===
+=== existing-cla  ->  Section 7.5, supplement S5.3: PyPortfolioOpt's CLA on this paper's problems ===
 PyPortfolioOpt          : 1.6.0 (pypfopt.cla.CLA, as shipped)
 both traced from a dense covariance; times are medians over 11 traces (cvxcla) and
 over 11 or, from n = 320, 3 traces (PyPortfolioOpt),
@@ -295,7 +295,7 @@ factor, n=320     322 in    88.7 ms   322 in  15386.5 ms  173.5x   4.1e-14   8.1
 missed: cvxcla's turning points off PyPortfolioOpt's frontier; extra: the reverse
 [ok] existing-cla
 
-=== validate-kkt  ->  Section 7.1, Table 5: the KKT certificate ===
+=== validate-kkt  ->  Section 7.1, Table 4: the KKT certificate ===
 problem                                        cond  points vertex    primal  station.      dual    compl.
 S&P 500, 40 assets                          2.1e+02      83      2   2.2e-16   1.3e-18   0.0e+00   0.0e+00
 S&P 500, 494 assets                         1.1e+05     284      2   3.3e-16   3.5e-18   0.0e+00   4.6e-27
@@ -455,7 +455,7 @@ inverse     2560    6011.7ms    8964.6ms    1.49
 factor      2560     912.0ms     909.9ms    1.00
 [ok] threads
 
-=== parallel-grid  ->  Section 7.5: the Clarabel grid on a process pool ===
+=== parallel-grid  ->  Section 7.3: the Clarabel grid on a process pool ===
 synthetic factor market, n=2560         : factor trace    919.5 ms; Clarabel grid serial   1890.2 ms, on 14 processes    192.0 ms (9.8x; 0.21x the trace)
 S&P 500, rank-20 factor model           : factor trace     12.8 ms; Clarabel grid serial    409.7 ms, on 14 processes     46.4 ms (8.8x; 3.64x the trace)
 [ok] parallel-grid
@@ -468,7 +468,7 @@ factor backend 41x faster
 qpOASES (CasADi 3.8.1) plugin links: Accelerate
 [ok] blas
 
-=== large-scale  ->  Section 7.2: the operator backends at n = 10^4 to 10^5 ===
+=== large-scale  ->  Section 7.2, supplement S7: the operator backends at n = 10^4 to 10^5 ===
 physical memory 48 GiB; a dense covariance at n = 100000 needs 75 GiB
 market       backend       n  points  max|F|      time    kkt events  feas   opt  rest   frontier      peak
 all-free     factor    10000   10003   10000     14.0s    37%     5%    2%   44%   12%     0.84Gi    1.01Gi
