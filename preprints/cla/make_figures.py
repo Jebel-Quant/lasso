@@ -2260,11 +2260,16 @@ _TIE_CERTIFIED = 1e-8
 def _tie_outcome(kwargs: dict) -> tuple[str, int, int, int, int, int]:
     """Trace one instance; return (status, turning_points, cap, max_active_rows, ties, dependent ties).
 
-    status in {certified, off, declined, cap_hit}: a completed trace is certified when every
-    turning point passes the KKT certificate, and off the frontier otherwise. The CLA
-    traces in its constructor, so a decline (ValueError) or a cap hit (RuntimeError)
-    surfaces here.
+    status in {certified, off, declined, refused, cycle, cap_hit, other}: a completed
+    trace is certified when every turning point passes the KKT certificate, and off the
+    frontier otherwise. The CLA traces in its constructor, so its errors surface here and
+    are told apart by class, not by the builtin they also derive from: every error after
+    a started trace is a RuntimeError, so catching that alone would count a refusal by
+    the closing KKT check (OptimalityError) or a revisited partition (CycleError) as a
+    hit of the iteration cap, which cvxcla raises as a plain NumericalError.
     """
+    from cvxcla.errors import CycleError, NumericalError, OptimalityError
+
     n = len(kwargs["mean"])
     g = kwargs.get("g")
     p = 0 if g is None else np.atleast_2d(g).shape[0]
@@ -2273,8 +2278,13 @@ def _tie_outcome(kwargs: dict) -> tuple[str, int, int, int, int, int]:
         cla = CLA(**kwargs)
     except ValueError:
         return "declined", 0, cap, 0, 0, 0
-    except RuntimeError:
-        return "cap_hit", 0, cap, 0, 0, 0
+    except OptimalityError:
+        return "refused", 0, cap, 0, 0, 0
+    except CycleError:
+        return "cycle", 0, cap, 0, 0, 0
+    except RuntimeError as exc:
+        status = "cap_hit" if type(exc) is NumericalError else "other"
+        return status, 0, cap, 0, 0, 0
     active = 0
     if g is not None:
         h = kwargs["h"]
@@ -2374,12 +2384,14 @@ def check_tie_degeneracy(out_dir: Path) -> None:  # noqa: ARG001 - the shared ru
     grid = [(n, s) for n in _TIE_SIZES for s in _TIE_SEEDS]
     print(f"{len(grid)} instances per family; sizes {_TIE_SIZES}, seeds {_TIE_SEEDS.start}..{_TIE_SEEDS.stop - 1}\n")
     head = (
-        f"{'family':<24}{'certified':>10}{'off':>5}{'declined':>9}{'cap hits':>9}{'max tps':>8}{'tps/cap':>9}"
+        f"{'family':<24}{'certified':>10}{'off':>5}{'declined':>9}{'refused':>8}{'cycles':>7}{'cap hits':>9}"
+        f"{'other':>6}{'max tps':>8}{'tps/cap':>9}"
         f"{'max active':>11}{'ties':>7}{'ties dep.':>10}"
     )
     print(head)
     for name, build in families.items():
-        completed = off = declined = cap_hit = 0
+        completed = off = 0
+        failed = dict.fromkeys(("declined", "refused", "cycle", "cap_hit", "other"), 0)
         max_tps = max_active = ties = dependent = 0
         worst_ratio = 0.0
         for n, seed in grid:
@@ -2392,18 +2404,20 @@ def check_tie_degeneracy(out_dir: Path) -> None:  # noqa: ARG001 - the shared ru
                 max_tps = max(max_tps, tps)
                 max_active = max(max_active, active)
                 worst_ratio = max(worst_ratio, tps / cap)
-            elif status == "declined":
-                declined += 1
             else:
-                cap_hit += 1
+                failed[status] += 1
         print(
-            f"{name:<24}{completed:>10}{off:>5}{declined:>9}{cap_hit:>9}{max_tps:>8}{worst_ratio:>8.1%}"
+            f"{name:<24}{completed:>10}{off:>5}{failed['declined']:>9}{failed['refused']:>8}{failed['cycle']:>7}"
+            f"{failed['cap_hit']:>9}{failed['other']:>6}{max_tps:>8}{worst_ratio:>8.1%}"
             f"{max_active:>11}{ties:>7}{dependent:>10}"
         )
 
     print(f"\n'certified': completed, with every turning point passing the KKT certificate to {_TIE_CERTIFIED:g};")
     print("'off': completed but failing it, a frontier that ends but is wrong. Every completing")
     print("trace stays far below the iteration cap 100(n+p+1).")
+    print("'refused': the closing KKT check of cvxcla raised OptimalityError; 'cycles': a")
+    print("partition revisited at one lambda (CycleError); 'cap hits': the iteration cap;")
+    print("'other': any other error after the trace started.")
     print("'ties' counts turning points at the lambda of the one before (a tie); 'ties dep.'")
     print("those where the active constraint gradients are dependent, outside Proposition 1.")
 
@@ -2415,11 +2429,12 @@ def check_tie_degeneracy(out_dir: Path) -> None:  # noqa: ARG001 - the shared ru
     CLA._face_minimiser = lambda self, first: first  # type: ignore[method-assign]
     try:
         for name, build in (("tied means", _tie_tied_means), ("exchangeable pairs", _tie_duplicated_assets)):
-            counts = dict.fromkeys(("certified", "off", "declined", "cap_hit"), 0)
+            counts = dict.fromkeys(("certified", "off", "declined", "refused", "cycle", "cap_hit", "other"), 0)
             for n, seed in grid:
                 counts[_tie_outcome(build(np.random.default_rng(seed), n))[0]] += 1
             print(
-                f"{name:<24}{counts['certified']:>10}{counts['off']:>5}{counts['declined']:>9}{counts['cap_hit']:>9}"
+                f"{name:<24}{counts['certified']:>10}{counts['off']:>5}{counts['declined']:>9}{counts['refused']:>8}"
+                f"{counts['cycle']:>7}{counts['cap_hit']:>9}{counts['other']:>6}"
             )
     finally:
         CLA._face_minimiser = original  # type: ignore[method-assign]
