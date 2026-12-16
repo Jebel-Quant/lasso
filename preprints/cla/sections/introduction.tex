@@ -105,7 +105,7 @@ Section~\ref{sec:exactness}, and unsupported inputs stop with an error that name
 cause (Section~\ref{sec:errors}). One script regenerates every figure and number.
 \end{enumerate}
 Table~\ref{tab:compare} sets these capabilities against the alternatives. The R package
-\pkg{CLA} \citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, which
+\pkg{CLA} \citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, the two open CLAs that
 Section~\ref{sec:existing} compares with \pkg{cvxcla}, accept box bounds and one budget
 row on a dense covariance. A search in December 2026 found nine more (Section~S5.1 of
 the supplementary material), among them the Fortran code of \citet{niedermayer2007}.
@@ -135,7 +135,8 @@ QP over a $\lambda$ grid & one portfolio per grid point & as the solver accepts 
 \hline
 \end{tabular}
 \caption{What each route to the mean--variance frontier delivers. Section~\ref{sec:experiment}
-compares all but the R package and the nine other open CLAs. ``Gross cap'' is $\lVert w\rVert_1 \le c$; ``reformulated''
+compares all but the R package and the nine other open CLAs; Section~S5 of the
+supplementary material compares the R package. ``Gross cap'' is $\lVert w\rVert_1 \le c$; ``reformulated''
 means the user adds auxiliary variables, ``native lift'' that \pkg{cvxcla} does it
 (Section~\ref{sec:leverage}). \pkg{qpOASES} passes the same turning points but
 \pkg{CasADi} does not expose them.}
