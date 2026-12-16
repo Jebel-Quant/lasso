@@ -97,11 +97,12 @@ Algorithm (CLA). It returns the \emph{entire} mean--variance efficient frontier 
 finite list of turning points, exact to round-off. At a degenerate critical value, where
 several constraints change status at once, the walk needs no auxiliary quadratic
 program. We show that its own lowest-index event is Murty's least-index principal pivot
-on the problem that fixes the next segment. In exact arithmetic the walk therefore
-terminates whenever the active constraints are linearly independent, and under a
+on the problem that fixes the next segment. For a positive-definite covariance the walk
+therefore terminates in exact arithmetic whenever the active constraints are linearly
+independent, and under a
 gross-exposure cap a trace that completes loses no turning point. Outside these
 assumptions (a singular covariance, dependent constraints at a tie, ties at which the
-cap does not bind) termination is safeguarded but not proved. A revisited partition, or
+cap does not bind with a positive multiplier) termination is safeguarded but not proved. A revisited partition, or
 a trace that fails the closing optimality check, stops with an error instead of
 returning a frontier. The loop uses the covariance only through a five-member operator
 protocol, which makes dense, diagonal-plus-low-rank, data-matrix and user-written
@@ -110,11 +111,11 @@ are supported. To our knowledge no other openly available CLA accepts that cap o
 the covariance as an operator. An independent Karush--Kuhn--Tucker certificate checks
 the traces. The most favourable case is a synthetic factor market of 2560 assets that
 all turn free. There the factor backend traces all 2561 turning points in under a
-second, about 6 times faster than an incremental dense trace and in under a fiftieth of
-its memory. The fastest general solver takes twice as long for a grid of only 100
+second, about 6 times faster than an incremental dense trace and with about a fiftieth
+of the dense trace's working memory. The fastest general solver takes twice as long for a grid of only 100
 approximate portfolios. A grid as fine as the trace would take about 50 times as long,
 and still about 5 times as long on 14 processes. On a factor model of the S\&P~500 few
-assets are free at once. The backend gains only about 1.6 times there, but the exact
+assets are free at once. The factor backend gains only about 1.6 times there, but the exact
 frontier costs 30 times less than a grid of 100 portfolios.
 }
 

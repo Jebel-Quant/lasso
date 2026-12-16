@@ -70,10 +70,10 @@ $C_T\trans Z y \le 0$, with $H = Z\trans \Sig Z \succ 0$ because $\Sig \succ 0$ 
 has full column rank. Its KKT conditions, with slacks $s = -C_T\trans Z y$ and
 multipliers $\nu \ge 0$, eliminate $y = -H\inv Z\trans(\mu + C_T \nu)$ and leave the
 linear complementarity problem
-\[
-s = q + M\nu, \qquad s \ge 0,\; \nu \ge 0,\; s\trans\nu = 0, \qquad
-M = C_T\trans Z H\inv Z\trans C_T,\quad q = C_T\trans Z H\inv Z\trans \mu .
-\]
+\begin{gather*}
+s = q + M\nu, \qquad s \ge 0,\; \nu \ge 0,\; s\trans\nu = 0, \\
+M = C_T\trans Z H\inv Z\trans C_T,\qquad q = C_T\trans Z H\inv Z\trans \mu .
+\end{gather*}
 $M$ is positive semidefinite, and positive definite exactly when $Z\trans C_T$ has full
 column rank. Suppose $Z\trans C_T\, x = 0$. Then $C_T x$ lies in the null space of
 $Z\trans$, which is the row space of $E$, so $C_T x = E\trans z$ for some $z$, and
@@ -93,9 +93,10 @@ Table~\ref{tab:pivots} lists the six event types of the event scan
 \begin{table}[t]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llll}
 \hline
-Event (column) & Status of $t$ & Basic variable & Fires at $\lambda^{\star}$ when \\
+Event (column) & Status of $t$ & Basic & Fires at $\lambda^{\star}$ when \\
 \hline
 free weight reaches its upper bound (0) & released & $s_t$ & $\beta_i < 0$ \\
 free weight reaches its lower bound (1) & released & $s_t$ & $\beta_i > 0$ \\
@@ -159,10 +160,11 @@ All partitions visited at $\lambda^{\star}$ hold the same portfolio $w^{\star}$ 
 same multipliers; they differ only in which of the tied variables, all zero at
 $\lambda^{\star}$, are called basic. They are distinct bases of one complementarity
 problem, not distinct portfolios, and a step between two of them is a segment of zero
-length. By (iii), the coordinate just flipped cannot fire again at $\lambda^{\star}$.
-The three guards the code adds against round-off are therefore vacuous in this walk:
-\code{mask\_echo} drops only that coordinate's reverse event at $\lambda^{\star}$, which
-by (iii) does not fire; \code{fire\_overdue} moves only events above the current
+length. By (iii), the coordinate just flipped does not fire on the next partition.
+The three guards the code adds against round-off
+(\srcfile{src/cvxcla/_events.py}{\_events.py}) are therefore vacuous in this walk:
+\code{mask\_echo} drops, for the next partition only, the reverse event at
+$\lambda^{\star}$ of the coordinate just flipped, which by (iii) does not fire; \code{fire\_overdue} moves only events above the current
 $\lambda$, and by Lemma~\ref{lem:valid} a condition that holds at $\lambda$ crosses zero
 at or below it; and \code{roundoff\_events\_at\_zero}, with its noise level at zero,
 moves only events already at $\lambda = 0$.
@@ -207,22 +209,22 @@ $x_i^- = \max(-w_i, 0)$. So $P$ maps every optimiser of (L) to the optimiser $w^
 of the capped problem, which is unique because $\Sig \succ 0$.
 
 \paragraph{The idle leg's multiplier.}
-Let $g = \Sig w - \lambda\mu + A\trans\nu + G\trans\eta_G$ be the gradient of the
-Lagrangian in $w$ without the cap and the box, and $\eta \ge 0$ the cap's multiplier
-($\eta = 0$ while the cap is slack). The multiplier of the lower bound of a leg, its
-reduced gradient, is $r_{i^+} = g_i + \eta$ for the long leg of asset $i$ and
-$r_{i^-} = -g_i + \eta$ for the short one, which gives \eqref{eq:legsum} of
-Section~\ref{sec:leverage}, $r_{i^+} + r_{i^-} = 2\eta$.
+Let $\phi = \Sig w - \lambda\mu + A\trans\nu + G\trans\eta_G$ be the gradient of the
+Lagrangian in $w$ without the cap and the box, and $\zeta \ge 0$ the cap's multiplier
+($\zeta = 0$ while the cap is slack). The multiplier of the lower bound of a leg, its
+reduced gradient, is $r_{i^+} = \phi_i + \zeta$ for the long leg of asset $i$ and
+$r_{i^-} = -\phi_i + \zeta$ for the short one, which gives \eqref{eq:legsum} of
+Section~\ref{sec:leverage}, $r_{i^+} + r_{i^-} = 2\zeta$.
 A free leg has $r = 0$, and a leg at its upper bound has $r = -\pi$ with $\pi \ge 0$
 when its partition is valid. If $k$ is idle and $k'$ is the other leg of its asset, then
 \eqref{eq:legsum} gives
 \begin{equation}\label{eq:idle}
-r_k = 2\eta + \pi_{k'},
+r_k = 2\zeta + \pi_{k'},
 \end{equation}
 with $\pi_{k'} = 0$ when $k'$ is free. On a segment every term of \eqref{eq:idle} is
 affine in $\lambda$.
 
-\paragraph{(i) Both legs are never off zero.}
+\paragraph{(i) No asset has both legs off zero.}
 At the start, no asset has both legs off zero. A leg leaves its lower bound only through
 its own leave event, which is dropped while the other leg of its asset is off its lower
 bound. So the property holds at every partition the walk visits. The free legs therefore
@@ -232,11 +234,12 @@ with the independent active rows, it makes every reduced system nonsingular.
 
 \paragraph{(ii) A dropped event never fires alone.}
 Let $k$ be idle, and let its event fire at $\lambda_1$ on a partition whose conditions
-hold at $\lambda_1$; (iii) shows that this is always the case. Then $r_k(\lambda_1) = 0$,
+hold at $\lambda_1$; the first paragraph of (iii), which uses only (i), shows that this
+is always the case, so (ii) and (iii) hold together by induction over the steps. Then $r_k(\lambda_1) = 0$,
 and $r_k$ becomes negative as $\lambda$ falls below $\lambda_1$. By \eqref{eq:idle},
-$2\eta(\lambda_1) + \pi_{k'}(\lambda_1) = 0$ with both terms non-negative, so both
-vanish. The slope of $r_k$ is twice that of $\eta$ plus that of $\pi_{k'}$, so one of
-the two becomes negative below $\lambda_1$ as well. If it is $\eta$, the cap row releases
+$2\zeta(\lambda_1) + \pi_{k'}(\lambda_1) = 0$ with both terms non-negative, so both
+vanish. The slope of $r_k$ is twice that of $\zeta$ plus that of $\pi_{k'}$, so one of
+the two becomes negative below $\lambda_1$ as well. If it is $\zeta$, the cap row releases
 at $\lambda_1$. A row event is never dropped. If it is $\pi_{k'}$, then $k'$ leaves its
 upper bound at $\lambda_1$. That event is not dropped either, because the other leg of
 $k'$'s asset is $k$, which is at its lower bound.
@@ -264,27 +267,28 @@ by the same argument the first condition to fail on the segment announces itself
 event that is not dropped. A valid partition satisfies the KKT conditions of (L), which
 are sufficient because (L) is convex, so the segment is optimal for (L). Its image under
 $P$ is then $w^\star(\lambda)$, by the first paragraph. Since $Px$ is affine on each
-segment, every turning point of $w^\star$ is an end of a segment, that is, a turning
-point of the trace.
+segment and the segments cover $(0, \infty)$ by (iv), every turning point of $w^\star$
+is an end of a segment, that is, a turning point of the trace.
 
 The converse fails, and harmlessly: the trace can have turning points at which $w^\star$
 has none. An asset that crosses zero while the cap is slack is one example. One leg
-reaches zero, and by \eqref{eq:legsum} with $\eta = 0$ the other leg leaves zero at the
+reaches zero, and by \eqref{eq:legsum} with $\zeta = 0$ the other leg leaves zero at the
 same $\lambda$, which leaves a segment of zero length.
 
 \paragraph{(iv) Termination.}
 The argument of Appendix~\ref{sec:proof} that leaving is permanent uses that every
 condition is affine in $\lambda$ and that the walk stays on valid partitions, which (iii)
-shows for (L), so it holds for (L) unchanged. A partition can recur
-only within a tie, and there are finitely many partitions.
+shows for (L), so it holds for (L) unchanged. A partition can recur only within a tie,
+each tie is left after finitely many steps by hypothesis, and there are finitely many
+partitions.
 
 \paragraph{(v) Ties at which the cap binds.}
-Let the cap hold at $\lambda^\star$ with $\eta > 0$. A leg off zero, free or at its upper
+Let the cap hold at $\lambda^\star$ with $\zeta > 0$. A leg off zero, free or at its upper
 bound, has a multiplier $r \le 0$, so by \eqref{eq:legsum} no asset has both legs off zero
 in an optimiser of (L), which is therefore unique, as $w^\star$ is. Every asset with two
 legs has a leg at zero with a positive multiplier: if its other leg is off zero, that
-multiplier is $2\eta + \pi > 0$ by \eqref{eq:idle}, and if both legs are at zero their
-multipliers sum to $2\eta > 0$. These leg bounds and the cap hold with nonzero
+multiplier is $2\zeta + \pi > 0$ by \eqref{eq:idle}, and if both legs are at zero their
+multipliers sum to $2\zeta > 0$. These leg bounds and the cap hold with nonzero
 multipliers, so none of them fires at $\lambda^\star$ and all of them are among the rows
 $E$ of the direction problem of Appendix~\ref{sec:proof}; by the linear independence
 assumed, the multipliers at $\lambda^\star$ are unique too. A direction with $Pd = 0$
@@ -299,8 +303,8 @@ pivot in a fixed order of the pairs, and Murty's method terminates for any fixed
 
 \paragraph{What is not proved.}
 Part (v) needs a cap that binds with a positive multiplier. Where the cap is slack, or
-binds with a zero multiplier, as at its release, \eqref{eq:legsum} gives $\eta = 0$:
-both legs of an asset held at zero then have zero multipliers, and so does an idle leg
+binds with a zero multiplier, as at its release, $\zeta = 0$, and \eqref{eq:legsum}
+then gives that both legs of an asset held at zero then have zero multipliers, and so does an idle leg
 whose partner is free. Nothing in $E$ then holds such an asset's legs, the direction
 problem is flat along raising both, and its complementarity matrix is only positive
 semidefinite. That matrix is sufficient, the class to which \citet{cottle1992} extend
