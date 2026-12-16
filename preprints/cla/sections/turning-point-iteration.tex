@@ -287,11 +287,11 @@ trace with an error rather than a partial frontier. A partition with dependent a
 The code runs this walk with positive thresholds, and it agrees with the walk of
 Proposition~\ref{prop:termination} only where every margin exceeds them. The tie window
 and the slope floor are meant to make the computed signs agree with the exact ones; that
-is not proved either. One case is known where the thresholds matter: a box narrower
-than the tolerance that places a weight on a bound ($10^{-5}$ by default) can be held on
-the wrong bound, and on such a problem, which satisfies the hypotheses, \pkg{cvxcla}
-stops with an error at the held-bound check instead of returning the frontier; a smaller
-tolerance traces it. So every turning point is checked against the
+is not proved either. One case where the thresholds mattered is fixed in release 3.1.3:
+a box narrower than the tolerance that places a weight on a bound ($10^{-5}$ by default),
+on which an earlier release could hold a weight on the wrong bound and stop with an
+error, is now traced, the weight going to the nearer bound. So every turning point is
+checked against the
 bounds, $A w = b$ and $G w \le h$ before it is accepted, and every trace ends with the
 KKT certificate of Section~\ref{sec:exactness} at the start and at the midpoint of each segment; a trace
 that fails it is refused.
@@ -328,6 +328,6 @@ every trace is declined rather than returning a wrong frontier. On three long-sh
 families under the cap (\target{lift-ties}), $383$ of $384$ traces are certified and one
 is declined, and the walk leaves all $8{,}017$ ties at which the cap's multiplier is zero.
 No trace stops with a \code{CycleError}, and none uses more than $1.5\%$ of the
-iteration cap. With many active rows a step costs more: about $23$ times a box-only step
+iteration cap. With many active rows a step costs more: about $34$ times a box-only step
 at $n = 240$ with a median of $170$ active rows (\target{active-rows}).
 

@@ -65,11 +65,11 @@
 % \srcfile{url-path}{display}: a clickable link to a file in the repository.
 % The url-path uses literal underscores; the display escapes them for \texttt.
 \newcommand{\repourl}{https://github.com/cvxgrp/cvxcla}
-\newcommand{\pypiurl}{https://pypi.org/project/cvxcla/3.1.1/}
+\newcommand{\pypiurl}{https://pypi.org/project/cvxcla/3.1.3/}
 % Pin source links to an immutable commit, not the moving \texttt{main} branch,
 % so they do not rot as the code is refactored. Bump \srcref to the
 % tagged/archived release (the Zenodo-archived commit) at submission time.
-\newcommand{\srcref}{v3.1.1}
+\newcommand{\srcref}{v3.1.3}
 \newcommand{\srcfile}[2]{\href{\repourl/blob/\srcref/#1}{\texttt{#2}}}
 % \replfile{url-path}{display}: the same for a file of the replication materials, kept
 % with this paper's sources in preprints/cla/ and frozen by the tag \replref of this
@@ -109,12 +109,13 @@ backends interchangeable. Box bounds, linear equalities and inequalities, and th
 are supported. To our knowledge no other openly available CLA accepts that cap or takes
 the covariance as an operator. An independent Karush--Kuhn--Tucker certificate checks
 the traces. The most favourable case is a synthetic factor market of 2560 assets that
-all turn free. There the factor backend traces the frontier about 5 times faster than
-an incremental dense trace, in under a fiftieth of the memory, and slightly faster than
-the fastest serial grid of 100 portfolios from a general solver; a grid on 14 processes
-is faster still. On a factor model of the S\&P~500 few assets are free at once. The
-backend gains only about 1.3 times there, but the exact frontier costs an order of
-magnitude less than such a grid.
+all turn free. There the factor backend traces all 2561 turning points in under a
+second, about 6 times faster than an incremental dense trace and in under a fiftieth of
+its memory. The fastest general solver takes twice as long for a grid of only 100
+approximate portfolios. A grid as fine as the trace would take about 50 times as long,
+and still about 5 times as long on 14 processes. On a factor model of the S\&P~500 few
+assets are free at once. The backend gains only about 1.6 times there, but the exact
+frontier costs 30 times less than a grid of 100 portfolios.
 }
 
 \keywords{Critical Line Algorithm, mean--variance optimization, efficient frontier,

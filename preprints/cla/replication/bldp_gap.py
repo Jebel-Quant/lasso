@@ -1,7 +1,7 @@
 # /// script
 # requires-python = "==3.12.*"
 # dependencies = [
-#     "cvxcla==3.1.1",
+#     "cvxcla==3.1.3",
 #     "matplotlib==3.11.0",
 #     "numpy==2.4.6",
 #     "pyportfolioopt==1.6.0",

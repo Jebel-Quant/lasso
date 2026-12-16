@@ -1,8 +1,18 @@
 # uv run replication/bldp_agree.py
-# run 2026-12-15 06:40 UTC on Apple M4 Pro, macOS 26.6.2, with cvxcla 3.1.1
+# run 2026-12-16 06:13 UTC on Apple M4 Pro, macOS 26.6.2, with cvxcla 3.1.3
 
 generic         n=10 seed=0                  bldp=exact  bldp-2013=exact  bldp-purge-2013=exact  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 generic         n=25 seed=0                  bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 generic         n=50 seed=0                  bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 generic         n=100 seed=0                 bldp=exact  bldp-2013=exact  bldp-purge-2013=exact  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 generic         n=10 seed=1                  bldp=exact  bldp-2013=exact  bldp-purge-2013=exact  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
@@ -22,6 +32,8 @@ shorting        n=50 seed=1                  bldp=wrong  bldp-2013=wrong  bldp-p
 shorting        n=10 seed=2                  bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 shorting        n=25 seed=2                  bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 shorting        n=50 seed=2                  bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=wrong  bldp-fix-wp=exact  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 all-equal       n=5 seed=0                   bldp=TypeError  bldp-2013=wrong  bldp-purge-2013=TypeError  bldp-fix-w=TypeError  bldp-fix-wp=TypeError  cvxcla=exact
 all-equal       n=20 seed=0                  bldp=TypeError  bldp-2013=TypeError  bldp-purge-2013=TypeError  bldp-fix-w=TypeError  bldp-fix-wp=TypeError  cvxcla=exact
 all-equal       n=5 seed=1                   bldp=TypeError  bldp-2013=wrong  bldp-purge-2013=TypeError  bldp-fix-w=TypeError  bldp-fix-wp=TypeError  cvxcla=exact
@@ -38,12 +50,22 @@ tied            n=12 seed=2                  bldp=TypeError  bldp-2013=TypeError
 tied            n=40 seed=2                  bldp=TypeError  bldp-2013=TypeError  bldp-purge-2013=TypeError  bldp-fix-w=TypeError  bldp-fix-wp=TypeError  cvxcla=exact
 tied            n=12 top-2 tie seed=2        bldp=TypeError  bldp-2013=TypeError  bldp-purge-2013=TypeError  bldp-fix-w=TypeError  bldp-fix-wp=TypeError  cvxcla=exact
 duplicated      n=10 all copied seed=0       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 duplicated      n=30 all copied seed=0       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 duplicated      n=13 top copied seed=0       bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=wrong  bldp-fix-wp=wrong  cvxcla=exact
 duplicated      n=10 all copied seed=1       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 duplicated      n=30 all copied seed=1       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
 duplicated      n=13 top copied seed=1       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 duplicated      n=10 all copied seed=2       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 duplicated      n=30 all copied seed=2       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
 duplicated      n=13 top copied seed=2       bldp=LinAlgError  bldp-2013=LinAlgError  bldp-purge-2013=LinAlgError  bldp-fix-w=LinAlgError  bldp-fix-wp=LinAlgError  cvxcla=exact
 rank-deficient  n=20 T=8 seed=0              bldp=TypeError  bldp-2013=TypeError  bldp-purge-2013=TypeError  bldp-fix-w=TypeError  bldp-fix-wp=TypeError  cvxcla=exact
@@ -55,20 +77,62 @@ rank-deficient  n=40 T=30 seed=2             bldp=wrong  bldp-2013=wrong  bldp-p
 conditioning    cond=1e2 seed=0              bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 conditioning    cond=1e4 seed=0              bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 conditioning    cond=1e6 seed=0              bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e8 seed=0              bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 conditioning    cond=1e10 seed=0             bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e12 seed=0             bldp=exact  bldp-2013=exact  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e14 seed=0             bldp=exact  bldp-2013=exact  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e16 seed=0             bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 conditioning    cond=1e2 seed=1              bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 conditioning    cond=1e4 seed=1              bldp=wrong  bldp-2013=wrong  bldp-purge-2013=wrong  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
@@ -93,6 +157,16 @@ binding         uB=1/n seed=0                bldp=exact  bldp-2013=exact  bldp-p
 binding         uB=0.9/n seed=0              bldp=IndexError  bldp-2013=IndexError  bldp-purge-2013=IndexError  bldp-fix-w=IndexError  bldp-fix-wp=IndexError  cvxcla=InfeasibleProblemError
 binding         uB=1/4 seed=1                bldp=exact  bldp-2013=exact  bldp-purge-2013=exact  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 binding         uB=1/5 seed=1                bldp=exact  bldp-2013=exact  bldp-purge-2013=exact  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 binding         lB=1/(2n) seed=1             bldp=exact  bldp-2013=exact  bldp-purge-2013=exact  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 binding         uB=1/n seed=1                bldp=exact  bldp-2013=exact  bldp-purge-2013=exact  bldp-fix-w=exact  bldp-fix-wp=exact  cvxcla=exact
 binding         uB=0.9/n seed=1              bldp=IndexError  bldp-2013=IndexError  bldp-purge-2013=IndexError  bldp-fix-w=IndexError  bldp-fix-wp=IndexError  cvxcla=InfeasibleProblemError
@@ -106,7 +180,7 @@ environment
   platform      : macOS-26.6.2-arm64-arm-64bit
   cpu           : Apple M4 Pro
   python        : 3.12.13
-  packages      : {'numpy': '2.4.6', 'pyportfolioopt': '1.6.0', 'cvxcla': '3.1.1', 'cvxpy': '1.9.3', 'clarabel': '0.11.1'}
+  packages      : {'numpy': '2.4.6', 'pyportfolioopt': '1.6.0', 'cvxcla': '3.1.3', 'cvxpy': '1.9.3', 'clarabel': '0.11.1'}
   blas          : accelerate unknown
 
 summary: number of problems per verdict (exact / wrong / cycled / raised)
@@ -151,11 +225,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (30 pts, 3 repeated)
       bldp-fix-wp exact (30 pts, 3 repeated)
       cvxcla     exact (28 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 26 vs 27, path distance 1.1e-03; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-03, this one's off cvxcla's 8.2e-15
-      bldp-2013|cvxcla     DISAGREE: distinct points 26 vs 27, path distance 1.1e-03; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-03, this one's off cvxcla's 8.2e-15
-      bldp-purge-2013|cvxcla DISAGREE: distinct points 26 vs 27, path distance 1.1e-03; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-03, this one's off cvxcla's 8.2e-15
-      bldp-fix-w|cvxcla    agree: distinct points 27 vs 27, path distance 1.0e-14; same portfolios: cvxcla's off this frontier 8.5e-15, this one's off cvxcla's 8.2e-15
-      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 27, path distance 1.0e-14; same portfolios: cvxcla's off this frontier 8.5e-15, this one's off cvxcla's 8.2e-15
+      bldp|cvxcla          DISAGREE: distinct points 26 vs 27, path distance 1.1e-03; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-03, this one's off cvxcla's 7.4e-15
+      bldp-2013|cvxcla     DISAGREE: distinct points 26 vs 27, path distance 1.1e-03; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-03, this one's off cvxcla's 7.4e-15
+      bldp-purge-2013|cvxcla DISAGREE: distinct points 26 vs 27, path distance 1.1e-03; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-03, this one's off cvxcla's 7.4e-15
+      bldp-fix-w|cvxcla    agree: distinct points 27 vs 27, path distance 1.0e-14; same portfolios: cvxcla's off this frontier 8.5e-15, this one's off cvxcla's 7.4e-15
+      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 27, path distance 1.0e-14; same portfolios: cvxcla's off this frontier 8.5e-15, this one's off cvxcla's 7.4e-15
   generic n=50 seed=0
       bldp       wrong (51 pts, 1 repeated, gap 2e-08)
       bldp-2013  wrong (51 pts, 1 repeated, gap 2e-08)
@@ -199,11 +273,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (32 pts, 3 repeated)
       bldp-fix-wp exact (34 pts, 5 repeated)
       cvxcla     exact (30 pts, 1 repeated)
-      bldp|cvxcla          agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 2.0e-14, this one's off cvxcla's 5.7e-14
-      bldp-2013|cvxcla     agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 2.0e-14, this one's off cvxcla's 5.7e-14
+      bldp|cvxcla          agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 1.8e-14, this one's off cvxcla's 5.7e-14
+      bldp-2013|cvxcla     agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 1.8e-14, this one's off cvxcla's 5.7e-14
       bldp-purge-2013|cvxcla DISAGREE: distinct points 30 vs 29, path distance 1.8e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.5e-13, this one's off cvxcla's 1.3e-02
-      bldp-fix-w|cvxcla    agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 2.0e-14, this one's off cvxcla's 5.7e-14
-      bldp-fix-wp|cvxcla   agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 2.0e-14, this one's off cvxcla's 5.7e-14
+      bldp-fix-w|cvxcla    agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 1.8e-14, this one's off cvxcla's 5.7e-14
+      bldp-fix-wp|cvxcla   agree: distinct points 29 vs 29, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 1.8e-14, this one's off cvxcla's 5.7e-14
   shorting n=50 seed=0
       bldp       wrong (55 pts, 2 repeated, gap 1e-05)
       bldp-2013  wrong (55 pts, 2 repeated, gap 1e-05)
@@ -479,8 +553,8 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp|cvxcla          DISAGREE: distinct points 36 vs 39, path distance 4.4e-03; DIFFERENT portfolios: cvxcla's off this frontier 2.9e-03, this one's off cvxcla's 3.6e-15
       bldp-2013|cvxcla     DISAGREE: distinct points 36 vs 39, path distance 4.4e-03; DIFFERENT portfolios: cvxcla's off this frontier 2.9e-03, this one's off cvxcla's 3.6e-15
       bldp-purge-2013|cvxcla DISAGREE: distinct points 40 vs 39, path distance 1.1e-02; DIFFERENT portfolios: cvxcla's off this frontier 6.2e-03, this one's off cvxcla's 6.4e-03
-      bldp-fix-w|cvxcla    agree: distinct points 39 vs 39, path distance 1.1e-14; same portfolios: cvxcla's off this frontier 1.6e-15, this one's off cvxcla's 3.6e-15
-      bldp-fix-wp|cvxcla   agree: distinct points 39 vs 39, path distance 1.1e-14; same portfolios: cvxcla's off this frontier 1.6e-15, this one's off cvxcla's 3.6e-15
+      bldp-fix-w|cvxcla    agree: distinct points 39 vs 39, path distance 1.1e-14; same portfolios: cvxcla's off this frontier 1.3e-15, this one's off cvxcla's 3.6e-15
+      bldp-fix-wp|cvxcla   agree: distinct points 39 vs 39, path distance 1.1e-14; same portfolios: cvxcla's off this frontier 1.3e-15, this one's off cvxcla's 3.6e-15
   rank-deficient n=20 T=8 seed=1
       bldp       TypeError  -- '<' not supported between instances of 'NoneType' and 'float'
       bldp-2013  TypeError  -- '<' not supported between instances of 'NoneType' and 'float'
@@ -562,11 +636,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (31 pts, 4 repeated)
       bldp-fix-wp exact (32 pts, 5 repeated)
       cvxcla     exact (28 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 22 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.4e-02, this one's off cvxcla's 1.9e-13
-      bldp-2013|cvxcla     DISAGREE: distinct points 22 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.4e-02, this one's off cvxcla's 1.9e-13
+      bldp|cvxcla          DISAGREE: distinct points 22 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.4e-02, this one's off cvxcla's 1.4e-13
+      bldp-2013|cvxcla     DISAGREE: distinct points 22 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.4e-02, this one's off cvxcla's 1.4e-13
       bldp-purge-2013|cvxcla DISAGREE: distinct points 25 vs 27, path distance 4.1e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.5e-02, this one's off cvxcla's 1.9e-02
-      bldp-fix-w|cvxcla    agree: distinct points 27 vs 27, path distance 5.8e-13; same portfolios: cvxcla's off this frontier 2.5e-13, this one's off cvxcla's 1.9e-13
-      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 27, path distance 5.8e-13; same portfolios: cvxcla's off this frontier 2.5e-13, this one's off cvxcla's 1.9e-13
+      bldp-fix-w|cvxcla    agree: distinct points 27 vs 27, path distance 3.5e-13; same portfolios: cvxcla's off this frontier 2.2e-13, this one's off cvxcla's 1.4e-13
+      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 27, path distance 3.5e-13; same portfolios: cvxcla's off this frontier 2.2e-13, this one's off cvxcla's 1.4e-13
   conditioning cond=1e10 seed=0
       bldp       wrong (23 pts, 2 repeated, gap 4e-07)
       bldp-2013  wrong (23 pts, 2 repeated, gap 4e-07)
@@ -574,11 +648,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (29 pts, 3 repeated)
       bldp-fix-wp exact (30 pts, 3 repeated)
       cvxcla     exact (26 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 21 vs 25, path distance 1.9e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 3.6e-12
-      bldp-2013|cvxcla     DISAGREE: distinct points 21 vs 25, path distance 1.9e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 3.6e-12
+      bldp|cvxcla          DISAGREE: distinct points 21 vs 25, path distance 1.9e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 3.0e-12
+      bldp-2013|cvxcla     DISAGREE: distinct points 21 vs 25, path distance 1.9e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 3.0e-12
       bldp-purge-2013|cvxcla DISAGREE: distinct points 23 vs 25, path distance 2.2e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.0e-02, this one's off cvxcla's 1.6e-02
-      bldp-fix-w|cvxcla    agree: distinct points 26 vs 25, path distance 6.6e-12; same portfolios: cvxcla's off this frontier 5.2e-12, this one's off cvxcla's 4.7e-12
-      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 25, path distance 6.6e-12; same portfolios: cvxcla's off this frontier 5.2e-12, this one's off cvxcla's 4.7e-12
+      bldp-fix-w|cvxcla    agree: distinct points 26 vs 25, path distance 8.2e-12; same portfolios: cvxcla's off this frontier 5.7e-12, this one's off cvxcla's 4.1e-12
+      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 25, path distance 8.2e-12; same portfolios: cvxcla's off this frontier 5.7e-12, this one's off cvxcla's 4.1e-12
   conditioning cond=1e12 seed=0
       bldp       exact (24 pts, 1 repeated)
       bldp-2013  exact (24 pts, 1 repeated)
@@ -586,11 +660,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (30 pts, 2 repeated)
       bldp-fix-wp exact (31 pts, 3 repeated)
       cvxcla     exact (28 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 23 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 7.7e-11
-      bldp-2013|cvxcla     DISAGREE: distinct points 23 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 7.7e-11
+      bldp|cvxcla          DISAGREE: distinct points 23 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 1.3e-10
+      bldp-2013|cvxcla     DISAGREE: distinct points 23 vs 27, path distance 2.4e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.7e-02, this one's off cvxcla's 1.3e-10
       bldp-purge-2013|cvxcla DISAGREE: distinct points 26 vs 27, path distance 4.1e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.4e-02, this one's off cvxcla's 2.1e-02
-      bldp-fix-w|cvxcla    agree: distinct points 28 vs 27, path distance 4.7e-10; same portfolios: cvxcla's off this frontier 5.2e-11, this one's off cvxcla's 7.7e-11
-      bldp-fix-wp|cvxcla   agree: distinct points 28 vs 27, path distance 4.7e-10; same portfolios: cvxcla's off this frontier 5.2e-11, this one's off cvxcla's 7.7e-11
+      bldp-fix-w|cvxcla    agree: distinct points 28 vs 27, path distance 3.9e-10; same portfolios: cvxcla's off this frontier 5.4e-11, this one's off cvxcla's 1.3e-10
+      bldp-fix-wp|cvxcla   agree: distinct points 28 vs 27, path distance 3.9e-10; same portfolios: cvxcla's off this frontier 5.4e-11, this one's off cvxcla's 1.3e-10
   conditioning cond=1e14 seed=0
       bldp       exact (27 pts, 2 repeated)
       bldp-2013  exact (27 pts, 2 repeated)
@@ -598,11 +672,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (34 pts, 4 repeated)
       bldp-fix-wp exact (36 pts, 6 repeated)
       cvxcla     exact (28 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 25 vs 27, path distance 3.3e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.2e-02, this one's off cvxcla's 1.1e-09
-      bldp-2013|cvxcla     DISAGREE: distinct points 25 vs 27, path distance 3.3e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.2e-02, this one's off cvxcla's 1.1e-09
+      bldp|cvxcla          DISAGREE: distinct points 25 vs 27, path distance 3.3e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.2e-02, this one's off cvxcla's 7.7e-10
+      bldp-2013|cvxcla     DISAGREE: distinct points 25 vs 27, path distance 3.3e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.2e-02, this one's off cvxcla's 7.7e-10
       bldp-purge-2013|cvxcla DISAGREE: distinct points 27 vs 27, path distance 5.9e-02; DIFFERENT portfolios: cvxcla's off this frontier 3.3e-02, this one's off cvxcla's 3.0e-02
-      bldp-fix-w|cvxcla    agree: distinct points 30 vs 27, path distance 5.4e-09; same portfolios: cvxcla's off this frontier 5.3e-10, this one's off cvxcla's 1.1e-09
-      bldp-fix-wp|cvxcla   agree: distinct points 30 vs 27, path distance 5.4e-09; same portfolios: cvxcla's off this frontier 5.3e-10, this one's off cvxcla's 1.1e-09
+      bldp-fix-w|cvxcla    agree: distinct points 30 vs 27, path distance 5.9e-09; same portfolios: cvxcla's off this frontier 8.2e-10, this one's off cvxcla's 7.7e-10
+      bldp-fix-wp|cvxcla   agree: distinct points 30 vs 27, path distance 5.9e-09; same portfolios: cvxcla's off this frontier 8.2e-10, this one's off cvxcla's 7.7e-10
   conditioning cond=1e16 seed=0
       bldp       wrong (28 pts, 1 repeated, gap 8e-08)
       bldp-2013  wrong (28 pts, 1 repeated, gap 8e-08)
@@ -610,11 +684,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (36 pts, 1 repeated)
       bldp-fix-wp exact (37 pts, 2 repeated)
       cvxcla     exact (29 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 27 vs 28, path distance 4.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.7e-02, this one's off cvxcla's 2.8e-08
-      bldp-2013|cvxcla     DISAGREE: distinct points 27 vs 28, path distance 4.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.7e-02, this one's off cvxcla's 2.8e-08
+      bldp|cvxcla          DISAGREE: distinct points 27 vs 28, path distance 4.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.7e-02, this one's off cvxcla's 3.6e-09
+      bldp-2013|cvxcla     DISAGREE: distinct points 27 vs 28, path distance 4.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.7e-02, this one's off cvxcla's 3.6e-09
       bldp-purge-2013|cvxcla DISAGREE: distinct points 31 vs 28, path distance 6.9e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.7e-02, this one's off cvxcla's 3.8e-02
-      bldp-fix-w|cvxcla    DISAGREE: distinct points 35 vs 28, path distance 1.1e-07; DIFFERENT portfolios: cvxcla's off this frontier 6.9e-09, this one's off cvxcla's 2.8e-08
-      bldp-fix-wp|cvxcla   DISAGREE: distinct points 35 vs 28, path distance 1.1e-07; DIFFERENT portfolios: cvxcla's off this frontier 6.9e-09, this one's off cvxcla's 2.8e-08
+      bldp-fix-w|cvxcla    DISAGREE: distinct points 35 vs 28, path distance 2.9e-07; DIFFERENT portfolios: cvxcla's off this frontier 2.9e-08, this one's off cvxcla's 1.3e-08
+      bldp-fix-wp|cvxcla   DISAGREE: distinct points 35 vs 28, path distance 2.9e-07; DIFFERENT portfolios: cvxcla's off this frontier 2.9e-08, this one's off cvxcla's 1.3e-08
   conditioning cond=1e2 seed=1
       bldp       wrong (20 pts, 2 repeated, gap 1e-06)
       bldp-2013  wrong (20 pts, 2 repeated, gap 1e-06)
@@ -649,8 +723,8 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp|cvxcla          DISAGREE: distinct points 17 vs 18, path distance 1.3e-01; DIFFERENT portfolios: cvxcla's off this frontier 8.0e-03, this one's off cvxcla's 1.4e-14
       bldp-2013|cvxcla     DISAGREE: distinct points 17 vs 18, path distance 1.3e-01; DIFFERENT portfolios: cvxcla's off this frontier 8.0e-03, this one's off cvxcla's 1.4e-14
       bldp-purge-2013|cvxcla DISAGREE: distinct points 17 vs 18, path distance 1.3e-01; DIFFERENT portfolios: cvxcla's off this frontier 8.0e-03, this one's off cvxcla's 1.4e-14
-      bldp-fix-w|cvxcla    agree: distinct points 18 vs 18, path distance 3.5e-14; same portfolios: cvxcla's off this frontier 6.2e-15, this one's off cvxcla's 1.4e-14
-      bldp-fix-wp|cvxcla   agree: distinct points 18 vs 18, path distance 3.5e-14; same portfolios: cvxcla's off this frontier 6.2e-15, this one's off cvxcla's 1.4e-14
+      bldp-fix-w|cvxcla    agree: distinct points 18 vs 18, path distance 3.5e-14; same portfolios: cvxcla's off this frontier 4.0e-15, this one's off cvxcla's 1.4e-14
+      bldp-fix-wp|cvxcla   agree: distinct points 18 vs 18, path distance 3.5e-14; same portfolios: cvxcla's off this frontier 4.0e-15, this one's off cvxcla's 1.4e-14
   conditioning cond=1e8 seed=1
       bldp       wrong (19 pts, 1 repeated, gap 2e-04)
       bldp-2013  wrong (19 pts, 1 repeated, gap 2e-04)
@@ -658,10 +732,10 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (28 pts, 5 repeated)
       bldp-fix-wp exact (31 pts, 8 repeated)
       cvxcla     exact (27 pts, 4 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 18 vs 23, path distance 2.0e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.9e-02, this one's off cvxcla's 1.4e-14
-      bldp-2013|cvxcla     DISAGREE: distinct points 18 vs 23, path distance 2.0e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.9e-02, this one's off cvxcla's 1.4e-14
+      bldp|cvxcla          DISAGREE: distinct points 18 vs 23, path distance 2.0e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.9e-02, this one's off cvxcla's 1.3e-14
+      bldp-2013|cvxcla     DISAGREE: distinct points 18 vs 23, path distance 2.0e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.9e-02, this one's off cvxcla's 1.3e-14
       bldp-purge-2013|cvxcla DISAGREE: distinct points 21 vs 23, path distance 2.0e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.9e-02, this one's off cvxcla's 2.8e-02
-      bldp-fix-w|cvxcla    agree: distinct points 23 vs 23, path distance 1.3e-13; same portfolios: cvxcla's off this frontier 1.4e-14, this one's off cvxcla's 1.4e-14
+      bldp-fix-w|cvxcla    agree: distinct points 23 vs 23, path distance 1.3e-13; same portfolios: cvxcla's off this frontier 1.4e-14, this one's off cvxcla's 1.3e-14
       bldp-fix-wp|cvxcla   agree: distinct points 23 vs 23, path distance 1.3e-13; same portfolios: cvxcla's off this frontier 1.4e-14, this one's off cvxcla's 2.0e-14
   conditioning cond=1e10 seed=1
       bldp       wrong (27 pts, 6 repeated, gap 2e-04)
@@ -674,7 +748,7 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-2013|cvxcla     DISAGREE: distinct points 21 vs 23, path distance 2.2e-01; DIFFERENT portfolios: cvxcla's off this frontier 1.3e-02, this one's off cvxcla's 5.7e-14
       bldp-purge-2013|cvxcla DISAGREE: distinct points 24 vs 23, path distance 1.0e+00; DIFFERENT portfolios: cvxcla's off this frontier 1.3e-02, this one's off cvxcla's 5.0e-01
       bldp-fix-w|cvxcla    DISAGREE: distinct points 23 vs 23, path distance 2.2e-01; same portfolios: cvxcla's off this frontier 2.6e-14, this one's off cvxcla's 5.7e-14
-      bldp-fix-wp|cvxcla   agree: distinct points 23 vs 23, path distance 2.6e-13; same portfolios: cvxcla's off this frontier 2.6e-14, this one's off cvxcla's 5.7e-14
+      bldp-fix-wp|cvxcla   agree: distinct points 23 vs 23, path distance 3.7e-13; same portfolios: cvxcla's off this frontier 2.6e-14, this one's off cvxcla's 5.7e-14
   conditioning cond=1e12 seed=1
       bldp       wrong (23 pts, 3 repeated, gap 3e-04)
       bldp-2013  wrong (23 pts, 3 repeated, gap 3e-04)
@@ -682,11 +756,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w wrong (28 pts, 5 repeated, gap 4e-04)
       bldp-fix-wp exact (37 pts, 14 repeated)
       cvxcla     exact (27 pts, 4 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 20 vs 23, path distance 2.5e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.0e-02, this one's off cvxcla's 2.5e-13
-      bldp-2013|cvxcla     DISAGREE: distinct points 20 vs 23, path distance 2.5e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.0e-02, this one's off cvxcla's 2.5e-13
+      bldp|cvxcla          DISAGREE: distinct points 20 vs 23, path distance 2.5e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.0e-02, this one's off cvxcla's 2.6e-13
+      bldp-2013|cvxcla     DISAGREE: distinct points 20 vs 23, path distance 2.5e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.0e-02, this one's off cvxcla's 2.6e-13
       bldp-purge-2013|cvxcla DISAGREE: distinct points 22 vs 23, path distance 2.5e-01; DIFFERENT portfolios: cvxcla's off this frontier 3.0e-02, this one's off cvxcla's 2.3e-02
-      bldp-fix-w|cvxcla    DISAGREE: distinct points 23 vs 23, path distance 2.8e-01; same portfolios: cvxcla's off this frontier 2.1e-13, this one's off cvxcla's 2.5e-13
-      bldp-fix-wp|cvxcla   agree: distinct points 23 vs 23, path distance 2.0e-12; same portfolios: cvxcla's off this frontier 2.1e-13, this one's off cvxcla's 2.5e-13
+      bldp-fix-w|cvxcla    DISAGREE: distinct points 23 vs 23, path distance 2.8e-01; same portfolios: cvxcla's off this frontier 2.1e-13, this one's off cvxcla's 2.6e-13
+      bldp-fix-wp|cvxcla   agree: distinct points 23 vs 23, path distance 3.1e-12; same portfolios: cvxcla's off this frontier 2.1e-13, this one's off cvxcla's 2.6e-13
   conditioning cond=1e14 seed=1
       bldp       wrong (27 pts, 6 repeated, gap 3e-04)
       bldp-2013  wrong (27 pts, 6 repeated, gap 3e-04)
@@ -694,11 +768,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w wrong (32 pts, 7 repeated, gap 3e-04)
       bldp-fix-wp exact (39 pts, 14 repeated)
       cvxcla     exact (29 pts, 4 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 21 vs 25, path distance 2.7e-01; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-02, this one's off cvxcla's 6.3e-13
-      bldp-2013|cvxcla     DISAGREE: distinct points 21 vs 25, path distance 2.7e-01; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-02, this one's off cvxcla's 6.3e-13
+      bldp|cvxcla          DISAGREE: distinct points 21 vs 25, path distance 2.7e-01; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-02, this one's off cvxcla's 9.7e-13
+      bldp-2013|cvxcla     DISAGREE: distinct points 21 vs 25, path distance 2.7e-01; DIFFERENT portfolios: cvxcla's off this frontier 1.1e-02, this one's off cvxcla's 9.7e-13
       bldp-purge-2013|cvxcla DISAGREE: distinct points 24 vs 25, path distance 1.0e+00; DIFFERENT portfolios: cvxcla's off this frontier 1.4e-02, this one's off cvxcla's 5.0e-01
-      bldp-fix-w|cvxcla    DISAGREE: distinct points 25 vs 25, path distance 2.7e-01; same portfolios: cvxcla's off this frontier 4.4e-13, this one's off cvxcla's 6.3e-13
-      bldp-fix-wp|cvxcla   agree: distinct points 25 vs 25, path distance 2.1e-12; same portfolios: cvxcla's off this frontier 4.4e-13, this one's off cvxcla's 6.3e-13
+      bldp-fix-w|cvxcla    DISAGREE: distinct points 25 vs 25, path distance 2.7e-01; same portfolios: cvxcla's off this frontier 5.4e-13, this one's off cvxcla's 9.7e-13
+      bldp-fix-wp|cvxcla   agree: distinct points 25 vs 25, path distance 2.6e-12; same portfolios: cvxcla's off this frontier 5.4e-13, this one's off cvxcla's 9.7e-13
   conditioning cond=1e16 seed=1
       bldp       cycled
       bldp-2013  cycled
@@ -740,8 +814,8 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp|cvxcla          DISAGREE: distinct points 17 vs 20, path distance 2.2e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.2e-03, this one's off cvxcla's 8.2e-15
       bldp-2013|cvxcla     DISAGREE: distinct points 17 vs 20, path distance 2.2e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.2e-03, this one's off cvxcla's 8.2e-15
       bldp-purge-2013|cvxcla DISAGREE: distinct points 18 vs 20, path distance 2.2e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.2e-03, this one's off cvxcla's 7.5e-04
-      bldp-fix-w|cvxcla    agree: distinct points 20 vs 20, path distance 2.1e-14; same portfolios: cvxcla's off this frontier 8.0e-15, this one's off cvxcla's 8.2e-15
-      bldp-fix-wp|cvxcla   agree: distinct points 20 vs 20, path distance 2.1e-14; same portfolios: cvxcla's off this frontier 8.0e-15, this one's off cvxcla's 8.2e-15
+      bldp-fix-w|cvxcla    agree: distinct points 20 vs 20, path distance 4.2e-14; same portfolios: cvxcla's off this frontier 8.0e-15, this one's off cvxcla's 8.2e-15
+      bldp-fix-wp|cvxcla   agree: distinct points 20 vs 20, path distance 4.2e-14; same portfolios: cvxcla's off this frontier 8.0e-15, this one's off cvxcla's 8.2e-15
   conditioning cond=1e8 seed=2
       bldp       wrong (19 pts, 3 repeated, gap 1e-07)
       bldp-2013  wrong (19 pts, 3 repeated, gap 1e-07)
@@ -749,11 +823,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (21 pts, 3 repeated)
       bldp-fix-wp exact (23 pts, 5 repeated)
       cvxcla     exact (19 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 16 vs 18, path distance 2.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.9e-03, this one's off cvxcla's 8.2e-15
-      bldp-2013|cvxcla     DISAGREE: distinct points 16 vs 18, path distance 2.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.9e-03, this one's off cvxcla's 8.2e-15
+      bldp|cvxcla          DISAGREE: distinct points 16 vs 18, path distance 2.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.9e-03, this one's off cvxcla's 1.1e-13
+      bldp-2013|cvxcla     DISAGREE: distinct points 16 vs 18, path distance 2.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.9e-03, this one's off cvxcla's 1.1e-13
       bldp-purge-2013|cvxcla DISAGREE: distinct points 17 vs 18, path distance 2.7e-02; DIFFERENT portfolios: cvxcla's off this frontier 5.9e-03, this one's off cvxcla's 7.1e-04
-      bldp-fix-w|cvxcla    agree: distinct points 18 vs 18, path distance 4.3e-14; same portfolios: cvxcla's off this frontier 4.3e-14, this one's off cvxcla's 8.6e-15
-      bldp-fix-wp|cvxcla   agree: distinct points 18 vs 18, path distance 4.3e-14; same portfolios: cvxcla's off this frontier 4.3e-14, this one's off cvxcla's 8.6e-15
+      bldp-fix-w|cvxcla    agree: distinct points 18 vs 18, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 1.1e-14, this one's off cvxcla's 1.1e-13
+      bldp-fix-wp|cvxcla   agree: distinct points 18 vs 18, path distance 1.1e-13; same portfolios: cvxcla's off this frontier 1.1e-14, this one's off cvxcla's 1.1e-13
   conditioning cond=1e10 seed=2
       bldp       wrong (18 pts, 2 repeated, gap 2e-08)
       bldp-2013  wrong (18 pts, 2 repeated, gap 2e-08)
@@ -761,11 +835,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (23 pts, 3 repeated)
       bldp-fix-wp exact (25 pts, 5 repeated)
       cvxcla     exact (21 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 16 vs 20, path distance 1.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.7e-03, this one's off cvxcla's 5.1e-14
-      bldp-2013|cvxcla     DISAGREE: distinct points 16 vs 20, path distance 1.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.7e-03, this one's off cvxcla's 5.1e-14
+      bldp|cvxcla          DISAGREE: distinct points 16 vs 20, path distance 1.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.7e-03, this one's off cvxcla's 2.0e-13
+      bldp-2013|cvxcla     DISAGREE: distinct points 16 vs 20, path distance 1.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.7e-03, this one's off cvxcla's 2.0e-13
       bldp-purge-2013|cvxcla DISAGREE: distinct points 17 vs 20, path distance 1.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.7e-03, this one's off cvxcla's 1.1e-04
-      bldp-fix-w|cvxcla    agree: distinct points 20 vs 20, path distance 1.6e-13; same portfolios: cvxcla's off this frontier 2.5e-14, this one's off cvxcla's 6.0e-14
-      bldp-fix-wp|cvxcla   agree: distinct points 20 vs 20, path distance 1.6e-13; same portfolios: cvxcla's off this frontier 2.5e-14, this one's off cvxcla's 6.0e-14
+      bldp-fix-w|cvxcla    agree: distinct points 20 vs 20, path distance 3.3e-13; same portfolios: cvxcla's off this frontier 2.5e-14, this one's off cvxcla's 2.1e-13
+      bldp-fix-wp|cvxcla   agree: distinct points 20 vs 20, path distance 3.3e-13; same portfolios: cvxcla's off this frontier 3.6e-14, this one's off cvxcla's 2.1e-13
   conditioning cond=1e12 seed=2
       bldp       wrong (19 pts, 2 repeated, gap 2e-07)
       bldp-2013  wrong (19 pts, 2 repeated, gap 2e-07)
@@ -773,11 +847,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (25 pts, 3 repeated)
       bldp-fix-wp exact (27 pts, 5 repeated)
       cvxcla     exact (23 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 17 vs 22, path distance 4.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.1e-02, this one's off cvxcla's 3.8e-13
-      bldp-2013|cvxcla     DISAGREE: distinct points 17 vs 22, path distance 4.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.1e-02, this one's off cvxcla's 3.8e-13
+      bldp|cvxcla          DISAGREE: distinct points 17 vs 22, path distance 4.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.1e-02, this one's off cvxcla's 3.1e-13
+      bldp-2013|cvxcla     DISAGREE: distinct points 17 vs 22, path distance 4.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 4.1e-02, this one's off cvxcla's 3.1e-13
       bldp-purge-2013|cvxcla DISAGREE: distinct points 18 vs 22, path distance 4.8e-02; DIFFERENT portfolios: cvxcla's off this frontier 3.9e-02, this one's off cvxcla's 1.1e-02
-      bldp-fix-w|cvxcla    agree: distinct points 22 vs 22, path distance 2.2e-12; same portfolios: cvxcla's off this frontier 9.6e-13, this one's off cvxcla's 3.8e-13
-      bldp-fix-wp|cvxcla   agree: distinct points 22 vs 22, path distance 2.2e-12; same portfolios: cvxcla's off this frontier 9.6e-13, this one's off cvxcla's 3.8e-13
+      bldp-fix-w|cvxcla    agree: distinct points 22 vs 22, path distance 2.5e-12; same portfolios: cvxcla's off this frontier 1.3e-12, this one's off cvxcla's 3.1e-13
+      bldp-fix-wp|cvxcla   agree: distinct points 22 vs 22, path distance 2.5e-12; same portfolios: cvxcla's off this frontier 1.3e-12, this one's off cvxcla's 3.1e-13
   conditioning cond=1e14 seed=2
       bldp       exact (21 pts, 1 repeated)
       bldp-2013  exact (21 pts, 1 repeated)
@@ -785,11 +859,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (29 pts, 5 repeated)
       bldp-fix-wp exact (33 pts, 9 repeated)
       cvxcla     exact (25 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 20 vs 24, path distance 2.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.1e-02, this one's off cvxcla's 2.1e-13
-      bldp-2013|cvxcla     DISAGREE: distinct points 20 vs 24, path distance 2.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.1e-02, this one's off cvxcla's 2.1e-13
+      bldp|cvxcla          DISAGREE: distinct points 20 vs 24, path distance 2.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.1e-02, this one's off cvxcla's 2.3e-13
+      bldp-2013|cvxcla     DISAGREE: distinct points 20 vs 24, path distance 2.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.1e-02, this one's off cvxcla's 2.3e-13
       bldp-purge-2013|cvxcla DISAGREE: distinct points 21 vs 24, path distance 2.5e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.9e-02, this one's off cvxcla's 6.4e-03
-      bldp-fix-w|cvxcla    agree: distinct points 24 vs 24, path distance 2.0e-11; same portfolios: cvxcla's off this frontier 7.5e-12, this one's off cvxcla's 2.1e-13
-      bldp-fix-wp|cvxcla   agree: distinct points 24 vs 24, path distance 2.0e-11; same portfolios: cvxcla's off this frontier 7.5e-12, this one's off cvxcla's 2.1e-13
+      bldp-fix-w|cvxcla    agree: distinct points 24 vs 24, path distance 6.1e-12; same portfolios: cvxcla's off this frontier 2.6e-12, this one's off cvxcla's 1.8e-12
+      bldp-fix-wp|cvxcla   agree: distinct points 24 vs 24, path distance 6.1e-12; same portfolios: cvxcla's off this frontier 2.6e-12, this one's off cvxcla's 1.8e-12
   conditioning cond=1e16 seed=2
       bldp       exact (22 pts, 2 repeated)
       bldp-2013  exact (22 pts, 2 repeated)
@@ -797,11 +871,11 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp-fix-w exact (28 pts, 3 repeated)
       bldp-fix-wp exact (33 pts, 7 repeated)
       cvxcla     exact (25 pts, 1 repeated)
-      bldp|cvxcla          DISAGREE: distinct points 20 vs 24, path distance 3.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.8e-02, this one's off cvxcla's 1.6e-12
-      bldp-2013|cvxcla     DISAGREE: distinct points 20 vs 24, path distance 3.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.8e-02, this one's off cvxcla's 1.6e-12
+      bldp|cvxcla          DISAGREE: distinct points 20 vs 24, path distance 3.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.8e-02, this one's off cvxcla's 5.1e-12
+      bldp-2013|cvxcla     DISAGREE: distinct points 20 vs 24, path distance 3.6e-02; DIFFERENT portfolios: cvxcla's off this frontier 1.8e-02, this one's off cvxcla's 5.1e-12
       bldp-purge-2013|cvxcla DISAGREE: distinct points 22 vs 24, path distance 8.2e-02; DIFFERENT portfolios: cvxcla's off this frontier 2.3e-02, this one's off cvxcla's 3.0e-02
-      bldp-fix-w|cvxcla    agree: distinct points 25 vs 24, path distance 1.5e-10; same portfolios: cvxcla's off this frontier 4.3e-11, this one's off cvxcla's 4.0e-12
-      bldp-fix-wp|cvxcla   agree: distinct points 26 vs 24, path distance 1.5e-10; same portfolios: cvxcla's off this frontier 4.3e-11, this one's off cvxcla's 4.0e-12
+      bldp-fix-w|cvxcla    agree: distinct points 25 vs 24, path distance 1.8e-11; same portfolios: cvxcla's off this frontier 8.5e-12, this one's off cvxcla's 7.4e-12
+      bldp-fix-wp|cvxcla   agree: distinct points 26 vs 24, path distance 1.8e-11; same portfolios: cvxcla's off this frontier 8.5e-12, this one's off cvxcla's 7.4e-12
   binding uB=1/4 seed=0
       bldp       wrong (23 pts, 2 repeated, gap 2e-05)
       bldp-2013  wrong (23 pts, 2 repeated, gap 2e-05)
@@ -824,8 +898,8 @@ cases (all of them with --verbose; otherwise only those not exact everywhere or 
       bldp|cvxcla          DISAGREE: distinct points 24 vs 27, path distance 2.6e-03; DIFFERENT portfolios: cvxcla's off this frontier 2.4e-03, this one's off cvxcla's 1.2e-15
       bldp-2013|cvxcla     DISAGREE: distinct points 24 vs 27, path distance 2.6e-03; DIFFERENT portfolios: cvxcla's off this frontier 2.4e-03, this one's off cvxcla's 1.2e-15
       bldp-purge-2013|cvxcla DISAGREE: distinct points 24 vs 27, path distance 2.4e-03; DIFFERENT portfolios: cvxcla's off this frontier 2.4e-03, this one's off cvxcla's 9.6e-04
-      bldp-fix-w|cvxcla    agree: distinct points 27 vs 27, path distance 2.4e-15; same portfolios: cvxcla's off this frontier 7.2e-16, this one's off cvxcla's 1.2e-15
-      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 27, path distance 2.4e-15; same portfolios: cvxcla's off this frontier 7.2e-16, this one's off cvxcla's 1.2e-15
+      bldp-fix-w|cvxcla    agree: distinct points 27 vs 27, path distance 2.4e-15; same portfolios: cvxcla's off this frontier 8.3e-16, this one's off cvxcla's 1.2e-15
+      bldp-fix-wp|cvxcla   agree: distinct points 27 vs 27, path distance 2.4e-15; same portfolios: cvxcla's off this frontier 8.3e-16, this one's off cvxcla's 1.2e-15
   binding lB=1/(2n) seed=0
       bldp       wrong (13 pts, 1 repeated, gap 1e-06)
       bldp-2013  wrong (13 pts, 1 repeated, gap 1e-06)

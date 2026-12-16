@@ -4,7 +4,7 @@
 #     "casadi==3.8.1",
 #     "clarabel==0.11.1",
 #     "daqp==0.12.1",
-#     "cvxcla==3.1.1",
+#     "cvxcla==3.1.3",
 #     "highspy==1.16.1",
 #     "matplotlib==3.11.0",
 #     "numpy==2.4.6",
@@ -27,7 +27,7 @@ deterministically and offline.
 
 This is the experiment script of cvxcla 2.7.1 (``experiments/make_figures.py`` at tag
 v2.7.1), extended for the paper: a comparison with PyPortfolioOpt's CLA on the paper's
-problems (``existing-cla``), the worked example of Section 6.4 (``worked-example``), the
+problems (``existing-cla``), the worked example of Section 6.1 (``worked-example``), the
 factor-form grids, the drift of the incremental backend (``validate-incremental``), the
 single-thread timings (``threads``), the KKT certificate of the largest traces, and the extended tolerance study.
 
@@ -40,26 +40,26 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
 
   * ``frontier``        -- Figure 1: the 20-asset factor-model efficient frontier
     (frontier.pdf).
-  * ``scaling``         -- Figure 4 and Sections 7.2-7.6: runtime vs problem size, dense
+  * ``scaling``         -- Figure 4 and Sections 7.2-7.4: runtime vs problem size, dense
     vs factor (Woodbury) backend, with the incremental backend, the grids and qpOASES,
     and the memory figures (scaling.pdf).  SLOW: the dense backend at n=2560 dominates.
-  * ``rank-scaling``    -- Figure 5, Section 7.4: runtime vs factor rank at fixed n
+  * ``rank-scaling``    -- supplement S7, Figure S2: runtime vs factor rank at fixed n
     (rank_scaling.pdf).  SLOW.
   * ``validate-exact``  -- Section 7.1: the frontier against a reference QP (no figure).
   * ``validate-constraints`` -- Section 7.1: the same under general constraints (no figure).
-  * ``real-frontier``   -- Section 7.8: the S&P 500 frontier, dense and rank-20 (no figure).
+  * ``real-frontier``   -- Section 7.6: the S&P 500 frontier, dense and rank-20 (no figure).
   * ``article-code``    -- Sections 5.2 and 6: runs every listing of ``listings/``, which
     the paper includes verbatim, and checks its output against the paper's (no figure).
-  * ``worked-example``  -- Section 6.4, Figure 3: a 130/30 book on the S&P 500 with a
+  * ``worked-example``  -- Section 6.1, Figure 3: a 130/30 book on the S&P 500 with a
     group cap, run from the paper's listings (worked_example.pdf).
   * ``degeneracy``      -- Section 4.6, supplement S2: the degeneracy boundary (degeneracy.pdf).
   * ``tie-degeneracy``  -- Section 4.6, supplement S4: the tie-heavy stress families (no figure).
   * ``lift-ties``       -- Section 4.6, supplement S4: ties of the lifted walk under a gross-exposure cap (no figure).
   * ``active-rows``     -- Section 4.6: step cost against the number of active rows (no figure).
-  * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
-  * ``existing-cla``    -- Section 7.7: PyPortfolioOpt's CLA against cvxcla on the paper's
+  * ``osqp``            -- Sections 7.2 and 7.3: S&P 500 trace vs the QP grids (no figure).
+  * ``existing-cla``    -- Section 7.5: PyPortfolioOpt's CLA against cvxcla on the paper's
     long-only problems (no figure).
-  * ``validate-kkt``    -- Section 7.1, Table 5: the KKT certificate (no figure).
+  * ``validate-kkt``    -- Section 7.1, Table 4: the KKT certificate (no figure).
   * ``validate-scaling`` -- Supplement S6.1: invariance under a change of units, and the
     sensitivity of the trace to the slope floor (no figure).
   * ``validate-projection`` -- Section 4.6, supplement S1: how often the feasibility projection fires
@@ -72,7 +72,7 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     against the dense one on the scaling problems (no figure).
   * ``threads``         -- Section 7: cvxcla's backends on one BLAS thread (no figure).
     SLOW.
-  * ``parallel-grid``   -- Section 7.5: the Clarabel factor-form grid split over a warm
+  * ``parallel-grid``   -- Section 7.3: the Clarabel factor-form grid split over a warm
     process pool, against the serial grid and the factor trace (no figure).
   * ``blas``            -- Section 7.2: the n=2560 dense and factor traces, with the BLAS
     they ran on; run under Linux for the OpenBLAS comparison (no figure).  SLOW.
@@ -844,7 +844,7 @@ _LARGE_SIZES = [10_000, 20_000, 50_000, 100_000]
 _LARGE_SEED = 11
 _LARGE_K = 10  # factors, as in the scaling sweep
 _LARGE_T = 250  # observations behind the Gram backend: a year of daily returns
-# The Gram ridge as a share of the mean sample variance: 2%, as the ridge of Section 7.8
+# The Gram ridge as a share of the mean sample variance: 2%, as the ridge of Section 7.6
 # (1e-5) is of the S&P 500's last 300 days (1.9%).
 _LARGE_RIDGE_SHARE = 0.02
 _LARGE_MEMORY_SHARE = 0.5  # skip a size whose stored frontier would need more of the RAM
@@ -861,7 +861,7 @@ def _large_market(kind: str, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray
     the worst case, a trace of about n turning points. ``concentrated`` is shaped like
     an equity market: a market factor that every asset loads on positively (betas around
     one), nine smaller sector-like factors, specific risk below the market's, and returns
-    priced by beta plus a small alpha. As on the S&P 500 (Section 7.8), the long-only
+    priced by beta plus a small alpha. As on the S&P 500 (Section 7.6), the long-only
     minimum-variance portfolio then holds only the low-beta assets, and few are free at once.
     """
     rng = np.random.default_rng(_LARGE_SEED)
@@ -883,7 +883,7 @@ def _large_covariance(backend: str, kind: str, n: int) -> tuple[object, np.ndarr
     ``factor`` is the diagonal-plus-low-rank model itself; ``gram`` is the sample
     covariance of ``_LARGE_T`` returns drawn from it, with a small ridge, so the backend
     holds a T x n matrix and solves in the T-dimensional observation space. The ridge
-    is the same share of the mean variance as on the S&P 500 (Section 7.8); a fixed
+    is the same share of the mean variance as on the S&P 500 (Section 7.6); a fixed
     1e-5 would be far smaller relative to these markets, and on the all-free one the
     near-singular trace is then refused by cvxcla's closing optimality check.
     """
@@ -1364,12 +1364,12 @@ def figure_rank_scaling(out_dir: Path) -> None:
 
 
 # ======================================================================================
-# Check: real-frontier  (Section 7.8: the S&P 500 frontier)
+# Check: real-frontier  (Section 7.6: the S&P 500 frontier)
 # ======================================================================================
 _REAL_SHORT_WINDOW = 120  # trading days < N -> rank-deficient sample covariance
 _REAL_N_FACTORS = 20
 # The Gram backend on a window shorter than the universe (T < N = 494), without and with
-# a ridge (Sections 5 and 7.7): certified in validate-kkt, timed in real-frontier.
+# a ridge (Sections 5 and 7.6): certified in validate-kkt, timed in real-frontier.
 _GRAM_WINDOW = 300
 _GRAM_RIDGE = 1e-5
 _REAL_REPEATS = 5
@@ -1419,7 +1419,7 @@ _REAL_COMPARE_POINTS = 201
 def _report_factor_discrepancy(
     mean: np.ndarray, sigma: np.ndarray, full: CLA, approx: CLA, approx_sigma: np.ndarray
 ) -> None:
-    """How far the rank-K frontier is from the full-covariance one (Section 7.8).
+    """How far the rank-K frontier is from the full-covariance one (Section 7.6).
 
     Both frontiers are compared at the same expected returns, on a grid over the range
     both span (from the higher of their minimum-variance returns to the common maximum).
@@ -1451,7 +1451,7 @@ def _report_factor_discrepancy(
 
 
 def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
-    """Run the empirical S&P 500 experiment and print its statistics (Section 7.8)."""
+    """Run the empirical S&P 500 experiment and print its statistics (Section 7.6)."""
     import pandas as pd
 
     returns = pd.read_parquet(DATA)
@@ -1528,12 +1528,12 @@ def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared run
 
 
 # ======================================================================================
-# Check: existing-cla (Section 7.7: PyPortfolioOpt's CLA on this paper's problems)
+# Check: existing-cla (Section 7.5: PyPortfolioOpt's CLA on this paper's problems)
 # ======================================================================================
 # PyPortfolioOpt 1.6.0 ships the CLA of Bailey and Lopez de Prado (2013), the open CLA
 # most practitioners use. It accepts box bounds with an implied budget on a dense
 # covariance, so it is run on the long-only problems of this paper: the 40- and
-# 494-asset S&P 500 problems (Sections 7.1 and 7.8) and the seed-7 factor markets of
+# 494-asset S&P 500 problems (Sections 7.1 and 7.6) and the seed-7 factor markets of
 # Figure 4 up to n = 320, each as a dense matrix. The comparison note
 # (schmelzer2026comparison) studies the same code in depth; this step reproduces its
 # headline on this paper's problems, inside this paper's replication materials.
@@ -1633,14 +1633,14 @@ def _existing_off_frontier(points: np.ndarray, vertices: np.ndarray) -> float:
 
 
 def check_existing_cla(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
-    """Time PyPortfolioOpt's CLA against cvxcla's dense backend and compare frontiers (Section 7.7)."""
+    """Time PyPortfolioOpt's CLA against cvxcla's dense backend and compare frontiers (Section 7.5)."""
     import importlib.metadata
 
     print(f"PyPortfolioOpt          : {importlib.metadata.version('pyportfolioopt')} (pypfopt.cla.CLA, as shipped)")
     print("both traced from a dense covariance; times are medians over 11 traces (cvxcla) and")
     print("over 11 or, from n = 320, 3 traces (PyPortfolioOpt),")
     print(f"each measurement in a fresh process; a turning point is on a frontier within {_EXISTING_TOL:g};")
-    print("counts are distinct portfolios (len(cla) - 1 for cvxcla, Section 6.1)")
+    print("counts are distinct portfolios (len(cla) - 1 for cvxcla, Section 6)")
     print(f"{'problem':<17}{'cvxcla':>16}{'PyPortfolioOpt':>18}{'ratio':>8}{'missed':>10}{'extra':>10}  verdict")
     keys = [f"sp500-{n}" for n in _EXISTING_SP500] + [f"synthetic-{n}" for n in _EXISTING_SIZES]
     for key in keys:
@@ -1662,7 +1662,7 @@ def check_existing_cla(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
 
 
 # ======================================================================================
-# Figure: worked example (Section 6.4: a 130/30 book on the S&P 500)  ->  worked_example.pdf
+# Figure: worked example (Section 6.1: a 130/30 book on the S&P 500)  ->  worked_example.pdf
 # ======================================================================================
 # The ten names of listings/worked_data.py, for the checks that certify its book.
 _WORKED_TECH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "AVGO", "ORCL", "ADBE", "CRM"]
@@ -1675,8 +1675,8 @@ _WORKED_TECH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "AVGO", "ORCL",
 # returns snapshot, so its session runs there.
 _LISTINGS = _HERE / "listings"
 _LISTING_SESSIONS: dict[str, list[str]] = {
-    "usage": ["quickstart", "factor", "gram"],  # Section 6.1 and the singular example
-    "worked": ["worked_data", "worked_book", "worked_infeasible"],  # Section 6.4
+    "usage": ["quickstart", "factor", "gram"],  # Section 6 and the singular example
+    "worked": ["worked_data", "worked_book", "worked_infeasible"],  # Section 6.1
 }
 
 
@@ -1733,7 +1733,7 @@ def check_article_code(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
 
 
 def figure_worked_example(out_dir: Path) -> None:
-    """Run the worked example of Section 6.4 from its listings, and draw its two frontiers.
+    """Run the worked example of Section 6.1 from its listings, and draw its two frontiers.
 
     A 130/30 book on the S&P 500 snapshot: per-stock bounds [-3%, 5%], the budget, a 6%
     cap on ten large technology names and a 130% gross-exposure cap, set up with the
@@ -2251,7 +2251,7 @@ def _tie_points(cla: CLA, kwargs: dict) -> tuple[int, int]:
 
 
 # A completed trace counts only if it is optimal: its worst KKT residual, the certificate
-# of Table 5, must not exceed the threshold that check uses. Counting completions alone
+# of Table 4, must not exceed the threshold that check uses. Counting completions alone
 # would report traces that end but leave the efficient frontier, as check_tie_degeneracy
 # shows by starting the tied families at the solver's vertex.
 _TIE_CERTIFIED = 1e-8
@@ -2576,14 +2576,14 @@ def check_lift_ties(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner 
 
 
 # ======================================================================================
-# Check: osqp (Sections 7.2 and 7.5: the S&P 500 trace against the factor-form grids)
+# Check: osqp (Sections 7.2 and 7.3: the S&P 500 trace against the factor-form grids)
 # ======================================================================================
 
 def check_osqp(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
     """Time the exact S&P 500 trace against OSQP and Clarabel grids on the factor form.
 
     Also reports the free-set sizes and the dense-against-factor timings of Sections 7.2
-    and 7.7. The synthetic n-point grids are part of the ``scaling`` sweep.
+    and 7.6. The synthetic n-point grids are part of the ``scaling`` sweep.
     """
     import pandas as pd
 
@@ -2604,7 +2604,7 @@ def check_osqp(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signa
     factor_cla, t_factor = _real_median_trace(mean, FactorCovariance(d=d, u=u, delta=delta), n)
     print(f"free sets, sample covariance  : {free_sizes(cla)} of n = {n}")
     print(
-        f"rank-{_REAL_N_FACTORS} factor model (Section 7.8): {len(factor_cla)} turning points in "
+        f"rank-{_REAL_N_FACTORS} factor model (Section 7.6): {len(factor_cla)} turning points in "
         f"{t_factor * 1e3:.1f} ms (median), {free_sizes(factor_cla)}"
     )
     dense20 = np.diag(d) + (u * delta) @ u.T
@@ -2631,7 +2631,7 @@ def check_osqp(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signa
         f"{t_dq / t_factor:.1f}x the factor trace; max|w - w*| = {err_w:.1e}, "
         f"relative return / variance error {err_r:.1e} / {err_v:.1e}, {iters:.0f} iterations per point"
     )
-    # The worked example of Section 6.4 (5% caps, shorts, a group cap and a gross cap) on
+    # The worked example of Section 6.1 (5% caps, shorts, a group cap and a gross cap) on
     # the same universe: its free sets, and dense against factor on its rank-20 model.
     returns = pd.read_parquet(DATA)
     mu_w, sigma_w = 252 * returns.mean().to_numpy(), 252 * returns.cov().to_numpy()
@@ -2673,7 +2673,7 @@ def check_osqp(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signa
 
 
 # ======================================================================================
-# Check: validate-kkt  (Section 7.1, Table 5: the KKT certificate)
+# Check: validate-kkt  (Section 7.1, Table 4: the KKT certificate)
 # ======================================================================================
 _KKT_SHORT_WINDOW = 600  # trading days: more than the 494 assets, but ill-conditioned
 _KKT_TOL = 1e-9  # a weight within this of a bound, or a row within it of h, is active
@@ -2984,7 +2984,7 @@ def check_validate_kkt(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
     cases.append(("30 assets, 130/30 gross-exposure cap", mean30, cov30, cov30, book, _VCON_LEVERAGE))
 
     # The largest traces of the paper: the n = 2560 market of the scaling sweep, traced by
-    # both backends, and the 130/30 worked example of Section 6.4 on the S&P 500.
+    # both backends, and the 130/30 worked example of Section 6.1 on the S&P 500.
     dense_big, factor_big, problem_big = _scale_make_problem(
         np.random.default_rng(_SCALE_SEED), _SCALE_SIZES[-1], _SCALE_N_FACTORS
     )
@@ -3005,7 +3005,7 @@ def check_validate_kkt(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
         "g": returns.columns.isin(_WORKED_TECH).astype(float)[None, :],
         "h": np.array([0.06]),
     }
-    cases.append(("S&P 500 130/30 book (Section 6.4)", mu_w, sigma_w, sigma_w, worked, 1.3))
+    cases.append(("S&P 500 130/30 book (Section 6.1)", mu_w, sigma_w, sigma_w, worked, 1.3))
 
     print(
         f"{'problem':<42}{'cond':>9}{'points':>8}{'vertex':>7}{'primal':>10}{'station.':>10}{'dual':>10}{'compl.':>10}"
@@ -3536,29 +3536,29 @@ class Target(enum.StrEnum):
 # The individual steps, in the order the script runs them.
 STEPS: list[Step] = [
     Step(Target.frontier, "Figure 1 (frontier.pdf)", figure_frontier, False),
-    Step(Target.scaling, "Figure 4 (scaling.pdf), Sections 7.2-7.6", figure_scaling, True),
-    Step(Target.rank_scaling, "Figure 5 (rank_scaling.pdf), Section 7.4", figure_rank_scaling, True),
+    Step(Target.scaling, "Figure 4 (scaling.pdf), Sections 7.2-7.4", figure_scaling, True),
+    Step(Target.rank_scaling, "supplement S7, Figure S2 (rank_scaling.pdf)", figure_rank_scaling, True),
     Step(Target.validate_exact, "Section 7.1: the frontier against a reference QP", check_validate_exact, False),
     Step(Target.validate_constraints, "Section 7.1: general constraints", check_validate_constraints, False),
-    Step(Target.real_frontier, "Section 7.8: the S&P 500 frontier", check_real_frontier, False),
+    Step(Target.real_frontier, "Section 7.6: the S&P 500 frontier", check_real_frontier, False),
     Step(Target.article_code, "Sections 5.2 and 6: the code listings, run as printed", check_article_code, False),
-    Step(Target.worked_example, "Section 6.4, Figure 3 (worked_example.pdf)", figure_worked_example, False),
+    Step(Target.worked_example, "Section 6.1, Figure 3 (worked_example.pdf)", figure_worked_example, False),
     Step(Target.degeneracy, "Section 4.6, supplement S2 (degeneracy.pdf)", figure_degeneracy, False),
     Step(Target.tie_degeneracy, "Section 4.6, supplement S4: tie-heavy stress families", check_tie_degeneracy, False),
     Step(Target.lift_ties, "Section 4.6, supplement S4: ties under a gross-exposure cap", check_lift_ties, False),
     Step(Target.active_rows, "Section 4.6: step cost against the active rows", check_active_rows, False),
-    Step(Target.osqp, "Sections 7.2 and 7.5: the S&P 500 trace against QP grids", check_osqp, False),
-    Step(Target.existing_cla, "Section 7.7: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),
-    Step(Target.validate_kkt, "Section 7.1, Table 5: the KKT certificate", check_validate_kkt, False),
+    Step(Target.osqp, "Sections 7.2 and 7.3: the S&P 500 trace against QP grids", check_osqp, False),
+    Step(Target.existing_cla, "Section 7.5, supplement S5.3: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),
+    Step(Target.validate_kkt, "Section 7.1, Table 4: the KKT certificate", check_validate_kkt, False),
     Step(Target.validate_scaling, "supplement S6: units and the slope floor", check_validate_scaling, False),
     Step(Target.validate_projection, "Section 4.6, supplement S1: feasibility corrections", check_validate_projection, False),
     Step(Target.validate_factor, "Section 5: factor-model conditioning", check_validate_factor, False),
     Step(Target.validate_conditioning, "Section 4.6, supplement S3: conditioning study", check_validate_conditioning, False),
     Step(Target.validate_incremental, "Section 5: drift of the incremental backend", check_validate_incremental, False),
     Step(Target.threads, "Section 7: cvxcla's backends on one BLAS thread", check_threads, True),
-    Step(Target.parallel_grid, "Section 7.5: the Clarabel grid on a process pool", check_parallel_grid, False),
+    Step(Target.parallel_grid, "Section 7.3: the Clarabel grid on a process pool", check_parallel_grid, False),
     Step(Target.blas, "Section 7.2: the n=2560 traces and the BLAS they ran on", check_blas, True),
-    Step(Target.large_scale, "Section 7.2: the operator backends at n = 10^4 to 10^5", check_large_scale, True),
+    Step(Target.large_scale, "Section 7.2, supplement S7: the operator backends at n = 10^4 to 10^5", check_large_scale, True),
 ]
 
 _STEP_BY_TARGET: dict[Target, Step] = {s.target: s for s in STEPS}
