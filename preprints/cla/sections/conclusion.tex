@@ -20,11 +20,12 @@ Section~\ref{sec:bland} says which other parametric quadratic programs share the
 result.
 
 A structured backend pays off where the free set is large. In the most favourable case,
-a factor market of $2560$ assets that all become free, the factor backend is about $5$
-times faster than the incremental dense backend and $29$ times faster than the plain
-dense one (Table~\ref{tab:timings}). On the S\&P~500 few assets are free at once and the
-gain is small, but the exact trace is still far cheaper than a grid from a general
-solver. A warm-started active-set solver comes closest to the trace, and beyond a few
+a factor market of $2560$ assets that all become free, the factor backend is about $6$
+times faster than the incremental dense backend and $42$ times faster than the plain
+dense one (Table~\ref{tab:timings}). It also beats a serial grid of only $100$
+approximate portfolios from a general solver, and a grid as fine as the frontier would
+cost about $50$ times as much. On the S\&P~500 few assets are free at once and the gain
+is small, but the exact trace is still far cheaper than a grid. A warm-started active-set solver comes closest to the trace, and beyond a few
 hundred assets even its grid costs more than the whole frontier.
 
 The proofs have limits. Termination is proved for the walk in exact arithmetic under
@@ -32,13 +33,13 @@ linear independence, and for the lifted walk only at ties where the cap binds wi
 positive multiplier. A singular covariance, dependent constraints at a tie, and a cap
 that is slack or releasing are safeguarded and stress-tested but not proved
 (Table~\ref{tab:coverage}). The code also agrees with the walk of
-Proposition~\ref{prop:termination} only where its margins exceed its thresholds, which a
-box narrower than the bound tolerance violates (Section~\ref{sec:degeneracy}).
+Proposition~\ref{prop:termination} only where its margins exceed its thresholds
+(Section~\ref{sec:degeneracy}).
 
 Two practical limitations remain. Below about $200$ assets the per-step overhead of
-Python dominates, about $0.2$~ms per turning point for $20$ to $80$ assets, and
+Python dominates, about $0.1$~ms per turning point for $20$ to $80$ assets, and
 \pkg{qpOASES}, which follows the same path, is faster. A whole frontier there still takes
-under $40$~ms ($n=160$), so the overhead matters only when many frontiers are traced in a
+under $25$~ms ($n=160$), so the overhead matters only when many frontiers are traced in a
 loop, and a compiled event scan would remove most of it. The second limitation is that a
 change in $\mu$ or $\Sig$ needs a full new trace; the walk cannot be warm-started from
 the old one. Warm starting would serve resampling and rolling estimation, and we leave

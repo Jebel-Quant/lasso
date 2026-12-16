@@ -2,7 +2,7 @@
 # requires-python = "==3.12.*"
 # dependencies = [
 #     "clarabel==0.11.1",
-#     "cvxcla==3.1.1",
+#     "cvxcla==3.1.3",
 #     "cvxpy==1.9.3",
 #     "numpy==2.4.6",
 #     # scikit-base (a PyPortfolioOpt dependency) imports packaging without declaring it.

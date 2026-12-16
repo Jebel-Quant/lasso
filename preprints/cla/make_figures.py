@@ -4,7 +4,7 @@
 #     "casadi==3.8.1",
 #     "clarabel==0.11.1",
 #     "daqp==0.12.1",
-#     "cvxcla==3.1.1",
+#     "cvxcla==3.1.3",
 #     "highspy==1.16.1",
 #     "matplotlib==3.11.0",
 #     "numpy==2.4.6",
@@ -27,7 +27,7 @@ deterministically and offline.
 
 This is the experiment script of cvxcla 2.7.1 (``experiments/make_figures.py`` at tag
 v2.7.1), extended for the paper: a comparison with PyPortfolioOpt's CLA on the paper's
-problems (``existing-cla``), the worked example of Section 6.4 (``worked-example``), the
+problems (``existing-cla``), the worked example of Section 6.1 (``worked-example``), the
 factor-form grids, the drift of the incremental backend (``validate-incremental``), the
 single-thread timings (``threads``), the KKT certificate of the largest traces, and the extended tolerance study.
 
@@ -50,7 +50,7 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
   * ``real-frontier``   -- Section 7.8: the S&P 500 frontier, dense and rank-20 (no figure).
   * ``article-code``    -- Sections 5.2 and 6: runs every listing of ``listings/``, which
     the paper includes verbatim, and checks its output against the paper's (no figure).
-  * ``worked-example``  -- Section 6.4, Figure 3: a 130/30 book on the S&P 500 with a
+  * ``worked-example``  -- Section 6.1, Figure 3: a 130/30 book on the S&P 500 with a
     group cap, run from the paper's listings (worked_example.pdf).
   * ``degeneracy``      -- Section 4.6, supplement S2: the degeneracy boundary (degeneracy.pdf).
   * ``tie-degeneracy``  -- Section 4.6, supplement S4: the tie-heavy stress families (no figure).
@@ -1640,7 +1640,7 @@ def check_existing_cla(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
     print("both traced from a dense covariance; times are medians over 11 traces (cvxcla) and")
     print("over 11 or, from n = 320, 3 traces (PyPortfolioOpt),")
     print(f"each measurement in a fresh process; a turning point is on a frontier within {_EXISTING_TOL:g};")
-    print("counts are distinct portfolios (len(cla) - 1 for cvxcla, Section 6.1)")
+    print("counts are distinct portfolios (len(cla) - 1 for cvxcla, Section 6)")
     print(f"{'problem':<17}{'cvxcla':>16}{'PyPortfolioOpt':>18}{'ratio':>8}{'missed':>10}{'extra':>10}  verdict")
     keys = [f"sp500-{n}" for n in _EXISTING_SP500] + [f"synthetic-{n}" for n in _EXISTING_SIZES]
     for key in keys:
@@ -1662,7 +1662,7 @@ def check_existing_cla(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
 
 
 # ======================================================================================
-# Figure: worked example (Section 6.4: a 130/30 book on the S&P 500)  ->  worked_example.pdf
+# Figure: worked example (Section 6.1: a 130/30 book on the S&P 500)  ->  worked_example.pdf
 # ======================================================================================
 # The ten names of listings/worked_data.py, for the checks that certify its book.
 _WORKED_TECH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "AVGO", "ORCL", "ADBE", "CRM"]
@@ -1675,8 +1675,8 @@ _WORKED_TECH = ["AAPL", "MSFT", "NVDA", "GOOGL", "META", "AMZN", "AVGO", "ORCL",
 # returns snapshot, so its session runs there.
 _LISTINGS = _HERE / "listings"
 _LISTING_SESSIONS: dict[str, list[str]] = {
-    "usage": ["quickstart", "factor", "gram"],  # Section 6.1 and the singular example
-    "worked": ["worked_data", "worked_book", "worked_infeasible"],  # Section 6.4
+    "usage": ["quickstart", "factor", "gram"],  # Section 6 and the singular example
+    "worked": ["worked_data", "worked_book", "worked_infeasible"],  # Section 6.1
 }
 
 
@@ -1733,7 +1733,7 @@ def check_article_code(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
 
 
 def figure_worked_example(out_dir: Path) -> None:
-    """Run the worked example of Section 6.4 from its listings, and draw its two frontiers.
+    """Run the worked example of Section 6.1 from its listings, and draw its two frontiers.
 
     A 130/30 book on the S&P 500 snapshot: per-stock bounds [-3%, 5%], the budget, a 6%
     cap on ten large technology names and a 130% gross-exposure cap, set up with the
@@ -2631,7 +2631,7 @@ def check_osqp(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signa
         f"{t_dq / t_factor:.1f}x the factor trace; max|w - w*| = {err_w:.1e}, "
         f"relative return / variance error {err_r:.1e} / {err_v:.1e}, {iters:.0f} iterations per point"
     )
-    # The worked example of Section 6.4 (5% caps, shorts, a group cap and a gross cap) on
+    # The worked example of Section 6.1 (5% caps, shorts, a group cap and a gross cap) on
     # the same universe: its free sets, and dense against factor on its rank-20 model.
     returns = pd.read_parquet(DATA)
     mu_w, sigma_w = 252 * returns.mean().to_numpy(), 252 * returns.cov().to_numpy()
@@ -2984,7 +2984,7 @@ def check_validate_kkt(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
     cases.append(("30 assets, 130/30 gross-exposure cap", mean30, cov30, cov30, book, _VCON_LEVERAGE))
 
     # The largest traces of the paper: the n = 2560 market of the scaling sweep, traced by
-    # both backends, and the 130/30 worked example of Section 6.4 on the S&P 500.
+    # both backends, and the 130/30 worked example of Section 6.1 on the S&P 500.
     dense_big, factor_big, problem_big = _scale_make_problem(
         np.random.default_rng(_SCALE_SEED), _SCALE_SIZES[-1], _SCALE_N_FACTORS
     )
@@ -3005,7 +3005,7 @@ def check_validate_kkt(out_dir: Path) -> None:  # noqa: ARG001 - the shared runn
         "g": returns.columns.isin(_WORKED_TECH).astype(float)[None, :],
         "h": np.array([0.06]),
     }
-    cases.append(("S&P 500 130/30 book (Section 6.4)", mu_w, sigma_w, sigma_w, worked, 1.3))
+    cases.append(("S&P 500 130/30 book (Section 6.1)", mu_w, sigma_w, sigma_w, worked, 1.3))
 
     print(
         f"{'problem':<42}{'cond':>9}{'points':>8}{'vertex':>7}{'primal':>10}{'station.':>10}{'dual':>10}{'compl.':>10}"
@@ -3542,7 +3542,7 @@ STEPS: list[Step] = [
     Step(Target.validate_constraints, "Section 7.1: general constraints", check_validate_constraints, False),
     Step(Target.real_frontier, "Section 7.8: the S&P 500 frontier", check_real_frontier, False),
     Step(Target.article_code, "Sections 5.2 and 6: the code listings, run as printed", check_article_code, False),
-    Step(Target.worked_example, "Section 6.4, Figure 3 (worked_example.pdf)", figure_worked_example, False),
+    Step(Target.worked_example, "Section 6.1, Figure 3 (worked_example.pdf)", figure_worked_example, False),
     Step(Target.degeneracy, "Section 4.6, supplement S2 (degeneracy.pdf)", figure_degeneracy, False),
     Step(Target.tie_degeneracy, "Section 4.6, supplement S4: tie-heavy stress families", check_tie_degeneracy, False),
     Step(Target.lift_ties, "Section 4.6, supplement S4: ties under a gross-exposure cap", check_lift_ties, False),

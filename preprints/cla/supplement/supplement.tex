@@ -52,7 +52,7 @@
 % Pin source links to an immutable commit, not the moving \texttt{main} branch,
 % so they do not rot as the code is refactored. Bump \srcref to the
 % tagged/archived release (the Zenodo-archived commit) at submission time.
-\newcommand{\srcref}{v3.1.1}
+\newcommand{\srcref}{v3.1.3}
 \newcommand{\srcfile}[2]{\href{\repourl/blob/\srcref/#1}{\texttt{#2}}}
 % \replfile{url-path}{display}: the same for a file of the replication materials, kept
 % with this paper's sources in preprints/cla/ and frozen by the tag \replref of this
@@ -235,9 +235,9 @@ side only, where its multiplier is zero, and the walk leaves all of them.
 \paragraph{The cost of active rows.}
 The overlapping caps also measure the cost of active rows (Section~\ref{sec:ineq}): with a
 median $|\Sset|$ of about $50$, $80$ and $170$ at $n = 60$, $120$ and $240$, a step takes
-about $5$, $10$ and $23$ times as long as on the same market without the caps, $6.2$~ms
-against $0.27$~ms at $n = 240$; loosening the caps until a median of $11$ rows is active
-brings it to $0.39$~ms (\target{active-rows}).
+about $8$, $15$ and $34$ times as long as on the same market without the caps, $5.8$~ms
+against $0.16$~ms at $n = 240$; loosening the caps until a median of $11$ rows is active
+brings it to $0.34$~ms (\target{active-rows}).
 
 \section{Existing implementations}
 \label{supp:existing}

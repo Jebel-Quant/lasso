@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "cvxcla==3.1.1",
+#     "cvxcla==3.1.3",
 #     "numpy==2.4.6",
 #     "scipy==1.17.1",
 # ]
@@ -9,7 +9,7 @@
 """The block-diagonal backend of Section 5.2, complete and runnable.
 
 The paper describes it in Section 5.2; this is the whole class, from the package documentation
-(docs/custom-backend.md at tag v3.1.1). On four groups of five assets it traces the
+(docs/custom-backend.md at tag v3.1.3). On four groups of five assets it traces the
 same 19 turning points as the dense matrix.
 
     uv run custom_backend.py
