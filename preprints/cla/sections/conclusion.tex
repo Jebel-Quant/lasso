@@ -6,9 +6,9 @@ degenerate critical values have been the hard part: most parametric methods assu
 them away \citep{arseneau1999}, and they have been resolved by an auxiliary quadratic
 program or by perturbation. Proposition~\ref{prop:termination} shows that the
 walk resolves them by itself: its lowest-index event is Murty's least-index pivot on the
-problem that fixes the next segment, so the walk is finite under standard nondegeneracy
-assumptions, and Proposition~\ref{prop:lift} carries the walk to a gross-exposure cap
-without losing a turning point.
+problem that fixes the next segment, so the walk is finite in exact arithmetic under
+standard nondegeneracy assumptions, and Proposition~\ref{prop:lift} carries the walk to a
+gross-exposure cap without losing a turning point whenever the trace completes.
 
 The second message reaches beyond portfolios. The CLA is an algorithm over an abstract
 quadratic form, not over a stored matrix: the walk needs a product with $\Sig$ and a
@@ -25,7 +25,14 @@ is small, but the exact trace is far cheaper than a grid from a general solver. 
 grid from a warm-started active-set solver, the closest a grid comes to the trace, costs
 more than the whole frontier beyond a few hundred assets.
 
-Two limitations remain. Below about $200$ assets the per-step overhead of
+Termination is proved for the walk in exact arithmetic under linear independence, and
+at ties of the lifted walk only where the cap binds with a positive multiplier; outside
+those cases, for a singular covariance, dependent constraints at a tie or a cap that is
+slack or releasing, it is safeguarded and stress-tested but not proved
+(Table~\ref{tab:coverage}), and the code agrees with the walk of
+Proposition~\ref{prop:termination} only where its margins exceed its thresholds, which a
+box narrower than the bound tolerance does not (Section~\ref{sec:bland}). Two practical
+limitations remain. Below about $200$ assets the per-step overhead of
 Python dominates, about $0.2$~ms per turning point ($20$ to $80$ assets), and
 \pkg{qpOASES}, which follows the same path, is faster. A whole frontier there still
 takes under $40$~ms ($n=160$), so the overhead matters only when many frontiers are
