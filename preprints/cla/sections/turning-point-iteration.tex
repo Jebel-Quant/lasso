@@ -143,12 +143,15 @@ the event types of the code and the complementary pairs of the problem.
 
 \paragraph{What is new.}
 The ingredients are classical. The CLA is a parametric principal-pivoting method on a
-linear complementarity problem \citep{cottle2010}; least-index rules have made pivoting
-methods for quadratic programming finite on degenerate problems since
-\citet{chang1980}; Murty's least-index rule is finite on a complementarity problem with
-a P-matrix \citep{murty1974, cottle2009}; and \citet{arseneau1999} solve the direction
-problem of the next segment at a degenerate critical value with a separate quadratic
-program. What Proposition~\ref{prop:termination} adds is that the CLA needs no rule
+linear complementarity problem \citep{cottle2010}. Least-index rules have made pivoting
+methods for quadratic programming finite on degenerate problems since \citet{chang1980},
+and \citet[Appendix]{gould1991} carries them over to an active-set method; Murty's
+least-index rule is finite on a complementarity problem with a P-matrix
+\citep{murty1974, cottle2009}. In parametric quadratic programming, by contrast, most
+algorithms assume that every critical value is nondegenerate \citep{arseneau1999}, as
+\citet[Section~5]{gould1991} does; \citet{ritter1981} shows how to relax that
+assumption, and \citet{arseneau1999} solve the direction problem of the next segment at
+a degenerate critical value with a separate quadratic program. What Proposition~\ref{prop:termination} adds is that the CLA needs no rule
 added to it: the correspondence of Table~\ref{tab:pivots} between its own event types
 and the complementary pairs of the direction problem makes its ordinary lowest-index
 flip Murty's rule at the critical value, with general rows $Gw \le h$, so a tie needs
