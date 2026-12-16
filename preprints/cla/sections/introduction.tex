@@ -25,7 +25,10 @@ In optimization terms the CLA solves a parametric quadratic program.
 \citet{wolfe1959} adapted the simplex method to quadratic programs, \citet{ritter1962}
 gave an early parametric method, \citet{best1996} a parametric active-set algorithm that
 \citet{best2010} apply to portfolios, and \pkg{qpOASES} \citep{ferreau2014} is a general
-parametric QP solver. Active-set methods such as the dual method of \citet{goldfarb1983}
+parametric QP solver. It is the natural alternative: hot-started along the frontier it
+walks the CLA's path and is faster on small problems, but it takes the Hessian as a
+matrix, needs a gross-exposure cap rewritten by the user, and, through \pkg{CasADi},
+returns the end of the path rather than its turning points (Section~\ref{sec:qpoases}). Active-set methods such as the dual method of \citet{goldfarb1983}
 update their factorizations in the same way as constraints enter and leave, and homotopy
 methods trace the LASSO path one breakpoint at a time \citep{osborne2000, efron2004}. All
 of them meet \emph{degenerate critical values}, where several constraints change status
