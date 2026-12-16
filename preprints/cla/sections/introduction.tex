@@ -25,10 +25,10 @@ In optimization terms the CLA solves a parametric quadratic program.
 \citet{wolfe1959} adapted the simplex method to quadratic programs, \citet{ritter1962}
 gave an early parametric method, \citet{best1996} a parametric active-set algorithm that
 \citet{best2010} apply to portfolios, and \pkg{qpOASES} \citep{ferreau2014} is a general
-parametric QP solver. It is the natural alternative: hot-started along the frontier it
-walks the CLA's path and is faster on small problems, but it takes the Hessian as a
-matrix, needs a gross-exposure cap rewritten by the user, and, through \pkg{CasADi},
-returns the end of the path rather than its turning points (Section~\ref{sec:qpoases}). Active-set methods such as the dual method of \citet{goldfarb1983}
+parametric QP solver, the natural alternative: hot-started along the frontier it walks
+the CLA's path, but it takes the Hessian as a matrix, needs a gross-exposure cap
+rewritten by the user and, through \pkg{CasADi}, returns the end of the path rather than
+its turning points (Section~\ref{sec:qpoases}). Active-set methods such as the dual method of \citet{goldfarb1983}
 update their factorizations in the same way as constraints enter and leave, and homotopy
 methods trace the LASSO path one breakpoint at a time \citep{osborne2000, efron2004}. All
 of them meet \emph{degenerate critical values}, where several constraints change status
@@ -49,7 +49,7 @@ the operator protocol and its backends, and the frontier algorithm sits on top o
 (Section~\ref{sec:operators}). The link between the CLA and the constrained LASSO is
 treated elsewhere
 \citep{schmelzer2026perspective,schmelzer2026lasso,schmelzer2026constrained}; this paper
-documents the software.
+presents the algorithm and its implementation.
 
 \paragraph{Contributions.}
 The first two are algorithmic, checked by their proofs; the last two computational,
@@ -150,7 +150,9 @@ assets are free (Section~\ref{sec:empirical}).
 The package \citep{cvxcla}\footnote{\href{\pypiurl}{\texttt{pypi.org/project/cvxcla}}}
 implements the algorithm as described here, in the same notation.
 
-Sections~\ref{sec:problem}--\ref{sec:iteration} describe the algorithm,
-Section~\ref{sec:operators} the operator interface, Section~\ref{sec:usage} the package in use and
-Section~\ref{sec:experiment} the experiments; details and the termination proof are in the
-appendices.
+Sections~\ref{sec:problem}--\ref{sec:iteration} describe the algorithm and what is proved
+about it, Section~\ref{sec:operators} the operator interface, Section~\ref{sec:usage} the
+package in use, Section~\ref{sec:experiment} the experiments and Section~\ref{sec:conclusion}
+the limitations. Appendices~\ref{sec:proof} and~\ref{sec:liftproof} prove
+Propositions~\ref{prop:termination} and~\ref{prop:lift}; the supplementary material holds
+the full robustness studies and the comparison with other open CLAs.

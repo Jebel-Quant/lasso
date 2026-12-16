@@ -47,7 +47,7 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
     (rank_scaling.pdf).  SLOW.
   * ``validate-exact``  -- Section 7.1: the frontier against a reference QP (no figure).
   * ``validate-constraints`` -- Section 7.1: the same under general constraints (no figure).
-  * ``real-frontier``   -- Section 7.7: the S&P 500 frontier, dense and rank-20 (no figure).
+  * ``real-frontier``   -- Section 7.8: the S&P 500 frontier, dense and rank-20 (no figure).
   * ``article-code``    -- Sections 5.2 and 6: runs every listing of ``listings/``, which
     the paper includes verbatim, and checks its output against the paper's (no figure).
   * ``worked-example``  -- Section 6.4, Figure 3: a 130/30 book on the S&P 500 with a
@@ -55,9 +55,9 @@ Targets (artefact in parentheses; sections, figures and tables are the paper's):
   * ``degeneracy``      -- Section 4.6, supplement S2: the degeneracy boundary (degeneracy.pdf).
   * ``tie-degeneracy``  -- Section 4.6, supplement S4: the tie-heavy stress families (no figure).
   * ``lift-ties``       -- Section 4.6, supplement S4: ties of the lifted walk under a gross-exposure cap (no figure).
-  * ``active-rows``     -- Section 4.4: step cost against the number of active rows (no figure).
+  * ``active-rows``     -- Section 4.6: step cost against the number of active rows (no figure).
   * ``osqp``            -- Sections 7.2 and 7.5: S&P 500 trace vs the QP grids (no figure).
-  * ``existing-cla``    -- Section 7.8: PyPortfolioOpt's CLA against cvxcla on the paper's
+  * ``existing-cla``    -- Section 7.7: PyPortfolioOpt's CLA against cvxcla on the paper's
     long-only problems (no figure).
   * ``validate-kkt``    -- Section 7.1, Table 5: the KKT certificate (no figure).
   * ``validate-scaling`` -- Supplement S6.1: invariance under a change of units, and the
@@ -844,7 +844,7 @@ _LARGE_SIZES = [10_000, 20_000, 50_000, 100_000]
 _LARGE_SEED = 11
 _LARGE_K = 10  # factors, as in the scaling sweep
 _LARGE_T = 250  # observations behind the Gram backend: a year of daily returns
-# The Gram ridge as a share of the mean sample variance: 2%, as the ridge of Section 7.7
+# The Gram ridge as a share of the mean sample variance: 2%, as the ridge of Section 7.8
 # (1e-5) is of the S&P 500's last 300 days (1.9%).
 _LARGE_RIDGE_SHARE = 0.02
 _LARGE_MEMORY_SHARE = 0.5  # skip a size whose stored frontier would need more of the RAM
@@ -861,7 +861,7 @@ def _large_market(kind: str, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray
     the worst case, a trace of about n turning points. ``concentrated`` is shaped like
     an equity market: a market factor that every asset loads on positively (betas around
     one), nine smaller sector-like factors, specific risk below the market's, and returns
-    priced by beta plus a small alpha. As on the S&P 500 (Section 7.7), the long-only
+    priced by beta plus a small alpha. As on the S&P 500 (Section 7.8), the long-only
     minimum-variance portfolio then holds only the low-beta assets, and few are free at once.
     """
     rng = np.random.default_rng(_LARGE_SEED)
@@ -883,7 +883,7 @@ def _large_covariance(backend: str, kind: str, n: int) -> tuple[object, np.ndarr
     ``factor`` is the diagonal-plus-low-rank model itself; ``gram`` is the sample
     covariance of ``_LARGE_T`` returns drawn from it, with a small ridge, so the backend
     holds a T x n matrix and solves in the T-dimensional observation space. The ridge
-    is the same share of the mean variance as on the S&P 500 (Section 7.7); a fixed
+    is the same share of the mean variance as on the S&P 500 (Section 7.8); a fixed
     1e-5 would be far smaller relative to these markets, and on the all-free one the
     near-singular trace is then refused by cvxcla's closing optimality check.
     """
@@ -1364,7 +1364,7 @@ def figure_rank_scaling(out_dir: Path) -> None:
 
 
 # ======================================================================================
-# Check: real-frontier  (Section 7.7: the S&P 500 frontier)
+# Check: real-frontier  (Section 7.8: the S&P 500 frontier)
 # ======================================================================================
 _REAL_SHORT_WINDOW = 120  # trading days < N -> rank-deficient sample covariance
 _REAL_N_FACTORS = 20
@@ -1419,7 +1419,7 @@ _REAL_COMPARE_POINTS = 201
 def _report_factor_discrepancy(
     mean: np.ndarray, sigma: np.ndarray, full: CLA, approx: CLA, approx_sigma: np.ndarray
 ) -> None:
-    """How far the rank-K frontier is from the full-covariance one (Section 7.7).
+    """How far the rank-K frontier is from the full-covariance one (Section 7.8).
 
     Both frontiers are compared at the same expected returns, on a grid over the range
     both span (from the higher of their minimum-variance returns to the common maximum).
@@ -1451,7 +1451,7 @@ def _report_factor_discrepancy(
 
 
 def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
-    """Run the empirical S&P 500 experiment and print its statistics (Section 7.7)."""
+    """Run the empirical S&P 500 experiment and print its statistics (Section 7.8)."""
     import pandas as pd
 
     returns = pd.read_parquet(DATA)
@@ -1528,12 +1528,12 @@ def check_real_frontier(out_dir: Path) -> None:  # noqa: ARG001 - the shared run
 
 
 # ======================================================================================
-# Check: existing-cla (Section 7.8: PyPortfolioOpt's CLA on this paper's problems)
+# Check: existing-cla (Section 7.7: PyPortfolioOpt's CLA on this paper's problems)
 # ======================================================================================
 # PyPortfolioOpt 1.6.0 ships the CLA of Bailey and Lopez de Prado (2013), the open CLA
 # most practitioners use. It accepts box bounds with an implied budget on a dense
 # covariance, so it is run on the long-only problems of this paper: the 40- and
-# 494-asset S&P 500 problems (Sections 7.1 and 7.7) and the seed-7 factor markets of
+# 494-asset S&P 500 problems (Sections 7.1 and 7.8) and the seed-7 factor markets of
 # Figure 4 up to n = 320, each as a dense matrix. The comparison note
 # (schmelzer2026comparison) studies the same code in depth; this step reproduces its
 # headline on this paper's problems, inside this paper's replication materials.
@@ -1633,7 +1633,7 @@ def _existing_off_frontier(points: np.ndarray, vertices: np.ndarray) -> float:
 
 
 def check_existing_cla(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
-    """Time PyPortfolioOpt's CLA against cvxcla's dense backend and compare frontiers (Section 7.8)."""
+    """Time PyPortfolioOpt's CLA against cvxcla's dense backend and compare frontiers (Section 7.7)."""
     import importlib.metadata
 
     print(f"PyPortfolioOpt          : {importlib.metadata.version('pyportfolioopt')} (pypfopt.cla.CLA, as shipped)")
@@ -2327,7 +2327,7 @@ def _rows_step_times(kwargs: dict) -> tuple[CLA, np.ndarray]:
 
 
 def check_active_rows(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signature
-    """How the cost of a step grows with the number of active rows |S| (Section 4.4).
+    """How the cost of a step grows with the number of active rows |S| (Section 4.6).
 
     The overlapping-caps family of tie-degeneracy (p = n windowed caps, many binding at
     once) against the same market without the caps: per trace the turning points, the
@@ -2604,7 +2604,7 @@ def check_osqp(out_dir: Path) -> None:  # noqa: ARG001 - the shared runner signa
     factor_cla, t_factor = _real_median_trace(mean, FactorCovariance(d=d, u=u, delta=delta), n)
     print(f"free sets, sample covariance  : {free_sizes(cla)} of n = {n}")
     print(
-        f"rank-{_REAL_N_FACTORS} factor model (Section 7.7): {len(factor_cla)} turning points in "
+        f"rank-{_REAL_N_FACTORS} factor model (Section 7.8): {len(factor_cla)} turning points in "
         f"{t_factor * 1e3:.1f} ms (median), {free_sizes(factor_cla)}"
     )
     dense20 = np.diag(d) + (u * delta) @ u.T
@@ -3540,15 +3540,15 @@ STEPS: list[Step] = [
     Step(Target.rank_scaling, "Figure 5 (rank_scaling.pdf), Section 7.4", figure_rank_scaling, True),
     Step(Target.validate_exact, "Section 7.1: the frontier against a reference QP", check_validate_exact, False),
     Step(Target.validate_constraints, "Section 7.1: general constraints", check_validate_constraints, False),
-    Step(Target.real_frontier, "Section 7.7: the S&P 500 frontier", check_real_frontier, False),
+    Step(Target.real_frontier, "Section 7.8: the S&P 500 frontier", check_real_frontier, False),
     Step(Target.article_code, "Sections 5.2 and 6: the code listings, run as printed", check_article_code, False),
     Step(Target.worked_example, "Section 6.4, Figure 3 (worked_example.pdf)", figure_worked_example, False),
     Step(Target.degeneracy, "Section 4.6, supplement S2 (degeneracy.pdf)", figure_degeneracy, False),
     Step(Target.tie_degeneracy, "Section 4.6, supplement S4: tie-heavy stress families", check_tie_degeneracy, False),
     Step(Target.lift_ties, "Section 4.6, supplement S4: ties under a gross-exposure cap", check_lift_ties, False),
-    Step(Target.active_rows, "Section 4.4: step cost against the active rows", check_active_rows, False),
+    Step(Target.active_rows, "Section 4.6: step cost against the active rows", check_active_rows, False),
     Step(Target.osqp, "Sections 7.2 and 7.5: the S&P 500 trace against QP grids", check_osqp, False),
-    Step(Target.existing_cla, "Section 7.8: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),
+    Step(Target.existing_cla, "Section 7.7: PyPortfolioOpt's CLA on this paper's problems", check_existing_cla, False),
     Step(Target.validate_kkt, "Section 7.1, Table 5: the KKT certificate", check_validate_kkt, False),
     Step(Target.validate_scaling, "supplement S6: units and the slope floor", check_validate_scaling, False),
     Step(Target.validate_projection, "Section 4.6, supplement S1: feasibility corrections", check_validate_projection, False),
