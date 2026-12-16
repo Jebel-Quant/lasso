@@ -141,7 +141,7 @@ Appendix~\ref{sec:proof} gives the full argument, including the correspondence b
 the event types of the code and the complementary pairs of the problem.
 \end{proof}
 
-\paragraph{What is new.}
+\paragraph{Relation to earlier work.}
 The ingredients are classical. The CLA is a parametric principal-pivoting method on a
 linear complementarity problem \citep{cottle2010}. Least-index rules have made pivoting
 methods for quadratic programming finite on degenerate problems since \citet{chang1980},
@@ -151,11 +151,13 @@ least-index rule is finite on a complementarity problem with a P-matrix
 algorithms assume that every critical value is nondegenerate \citep{arseneau1999}, as
 \citet[Section~5]{gould1991} does; \citet{ritter1981} shows how to relax that
 assumption, and \citet{arseneau1999} solve the direction problem of the next segment at
-a degenerate critical value with a separate quadratic program. What Proposition~\ref{prop:termination} adds is that the CLA needs no rule
-added to it: the correspondence of Table~\ref{tab:pivots} between its own event types
-and the complementary pairs of the direction problem makes its ordinary lowest-index
-flip Murty's rule at the critical value, with general rows $Gw \le h$, so a tie needs
-neither an auxiliary solve nor a modified pivot.
+a degenerate critical value with a separate quadratic program. We claim no priority for
+the idea of resolving such values by least-index pivoting inside a parametric method.
+What Proposition~\ref{prop:termination} contributes is a proof for the CLA as specified
+here and implemented in \pkg{cvxcla}: the correspondence of Table~\ref{tab:pivots}
+between its own event types and the complementary pairs of the direction problem, which
+makes its ordinary lowest-index flip Murty's rule at the critical value, with general
+rows $Gw \le h$, so a tie needs neither an auxiliary solve nor a modified pivot.
 
 \paragraph{Scope.}
 This is not an anti-cycling rule for degenerate parametric QPs in general. It uses two

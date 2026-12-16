@@ -38,9 +38,9 @@ large universe it usually has more structure: multi-factor risk models, which ge
 the single-index model \citep{sharpe1963}, write it as a diagonal plus a low-rank term.
 The large-scale methods above exploit structure through incremental factorizations,
 sparsity, or pivoting tied to an explicit matrix. \pkg{cvxcla} computes the same turning
-points as any CLA. What is new is a result about the walk itself, that at a degenerate
-critical value its ordinary events, taken lowest index first, \emph{are} Murty's
-least-index pivoting rule, so ties need no auxiliary quadratic program; and a walk that
+points as any CLA. What this paper adds is a proof about the walk itself, that at a
+degenerate critical value its ordinary events, taken lowest index first, \emph{are}
+Murty's least-index pivoting rule, so ties need no auxiliary quadratic program; and a walk that
 never needs the covariance as a matrix. A separate linear-algebra layer holds
 the operator protocol and its backends, and the frontier algorithm sits on top of it
 (Section~\ref{sec:operators}). The link between the CLA and the constrained LASSO is
@@ -61,8 +61,8 @@ pivots one complementary pair of that problem (Table~\ref{tab:pivots}), so the w
 ordinary lowest-index single flip is Murty's least-index principal pivoting rule
 \citep{murty1974}. Least-index rules for degenerate quadratic programs go back to
 \citet{chang1980}, and the CLA is known to be parametric principal pivoting
-\citep{cottle2010}; the contribution here is that the walk's own events already
-implement the rule. The trace is therefore deterministic and finite under the linear
+\citep{cottle2010}; the contribution here is a proof that the walk's own events
+already implement the rule. The trace is therefore deterministic and finite under the linear
 independence of the active constraints, with no auxiliary solver and no perturbation
 (Section~\ref{sec:bland}).
 \item \textbf{The gross-exposure lift on any backend.} The cap
