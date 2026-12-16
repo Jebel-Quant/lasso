@@ -157,17 +157,13 @@ dense matrix is as fast or faster (Section~\ref{sec:empirical}).
 \subsection{Regularization through the operator}
 \label{sec:regularization}
 
-A quadratic penalty $\tfrac{\theta}{2}\, w\trans M w$, with $\theta \ge 0$ and $M$
-symmetric positive semidefinite and independent of $\lambda$, changes only the Hessian,
-so the path stays piecewise linear and the penalty is the substitution
-$\Sig \mapsto \Sig + \theta M$: a ridge ($M = I$) or a factor-exposure penalty
-($M = B B\trans$ for exposures $B$). \code{CLA} has no penalty argument; the regularized
-form is supplied as the covariance, a bundled or a user-written \code{QuadraticForm}
-(Section~\ref{sec:custom}). \code{GramCovariance} with $\theta>0$ and \code{FactorCovariance}
-already are such forms. A rank-deficient sample covariance needs neither: its frontier
-is traced as it is, as long as the active rows keep the free block positive definite on
-their null space (Section~\ref{sec:degeneracy}); a small ridge or a factor model is the
-fix when they do not.
+A quadratic penalty $\tfrac{\theta}{2}\, w\trans M w$, with $M \succeq 0$ independent of
+$\lambda$, keeps the path piecewise linear and is the substitution
+$\Sig \mapsto \Sig + \theta M$, a ridge ($M = I$) or a factor-exposure penalty
+($M = B B\trans$), supplied as the covariance; \code{GramCovariance} with $\theta>0$ and
+\code{FactorCovariance} already are such forms. A rank-deficient sample covariance needs
+neither as long as the active rows keep the free block positive definite on their null
+space (Section~\ref{sec:degeneracy}).
 
 \subsection{Writing a backend}
 \label{sec:custom}
@@ -175,21 +171,15 @@ fix when they do not.
 A backend is a subclass of \code{QuadraticForm} that implements the five members of
 Table~\ref{tab:protocol}. For a block-diagonal covariance $\Sig = \operatorname{blockdiag}(S_1, \dots, S_m)$,
 assets in groups with no cross-group covariance (a structure the package does not
-ship), the free-block solve
-splits into one Cholesky solve per block; the two members that carry the structure are
-below, and the complete class is in the package documentation
-(\srcfile{docs/custom-backend.md}{docs/custom-backend.md}).
-
-\begin{codeblock}
-\codefile{block_diagonal}
-\end{codeblock}
-
+ship), \code{solve\_free} splits into one Cholesky solve per block and \code{rcond\_free}
+reads the condition number from the eigenvalues of the free parts of the blocks; the complete class is in the package documentation
+(\srcfile{docs/custom-backend.md}{docs/custom-backend.md}) and, runnable, in the
+replication materials (\replfile{replication/custom_backend.py}{custom\_backend.py}).
 A sparse matrix with a sparse Cholesky factor, a Kronecker product, or a matrix-free
 operator with an iterative \code{solve\_free} fit the same five members. The frontier is
 exact to the accuracy of \code{solve\_free}; an approximate solver traces the frontier of
 the matrix it effectively applies.
 
-\paragraph{Checking a backend.}
 On four groups of five assets the block-diagonal backend traces the same $19$ turning
 points as the dense matrix, also with general constraints and a gross-exposure cap. A
 trace is checked at run time against the backend it was given; whether that backend

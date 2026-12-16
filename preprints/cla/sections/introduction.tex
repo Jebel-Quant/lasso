@@ -98,20 +98,16 @@ unsupported inputs stop with an error that names the cause (Section~\ref{sec:err
 and one script regenerates every figure and number.
 \end{enumerate}
 Table~\ref{tab:compare} sets these capabilities against the alternatives. The two open
-CLAs that Section~\ref{sec:existing} compares with \pkg{cvxcla}, the R package \pkg{CLA} \citep{rcla} and the \code{CLA} of
-\pkg{PyPortfolioOpt}, accept box bounds and one budget row on a dense covariance, as does
-the compiled Fortran code of \citet{niedermayer2007}, with \pkg{MATLAB} and Python
-bindings; \citet{markowitz2000} treat general linear constraints. A search of GitHub,
-CRAN, PyPI, the Julia registry and the web in December 2026 found nine open CLAs besides
-those two, Niedermayer's among them (Section~S5.1 of the supplementary material). Some, such as \pkg{Markowitz.jl}, accept
-general linear constraints, but each takes the covariance as an explicit matrix and none
-accepts a gross-exposure cap. Three capabilities are worth keeping apart: a factor model
-built into the problem, as \citet{perold1984} and \citet{jacobs2005} do; the covariance
-taken as an exchangeable operator; and the frontier returned in full as turning points.
-The open CLAs offer only the third. We found no public implementation of the large-scale
+CLAs that Section~\ref{sec:existing} compares with \pkg{cvxcla}, the R package \pkg{CLA}
+\citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, accept box bounds and one budget
+row on a dense covariance. A search in December 2026 found nine more (Section~S5.1 of the
+supplementary material), among them the Fortran code of \citet{niedermayer2007}; some
+accept general linear constraints, but all take the covariance as an explicit matrix and
+none accepts a gross-exposure cap. We found no public implementation of the large-scale
 methods of \citet{perold1984}, \citet{stein2008}, \citet{hirschberger2010} and
-\citet{jacobs2005}, which offer the first, and to our knowledge no other openly available
-CLA accepts a gross-exposure cap or takes the covariance as an operator.
+\citet{jacobs2005}, which build a factor model into the problem, and to our knowledge no
+other openly available CLA accepts a gross-exposure cap or takes the covariance as an
+operator.
 
 \begin{table}[t]
 \centering
