@@ -1,0 +1,181 @@
+% The JPM paper: resampled frontiers built from exact frontiers. A first draft.
+%
+% The Journal of Portfolio Management has no LaTeX class; this is a plain article in its
+% shape: a short abstract, a Key Findings box, little mathematics in the body, the method
+% in an appendix, author-date references. Every number is a macro from
+% figures/results.tex, written by python/make_figures.py, so a rerun updates the text.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\input{figures/results.tex}
+
+\title{Resampled Frontiers, Exactly}
+\author{Thomas Schmelzer\thanks{Jebel Quant Research, Abu Dhabi, United Arab Emirates.}}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Resampling the efficient frontier averages the portfolios that many noisy
+estimates of the inputs would choose. It is usually run on a grid of target returns, one
+optimization per point and draw, which makes it slow and only approximately rank-matched.
+The critical line algorithm returns the whole long-only frontier in one pass, as a short
+list of corner portfolios from which every point follows exactly. On the S\&P~500, with
+494 stocks, one frontier takes about \resTraceMedianMs~milliseconds, so \resDraws{}
+resampled frontiers take \resTraceTotalS~seconds on a laptop. We use this to measure what
+resampling buys under known true parameters: the same expected return as a single
+optimization, about half the shortfall from the true frontier, and portfolios of hundreds
+of names instead of a dozen.
+\end{abstract}
+
+\begin{center}
+\fbox{\begin{minipage}{0.9\textwidth}
+\textbf{Key Findings}
+\begin{itemize}
+\item The whole long-only frontier of 494 stocks, with every corner portfolio, takes about
+  \resTraceMedianMs~ms to compute, so resampling it \resDraws{} times takes seconds, not
+  hours.
+\item On frontiers estimated from simulated histories, the midpoint portfolio promises
+  \resPromisedReturnMid\% a year and delivers \resDeliveredReturnMid\% under the true
+  parameters.
+\item Averaging the \resDraws{} frontiers halves the shortfall from the true frontier at
+  equal risk, from \resShortfallSingleMid{} to \resShortfallResampledMid{} percentage
+  points, and spreads the midpoint portfolio over \resHoldingsResampledMid{} names instead
+  of \resHoldingsSingleMid.
+\end{itemize}
+\end{minipage}}
+\end{center}
+
+\section{Introduction}
+
+% Intent: the problem a practitioner knows (optimized portfolios are error maximizers),
+% the remedy many use (resampling), and why it is run less than it could be (cost and
+% grids). One page.
+Mean--variance optimization turns small errors in expected returns into large bets
+\citep{best1991, chopra1993}. Resampling \citep{michaud1998, michaud2008} answers this by
+simulating many histories consistent with the estimates, optimizing each, and averaging
+the portfolios at the same position on each frontier. It is easy to state and has been
+debated for two decades \citep{scherer2002, markowitz2003}.
+
+In practice each resampled frontier is a grid: a fixed number of target returns, one
+optimization per target. A thousand draws of a hundred points is a hundred thousand
+optimizations. The grid also only approximates the portfolio at a given rank, since the
+rank is defined by each draw's own minimum-variance and maximum-return portfolios, which
+the grid must find first.
+
+% Intent: the contribution, in one paragraph.
+The critical line algorithm \citep{markowitz1956} does not need a grid. It returns the
+long-only frontier as a list of corner portfolios, and every portfolio between two corners
+is their mix. The portfolio at any rank of any draw is then exact and costs nothing
+further. With a modern implementation \citep{cvxcla, schmelzer2026cvxcla} a frontier of
+494 stocks takes milliseconds. This paper uses that speed to run resampling at scale and
+to measure, against known true parameters, what it buys.
+
+\section{The whole frontier at once}
+
+% Intent: explain corner portfolios and the critical line algorithm without equations;
+% one figure or a small worked example could go here. Point to the companion paper for
+% the algorithm, its proofs and its timings against general solvers; do not repeat them.
+TODO: corner portfolios in words; what one trace returns; why an exact portfolio at any
+return follows by mixing two corners. Cite \citet{schmelzer2026cvxcla} for the method and
+its comparisons with general solvers.
+
+\section{Resampling the frontier}
+
+% Intent: the design, in prose. Details in the appendix.
+We take the S\&P~500 sample, 494 stocks over 1{,}213 trading days from July 2021 to May
+2026, and treat its sample mean and covariance as the truth. Its long-only frontier has
+\resTrueFrontierPoints{} corner portfolios. Each of \resDraws{} draws simulates a history
+of the same length from a normal distribution with these parameters, estimates the mean
+and covariance from it, and computes the estimated frontier. The draws' frontiers have
+between \resTurningPointsMin{} and \resTurningPointsMax{} corners, \resTurningPointsMedian{}
+in the median.
+
+On each frontier we take 101 portfolios, equally spaced in expected return from the
+draw's minimum-variance portfolio (position 0) to its maximum-return portfolio
+(position~1). The resampled portfolio at a position is the average of the draws'
+portfolios there. Every portfolio is then valued with the true parameters.
+
+\section{Results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{resampled_frontier.pdf}
+\caption{Frontiers valued with the true parameters. The dashed line is what each draw's
+optimizer expects of its own frontier, the solid red line what those portfolios deliver,
+both averaged over \resDraws{} draws at equal positions. The blue line is the resampled
+frontier. Annualized from daily data.}
+\label{fig:frontier}
+\end{figure}
+
+Figure~\ref{fig:frontier} shows the familiar picture of estimation error
+\citep{jobson1980} at full scale. At its midpoint the estimated frontier promises
+\resPromisedReturnMid\% a year and delivers \resDeliveredReturnMid\%. Its portfolios fall
+short of the true frontier at the same volatility by \resShortfallSingleMid{} percentage
+points of annual return on average.
+
+The resampled portfolios deliver the same expected return at each position, since an
+average of portfolios earns the average of their returns. They do it with less risk: the
+shortfall at equal volatility falls to \resShortfallResampledMid{} points at the midpoint.
+They also hold far more names (Figure~\ref{fig:holdings}): \resHoldingsResampledMid{} at
+the midpoint against a median of \resHoldingsSingleMid{} for a single estimated frontier.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{holdings.pdf}
+\caption{Names held along the frontier, by a single estimated frontier (the band covers
+the middle 80\% of draws) and by the resampled frontier.}
+\label{fig:holdings}
+\end{figure}
+
+% Intent: what the reader should not conclude. The resampled frontier ends at a lower
+% volatility than the true one, since averaging pulls the high-return end inward; it is
+% not the frontier of any single set of inputs, the critique of Scherer (2002); and the
+% truth here is a sample estimate with unusually high means.
+TODO: limits of the study. The resampled frontier stops short of the high-risk end; the
+resampled portfolios are not optimal for any single set of inputs \citep{scherer2002}; the
+2021--2026 sample means are high, so the levels matter less than the gaps.
+
+\section{What it costs}
+
+% Intent: the practical message. Timings, what a desk could now run daily, and what
+% exactness adds (rank matching without a grid, corner portfolios as a by-product).
+The \resDraws{} frontiers took \resTraceTotalS~seconds of tracing in total, a median of
+\resTraceMedianMs~ms each, on one laptop core. TODO: what this enables (daily resampling,
+larger universes with a factor model, resampling with constraints), and what it does not
+change.
+
+\section{Conclusion}
+
+TODO.
+
+\appendix
+\section{Method}
+
+% Intent: the formulas a quant needs to reproduce the study: the problem, the sampling,
+% the exact interpolation in return between corners, and the shortfall measure.
+Each draw solves, for every risk aversion, the long-only, fully invested problem
+\[
+\min_w\ \tfrac12 w^\top \hat\Sigma w - \lambda\, \hat\mu^\top w
+\quad\text{subject to}\quad \textstyle\sum_i w_i = 1,\ w \ge 0 ,
+\]
+whose solutions form a piecewise-linear path in $\lambda$ with the corner portfolios as
+its kinks. Between two corners both the weights and the expected return are affine in
+$\lambda$, so the weights are affine in the expected return, and the portfolio at a target
+return is the mix of the two corners that bracket it. The shortfall of a portfolio is the
+true frontier's expected return at the portfolio's true volatility minus its true expected
+return. The code and its pinned environment are in \texttt{python/make\_figures.py}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs/references}
+
+\end{document}
