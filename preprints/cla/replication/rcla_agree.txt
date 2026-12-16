@@ -1,5 +1,5 @@
 # uv run replication/rcla_agree.py
-# run 2026-12-15 06:42 UTC on Apple M4 Pro, macOS 26.6.2, with cvxcla 3.1.1
+# run 2026-12-16 06:32 UTC on Apple M4 Pro, macOS 26.6.2, with cvxcla 3.1.3
 
 R: R version 4.6.1 (2026-06-24) | CLA 0.96.3
 generic         n=10 seed=0                  R: exact, efficient (11 pts, same set)
@@ -7,12 +7,16 @@ generic         n=25 seed=0                  R: exact, efficient (28 pts, same s
 generic         n=50 seed=0                  R: exact, efficient (52 pts, same set)
 generic         n=100 seed=0                 R: exact, efficient (101 pts, same set)
 generic         n=10 seed=1                  R: exact, efficient (10 pts, same set)
+replication/bldp_agree.py:465: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 generic         n=25 seed=1                  R: exact, efficient (26 pts, same set)
 generic         n=50 seed=1                  R: exact, efficient (51 pts, same set)
 generic         n=100 seed=1                 R: exact, efficient (101 pts, same set)
 generic         n=10 seed=2                  R: exact, efficient (12 pts, same set)
 generic         n=25 seed=2                  R: exact, efficient (26 pts, same set)
 generic         n=50 seed=2                  R: exact, efficient (51 pts, same set)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 generic         n=100 seed=2                 R: exact, efficient (103 pts, same set)
 shorting        n=10 seed=0                  R: exact, efficient (11 pts, same set)
 shorting        n=25 seed=0                  R: exact, efficient (30 pts, same set)
@@ -55,20 +59,34 @@ rank-deficient  n=20 T=8 seed=2              R: error:   covariance matrix 'cova
 rank-deficient  n=40 T=30 seed=2             R: error:   covariance matrix 'covar' has negative eigenvalues Execution halted
 conditioning    cond=1e2 seed=0              R: exact, efficient (21 pts, same set)
 conditioning    cond=1e4 seed=0              R: exact, efficient (21 pts, same set)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e6 seed=0              R: exact, efficient (26 pts, same set)
 conditioning    cond=1e8 seed=0              R: exact, efficient (28 pts, same set)
 conditioning    cond=1e10 seed=0             R: exact, efficient (26 pts, same set)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e12 seed=0             R: exact, efficient (28 pts, same set)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e14 seed=0             R: exact, efficient (28 pts, same set)
+replication/bldp_agree.py:393: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   cp.Problem(objective, constraints).solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
-conditioning    cond=1e16 seed=0             R: exact, efficient (29 pts, off cvxcla by 1.7e-08)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
+conditioning    cond=1e16 seed=0             R: exact, efficient (29 pts, off cvxcla by 1.9e-08)
 conditioning    cond=1e2 seed=1              R: exact, efficient (23 pts, same set)
 conditioning    cond=1e4 seed=1              R: exact, efficient (23 pts, same set)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e6 seed=1              R: exact, efficient (22 pts, same set)
 conditioning    cond=1e8 seed=1              R: exact, efficient (27 pts, same set)
 conditioning    cond=1e10 seed=1             R: exact, efficient (25 pts, same set)
 conditioning    cond=1e12 seed=1             R: exact, efficient (25 pts, same set)
+replication/bldp_agree.py:460: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL, tol_gap_abs=1e-12, tol_gap_rel=1e-12, tol_feas=1e-12)
 conditioning    cond=1e14 seed=1             R: exact, efficient (27 pts, same set)
 conditioning    cond=1e16 seed=1             R: exact, efficient (27 pts, same set)
 conditioning    cond=1e2 seed=2              R: exact, efficient (21 pts, same set)
