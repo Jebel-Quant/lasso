@@ -95,7 +95,7 @@ traced along the whole frontier (Section~\ref{sec:exactness}). With $r = m + |\S
 stacked rows, a step costs one solve against $\Sig_{\F\F}$ with $r + 2$ right-hand sides,
 $O(n_\F^3 + n_\F^2 r)$ on the dense backend and $O(n_\F K (K + r) + K^3)$ on the factor
 one; $O(n_\F r^2 + r^3)$ for the Schur complement and the independence test of the rows;
-and $O(n + pn)$ for the event scan. With many active rows the terms in $r$ dominate
+$O(n + pn)$ for the event scan; and the products with $\Sig$ behind the reduced gradients, $O(n^2)$ on the dense backend and $O(nK)$ on the factor one. With many active rows the terms in $r$ dominate
 (Section~\ref{sec:degeneracy}). A row that is tight but a combination of the active rows on the
 free set is supported: at the first vertex only an independent subset of the tight rows
 is made active (Section~\ref{sec:first}), and during the trace such a row has zero slope,
@@ -241,16 +241,17 @@ code guards the walk in floating point, and what the stress tests find.
 \paragraph{Beyond the hypotheses.}
 Table~\ref{tab:coverage} sorts the features of the package by what is proved for them.
 Two weaker statements hold more widely. Because $\Sig \succ 0$, $w(\lambda)$ is unique
-and affine wherever one set of active constraints is optimal, so the frontier has
+and affine wherever one set of active constraints is optimal. The frontier therefore has
 finitely many turning points whether or not the constraints are independent. And every
-trace stops: a cycle can only revisit a partition at a fixed $\lambda$, and the first
-revisit stops the trace, backed by an iteration cap of $100(n+p+1)$, a hundred times a
-walk in which every coordinate changes status once (under the lift $n$ counts the legs
-and $p$ includes the cap row). Either error refuses the trace rather than returning a
-partial frontier. The cap is a safeguard, not a bound, since the number of turning
-points can grow exponentially with $n$ (Section~\ref{sec:scaling}); no trace in this
-paper uses more than $1.5\%$ of it. Outside the hypotheses, what is unproved is only that
-the walk leaves every tie without revisiting a partition.
+trace stops. The walk records the partitions it visits at each $\lambda$ and stops at
+the first one it visits twice, and an iteration cap of $100(n+p+1)$, a hundred times a
+walk in which every coordinate changes status once, bounds every other walk (under the
+lift $n$ counts the legs and $p$ includes the cap row). Either error refuses the trace
+instead of returning a partial frontier. The cap is a safeguard and not a bound, since
+the number of turning points can grow exponentially with $n$ (Section~\ref{sec:scaling}).
+No trace in this paper uses more than $1.5\%$ of it. Outside the hypotheses the argument
+of Appendix~\ref{sec:proof} does not apply, so we prove neither that the walk leaves
+every tie nor that a partition it has left never recurs.
 
 \begin{table}[t]
 \centering
@@ -292,7 +293,7 @@ the wrong bound, and on such a problem, which satisfies the hypotheses, \pkg{cvx
 stops with an error at the held-bound check instead of returning the frontier; a smaller
 tolerance traces it. So every turning point is checked against the
 bounds, $A w = b$ and $G w \le h$ before it is accepted, and every trace ends with the
-KKT certificate of Section~\ref{sec:exactness} at the midpoint of each segment; a trace
+KKT certificate of Section~\ref{sec:exactness} at the start and at the midpoint of each segment; a trace
 that fails it is refused.
 
 Sections~S1--S4 of the supplementary material give the details and the full results of

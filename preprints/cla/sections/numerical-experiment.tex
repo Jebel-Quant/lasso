@@ -29,8 +29,8 @@ investment performance.
 
 On $40$ real assets (Section~\ref{sec:data}) we re-solve \eqref{eq:qp} with
 \pkg{OSQP} \citep{stellato2020}, polished and at tight tolerances, at the midpoint of
-every segment of the trace and compare with the interpolated CLA weights; since each
-segment is affine, one interior point certifies it. The median discrepancy is
+every segment of the trace and compare with the interpolated CLA weights, which tests the partition of every segment
+against an independent solver. The median discrepancy is
 $2\times10^{-15}$ and the largest $6\times 10^{-8}$, at one midpoint
 (\target{validate-exact}); the certificate below, which uses no solver, bounds the
 trace's own error more tightly. Three constrained frontiers on a $30$-asset factor
@@ -103,7 +103,7 @@ $\Sig$; the $130/30$ problems are checked in their lifted long/short form. Produ
 \subsection{Runtime versus problem size}
 \label{sec:scaling}
 
-We trace the full frontier for $n \in \{20, 40, \dots, 2560\}$ assets, each from a
+We trace the full frontier for $n$ doubling from $20$ to $2560$ assets, each from a
 ground-truth $K = 10$ factor model, so the dense and factor backends run the same loop
 on the same $\Sig$ and differ only in the free-block solve (\target{scaling}). The free
 set is not small: on this market it grows to all $n$ assets, with a median of $n/2$. The
@@ -145,9 +145,9 @@ so memory, not time, is the limit: the stored frontier takes $9n^2$ bytes, $21$~
 $n = 5\times10^4$ and $84$~GiB at $10^5$, more than the machine holds, while the factor
 backend takes $411$~s at $5\times10^4$, $8$~ms a step, about half of it in the KKT
 solves. On an equity-like market (betas around one, returns priced by beta) few assets are
-free at once, as on the S\&P~500: at $n = 10^5$ the trace has $770$ turning points, at
-most $437$ assets free, and takes $7$~s with the factor backend and $6$~s with the Gram
-backend. Both markets are synthetic, so these rows show that the backends are
+free at once, as on the S\&P~500. At $n = 10^5$ the factor backend traces $770$ turning
+points with at most $437$ assets free in $7$~s, and the Gram backend, on its own sample
+covariance, traces $295$ in $6$~s. Both markets are synthetic, so these rows show that the backends are
 computationally feasible at this size on constructed covariance structures, not how a
 real universe of $10^5$ securities behaves: how many of its assets turn free, and so how
 long its trace and how large its frontier, depends on its returns and covariance. A user

@@ -11,105 +11,109 @@ empirical figures use volatility, as is usual in practice.}
 \end{figure}
 
 The mean--variance problem \citep{markowitz1952} chooses weights for $n$ assets that
-minimize risk for a given expected return; sweeping the return traces the
+minimize risk for a given expected return. Sweeping the return traces the
 \emph{efficient frontier}. The Critical Line Algorithm (CLA) of
-\citet{markowitz1956, markowitz1959} returns this frontier \emph{exactly and in full}, as
-a finite list of \emph{turning points} between which it is known in closed form, with no
-discretization and no repeated re-optimization. \citet{markowitz2000} give the canonical
-description and a reference implementation; \citet{perold1984}, \citet{stein2008} and
-\citet{hirschberger2010} develop large-scale and active-set variants,
-\citet{niedermayer2010} a fast implementation, and \citet{markowitz2021} review the
-method and extend it to mean--semivariance.
+\citet{markowitz1956, markowitz1959} returns this frontier \emph{exactly and in full}.
+Its output is a finite list of \emph{turning points}, between which the frontier is
+known in closed form, so nothing is discretized or re-optimized.
+\citet{markowitz2000} give the canonical description and a reference implementation.
+\citet{perold1984}, \citet{stein2008} and \citet{hirschberger2010} develop large-scale
+and active-set variants, \citet{niedermayer2010} describe a fast implementation, and
+\citet{markowitz2021} review the method and extend it to mean--semivariance.
 
-In optimization terms the CLA solves a parametric quadratic program.
-\citet{wolfe1959} adapted the simplex method to quadratic programs, \citet{ritter1962}
-gave an early parametric method, \citet{best1996} a parametric active-set algorithm that
-\citet{best2010} apply to portfolios, and \pkg{qpOASES} \citep{ferreau2014} is a general
-parametric QP solver, the natural alternative: hot-started along the frontier it walks
-the CLA's path, but it takes the Hessian as a matrix, needs a gross-exposure cap
-rewritten by the user and, through \pkg{CasADi}, returns the end of the path rather than
-its turning points (Section~\ref{sec:qpoases}). Active-set methods such as the dual method of \citet{goldfarb1983}
-update their factorizations in the same way as constraints enter and leave, and homotopy
-methods trace the LASSO path one breakpoint at a time \citep{osborne2000, efron2004}. All
-of them meet \emph{degenerate critical values}, where several constraints change status
-at once and a naive rule can cycle: \citet{arseneau1999} resolve them with an auxiliary
-quadratic program, and report that an unmodified parametric method cycles on the dual of
-the mean--variance problem.
+In optimization terms the CLA solves a parametric quadratic program. \citet{wolfe1959}
+adapted the simplex method to quadratic programs, and \citet{ritter1962} gave an early
+parametric method. \citet{best1996} proposed a parametric active-set algorithm, which
+\citet{best2010} apply to portfolios. Active-set methods such as the dual method of
+\citet{goldfarb1983} update their factorizations in the same way as constraints enter and
+leave, and homotopy methods trace the LASSO path one breakpoint at a time
+\citep{osborne2000, efron2004}. In software the closest alternative is \pkg{qpOASES}
+\citep{ferreau2014}, a general parametric QP solver. Hot-started along the frontier, it
+walks the same path as the CLA. But it takes the Hessian as a matrix, the user has to
+rewrite a gross-exposure cap for it, and through \pkg{CasADi} it returns the end of the
+path without the turning points (Section~\ref{sec:qpoases}).
 
-Classical CLA implementations take the covariance as a dense matrix, although for a
-large universe it usually has more structure: multi-factor risk models, which generalize
-the single-index model \citep{sharpe1963}, write it as a diagonal plus a low-rank term.
-The large-scale methods above exploit structure through incremental factorizations,
-sparsity, or pivoting tied to an explicit matrix. \pkg{cvxcla} computes the same turning
-points as any CLA. What this paper adds is a proof about the walk itself, that at a
-degenerate critical value its ordinary events, taken lowest index first, \emph{are}
-Murty's least-index pivoting rule, so ties need no auxiliary quadratic program; and a walk that
-never needs the covariance as a matrix. A separate linear-algebra layer holds
-the operator protocol and its backends, and the frontier algorithm sits on top of it
+All of these methods meet \emph{degenerate critical values}, where several constraints
+change status at once and a naive rule can cycle. \citet{arseneau1999} resolve such
+values with an auxiliary quadratic program. They also report that an unmodified
+parametric method cycles on the dual of the mean--variance problem.
+
+Classical CLA implementations take the covariance as a dense matrix. For a large
+universe it usually has more structure. Multi-factor risk models, which generalize the
+single-index model \citep{sharpe1963}, write it as a diagonal plus a low-rank term, and
+the large-scale methods above exploit such structure through incremental
+factorizations, sparsity, or pivoting tied to an explicit matrix.
+
+\pkg{cvxcla} computes the same turning points as any CLA. This paper adds two things.
+The first is a proof that at a degenerate critical value the walk's ordinary events,
+taken lowest index first, \emph{are} Murty's least-index pivoting rule. Ties therefore
+need no auxiliary quadratic program. The second is a walk that never needs the
+covariance as a matrix. A separate linear-algebra layer holds the operator protocol and
+its backends, and the frontier algorithm sits on top of it
 (Section~\ref{sec:operators}). The link between the CLA and the constrained LASSO is
 treated elsewhere
-\citep{schmelzer2026perspective,schmelzer2026lasso,schmelzer2026constrained}; this paper
-presents the algorithm and its implementation.
+\citep{schmelzer2026perspective,schmelzer2026lasso,schmelzer2026constrained}. Here we
+present the algorithm and its implementation.
 
 \paragraph{Contributions.}
-The first two are algorithmic, checked by their proofs; the last two computational,
-checked by the experiments and the code.
+The first two contributions are algorithmic and rest on proofs. The other two are
+computational and rest on the experiments and the code.
 \begin{enumerate}\setlength{\itemsep}{2pt}
-\item \textbf{Ties resolved by the walk's own events.} Where several constraints change
+\item \textbf{Ties resolved by the walk's own events.} When several constraints change
 status at one critical value, the slope of the next segment solves a strictly convex
 direction problem, which \citet{arseneau1999} solve as a separate quadratic program.
-Proposition~\ref{prop:termination} shows that no such solve is needed: each event the
+Proposition~\ref{prop:termination} shows that this solve is unnecessary. Each event the
 walk detects (a weight reaching or leaving a bound, a row of $G$ binding or releasing)
-pivots one complementary pair of that problem (Table~\ref{tab:pivots}), so the walk's
-ordinary lowest-index single flip is Murty's least-index principal pivoting rule
-\citep{murty1974}. Least-index rules for degenerate quadratic programs go back to
-\citet{chang1980}, and the CLA is known to be parametric principal pivoting
-\citep{cottle2010}; the contribution here is a proof that the walk's own events
-already implement the rule. The trace is therefore deterministic and finite under the linear
-independence of the active constraints, with no auxiliary solver and no perturbation
+pivots one complementary pair of the direction problem (Table~\ref{tab:pivots}). The
+walk's ordinary lowest-index single flip is therefore Murty's least-index principal
+pivoting rule \citep{murty1974}. Least-index rules for degenerate quadratic programs go
+back to \citet{chang1980}, and the CLA is known to be parametric principal pivoting
+\citep{cottle2010}. What is new is the proof that the walk's own events already
+implement the rule. When the active constraints are linearly independent, the trace is
+deterministic and finite without an auxiliary solver or a perturbation
 (Section~\ref{sec:bland}).
-\item \textbf{The gross-exposure lift on any backend.} The cap
-$\lVert w\rVert_1 \le c$ is lifted into long and short legs, the construction of
+\item \textbf{The gross-exposure lift on any backend.} The cap $\lVert w\rVert_1 \le c$
+is lifted into long and short legs. The construction is that of
 \citet{jacobs2005,jacobs2006}, who give a condition under which a long-only factor or
-scenario code returns the right long--short frontier. Here the package performs the lift
+scenario code returns the right long--short frontier. \pkg{cvxcla} performs the lift
 inside the loop and serves the lifted problem on any backend without forming its
-covariance; Proposition~\ref{prop:lift} shows that a walk that completes loses no
-turning point (Section~\ref{sec:leverage}). The cap combines with box bounds and general linear
-constraints $Aw = b$, $Gw \le h$ (Section~\ref{sec:ineq}); some open CLAs accept general
-linear rows, but none accepts the cap.
+covariance. Proposition~\ref{prop:lift} shows that a walk that completes loses no
+turning point (Section~\ref{sec:leverage}). The cap combines with box bounds and general
+linear constraints $Aw = b$, $Gw \le h$ (Section~\ref{sec:ineq}). Some open CLAs accept
+general linear rows, but none accepts the cap.
 \item \textbf{A matrix-free CLA.} The loop reaches the covariance only through the five
-members of the \code{QuadraticForm} protocol (Section~\ref{sec:operators}), even in the
-three steps where a CLA usually needs the matrix: the start on a face of tied maximum
-returns, the lift of a gross-exposure cap and the guard against a singular free block.
-\citet{perold1984} and \citet{jacobs2005} build a factor or scenario model into the
-problem through extra variables and run a program specialized to that model; here the
-structure belongs to an exchangeable backend. Dense, factor, data-matrix and
-user-written backends run the same loop and return the same turning points. A
-diagonal-plus-low-rank backend never forms an $n\times n$ matrix, even for the lifted
-problem, unless a free block is numerically singular (Section~\ref{sec:degeneracy}),
-and its gain over the dense backends grows with the number of free assets: $1.3\times$
-on the S\&P~500, and $5\times$ over an incremental dense trace where all $2560$ assets of
-a factor market turn free (Section~\ref{sec:experiment}).
-\item \textbf{A tested implementation.} Outside the assumptions of
-Proposition~\ref{prop:termination}, for a singular covariance, dependent constraints
-at a tie and ties at which a gross-exposure cap does not bind, termination is
-safeguarded, not proved:
-a partition revisited at one $\lambda$ stops the trace, a trace that fails the
-optimality check that ends it is refused, and an iteration cap bounds every walk (Table~\ref{tab:coverage}). Every turning point is checked for feasibility as it is
-found, an independent KKT certificate checks the traces of Section~\ref{sec:exactness},
-unsupported inputs stop with an error that names the cause (Section~\ref{sec:errors}),
-and one script regenerates every figure and number.
+members of the \code{QuadraticForm} protocol (Section~\ref{sec:operators}). This holds
+even in the three steps where a CLA usually needs the matrix: the start on a face of
+tied maximum returns, the lift of a gross-exposure cap, and the guard against a singular
+free block. \citet{perold1984} and \citet{jacobs2005} build a factor or scenario model
+into the problem through extra variables and run a program specialized to that model.
+In \pkg{cvxcla} the structure belongs to an exchangeable backend instead. Dense, factor,
+data-matrix and user-written backends run the same loop and return the same turning
+points. A diagonal-plus-low-rank backend never forms an $n\times n$ matrix, even for the
+lifted problem, unless a free block is numerically singular
+(Section~\ref{sec:degeneracy}). Its gain over the dense backends grows with the number of
+free assets, from $1.3\times$ on the S\&P~500 to $5\times$ over an incremental dense
+trace where all $2560$ assets of a factor market turn free (Section~\ref{sec:experiment}).
+\item \textbf{A tested implementation.} Some cases lie outside the assumptions of
+Proposition~\ref{prop:termination}: a singular covariance, dependent constraints at a
+tie, and ties at which a gross-exposure cap does not bind. For them termination is
+safeguarded but not proved. A partition revisited at one $\lambda$ stops the trace, a
+trace that fails its closing optimality check is refused, and an iteration cap bounds
+every walk (Table~\ref{tab:coverage}). Every turning point is checked for feasibility as
+it is found. An independent KKT certificate checks the traces of
+Section~\ref{sec:exactness}, and unsupported inputs stop with an error that names the
+cause (Section~\ref{sec:errors}). One script regenerates every figure and number.
 \end{enumerate}
-Table~\ref{tab:compare} sets these capabilities against the alternatives. The two open
-CLAs that Section~\ref{sec:existing} compares with \pkg{cvxcla}, the R package \pkg{CLA}
-\citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, accept box bounds and one budget
-row on a dense covariance. A search in December 2026 found nine more (Section~S5.1 of the
-supplementary material), among them the Fortran code of \citet{niedermayer2007}; some
-accept general linear constraints, but all take the covariance as an explicit matrix and
-none accepts a gross-exposure cap. We found no public implementation of the large-scale
-methods of \citet{perold1984}, \citet{stein2008}, \citet{hirschberger2010} and
-\citet{jacobs2005}, which build a factor model into the problem, and to our knowledge no
-other openly available CLA accepts a gross-exposure cap or takes the covariance as an
+Table~\ref{tab:compare} sets these capabilities against the alternatives. The R package
+\pkg{CLA} \citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, the two open CLAs that
+Section~\ref{sec:existing} compares with \pkg{cvxcla}, accept box bounds and one budget
+row on a dense covariance. A search in December 2026 found nine more (Section~S5.1 of
+the supplementary material), among them the Fortran code of \citet{niedermayer2007}.
+Some of them accept general linear constraints. All take the covariance as an explicit
+matrix, and none accepts a gross-exposure cap. We found no public implementation of the
+large-scale methods of \citet{perold1984}, \citet{stein2008}, \citet{hirschberger2010}
+and \citet{jacobs2005}, which build a factor model into the problem. To our knowledge
+no other openly available CLA accepts a gross-exposure cap or takes the covariance as an
 operator.
 
 \begin{table}[t]
@@ -139,20 +143,22 @@ means the user adds auxiliary variables, ``native lift'' that \pkg{cvxcla} does 
 \label{tab:compare}
 \end{table}
 
-We do \emph{not} claim the fastest solve: \pkg{qpOASES} and a warm-started active-set
-grid are faster on small problems (Sections~\ref{sec:qpoases} and~\ref{sec:clarabel}), large dense problems admit faster incremental
-factorizations (Section~\ref{sec:baseline}), and where every asset becomes free a
-parallel interior-point grid of approximate portfolios is faster
-(Section~\ref{sec:clarabel}). The claim is an exact and complete frontier at about the
-cost of a serial grid where the free set is large, and at a fraction of it where few
-assets are free (Section~\ref{sec:empirical}).
+We do \emph{not} claim the fastest solve. \pkg{qpOASES} and a warm-started active-set
+grid are faster on small problems (Sections~\ref{sec:qpoases} and~\ref{sec:clarabel}).
+Large dense problems admit faster incremental factorizations
+(Section~\ref{sec:baseline}). Where every asset becomes free, a parallel interior-point
+grid of approximate portfolios is faster too (Section~\ref{sec:clarabel}). What we claim
+is an exact and complete frontier at about the cost of a serial grid when the free set is
+large, and at a fraction of that cost when few assets are free
+(Section~\ref{sec:empirical}).
 
 The package \citep{cvxcla}\footnote{\href{\pypiurl}{\texttt{pypi.org/project/cvxcla}}}
 implements the algorithm as described here, in the same notation.
 
 Sections~\ref{sec:problem}--\ref{sec:iteration} describe the algorithm and what is proved
-about it, Section~\ref{sec:operators} the operator interface, Section~\ref{sec:usage} the
-package in use, Section~\ref{sec:experiment} the experiments and Section~\ref{sec:conclusion}
-the limitations. Appendices~\ref{sec:proof} and~\ref{sec:liftproof} prove
-Propositions~\ref{prop:termination} and~\ref{prop:lift}; the supplementary material holds
-the full robustness studies and the comparison with other open CLAs.
+about it. Section~\ref{sec:operators} covers the operator interface,
+Section~\ref{sec:usage} the package in use, Section~\ref{sec:experiment} the experiments
+and Section~\ref{sec:conclusion} the limitations. Appendices~\ref{sec:proof}
+and~\ref{sec:liftproof} prove Propositions~\ref{prop:termination} and~\ref{prop:lift},
+and the supplementary material holds the full robustness studies and the comparison with
+other open CLAs.

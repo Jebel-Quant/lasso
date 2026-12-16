@@ -147,12 +147,13 @@ rows still hold it on their null space, where it is solved (Section~\ref{sec:deg
 Proposition~\ref{prop:termination} assumes $\Sig \succ 0$, so for such a trace only the
 iteration cap guarantees termination (Table~\ref{tab:coverage}).
 An optional ridge $\theta I$ (the argument \code{ridge}) makes $\Sig$ positive definite,
-a different, regularized frontier, and the solve is then Woodbury in the
-$T$-dimensional observation space. The backend is the right choice in two cases: when $n$
-is too large for an $n\times n$ matrix to be stored, since it holds $Tn$ numbers; and when
-there are few observations relative to the assets ($T \ll n$) and many assets are free,
-since its solve then costs $O(n_\F T)$ per step rather than $O(n_\F^3)$. Otherwise the
-dense matrix is as fast or faster (Section~\ref{sec:empirical}).
+which gives a different, regularized frontier. With a ridge and $T < n_\F$ the solve is a
+Woodbury solve in the $T$-dimensional observation space, $O(n_\F T^2 + T^3)$ per step
+instead of $O(n_\F^3)$; without one the backend forms the free block,
+$O(T n_\F^2 + n_\F^3)$. The backend is the right choice in two cases. One is an $n$ too
+large for an $n\times n$ matrix to be stored, since it holds only $Tn$ numbers. The other
+is a ridge with few observations relative to the assets ($T \ll n$) and many assets
+free. Otherwise the dense matrix is as fast or faster (Section~\ref{sec:empirical}).
 
 \subsection{Regularization through the operator}
 \label{sec:regularization}
@@ -169,7 +170,7 @@ space (Section~\ref{sec:degeneracy}).
 \label{sec:custom}
 
 A backend is a subclass of \code{QuadraticForm} that implements the five members of
-Table~\ref{tab:protocol}. For a block-diagonal covariance $\Sig = \operatorname{blockdiag}(S_1, \dots, S_m)$,
+Table~\ref{tab:protocol}. For a block-diagonal covariance $\Sig = \operatorname{blockdiag}(S_1, \dots, S_q)$,
 assets in groups with no cross-group covariance (a structure the package does not
 ship), \code{solve\_free} splits into one Cholesky solve per block and \code{rcond\_free}
 reads the condition number from the eigenvalues of the free parts of the blocks; the complete class is in the package documentation
