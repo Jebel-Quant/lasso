@@ -9,7 +9,8 @@ paper uses only its numbers. The paper describes cvxcla 3.1.3, and the script pi
 
 The materials are the folder `preprints/cla/` of
 [Jebel-Quant/lasso](https://github.com/Jebel-Quant/lasso), and the tag `cla-mpc-v3`
-freezes them as submitted. Paths below are relative to that folder:
+freezes them as submitted. In the submission bundle the same files are the folder
+`replication-materials/`. Paths below are relative to that folder:
 
 ```
 make_figures.py                          every figure and every numerical check
@@ -29,6 +30,8 @@ fetch_sp500.py                           how that snapshot was made, for provena
 ```
 
 ## Running
+
+From the submission bundle, `cd replication-materials` instead of cloning.
 
 ```sh
 git clone --depth 1 --branch cla-mpc-v3 https://github.com/Jebel-Quant/lasso.git
