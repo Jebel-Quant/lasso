@@ -19,10 +19,7 @@ replication/custom_backend.py            the complete block-diagonal backend of 
 replication/output.txt                   the console output of `all` and of custom_backend.py, for comparison
 replication/bldp_agree.py                PyPortfolioOpt's CLA and cvxcla against Clarabel on 90 problems (Section 7.5, Section S5)
 replication/bldp_gap.py                  its helpers, and the variants of PyPortfolioOpt's code it also runs
-replication/rcla_agree.py                the R package CLA on the same 90 problems and checks (Section 7.5, Section S5)
-replication/rcla_trace.R                 traces one problem with the R package, for rcla_agree.py
 replication/bldp_agree.txt               the console output of bldp_agree.py
-replication/rcla_agree.txt               the console output of rcla_agree.py
 replication/*.py.lock                    the locked environment of each script
 figures/data/sp500_pct_returns.parquet   the frozen S&P 500 daily returns used by the data-driven steps
 fetch_sp500.py                           how that snapshot was made, for provenance only
@@ -47,8 +44,6 @@ uv run make_figures.py article-code   # the paper's code listings, run as printe
 uv run make_figures.py existing-cla   # PyPortfolioOpt's CLA against cvxcla (Section 7.5), ~2 min
 uv run replication/custom_backend.py  # the backend of Section 5.2 against the dense matrix
 uv run replication/bldp_agree.py      # PyPortfolioOpt's CLA on 90 problems (Section S5), ~3 min
-uv run replication/rcla_agree.py      # the R package CLA on the same problems, ~10 min; needs R and
-                                      # install.packages("CLA") (the paper used R 4.6.1, CLA 0.96-3)
 ```
 
 The code the paper prints is the code that runs: each listing of Sections 5.2 and 6 is a

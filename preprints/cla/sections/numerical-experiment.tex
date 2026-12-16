@@ -301,11 +301,10 @@ closes most of it.
 
 Checked against \pkg{Clarabel} on $90$ problems in eight families (Section~S5 of the
 supplement), \pkg{PyPortfolioOpt} returns the efficient frontier on $24$ of the $57$
-feasible well-posed problems and the R package \pkg{CLA}~0.96-3 \citep{rcla} on all
-$57$; on the $30$ degenerate ones (identical or tied returns, duplicated assets, a
-rank-deficient sample covariance) \pkg{PyPortfolioOpt} raises an error on $24$ and the R
-package is efficient on $2$. \pkg{cvxcla} returns the efficient frontier on all $87$.
-The failures are those of the implementations, not of the algorithm.
+feasible well-posed problems. On the $30$ degenerate ones (identical or tied returns,
+duplicated assets, a rank-deficient sample covariance) it raises an error on $24$.
+\pkg{cvxcla} returns the efficient frontier on all $87$.
+The failures are those of the implementation, not of the algorithm.
 
 
 
