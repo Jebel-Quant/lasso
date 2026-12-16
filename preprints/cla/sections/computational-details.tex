@@ -21,11 +21,12 @@ paper points to the release tag \code{v3.1.3}. Its test suite, some $1{,}000$ un
 property-based tests, enforces full line coverage of the library.
 
 \paragraph{Reproducing the results.}
-Every figure, table, and number is produced by one script, \code{make\_figures.py},
-run against the released package, unchanged. The replication materials, the folder
+Every figure and table, and every number outside Section~S5 and the block-diagonal
+backend, is produced by one script, \code{make\_figures.py}, run against the released
+package, unchanged. The replication materials, the folder
 \repltree{} frozen by the tag \code{\replref}, hold it with its locked environment, the
-returns snapshot, the console output of a full run, the two scripts of
-Section~\ref{sec:existing}, the block-diagonal backend of Section~\ref{sec:custom}, and
+returns snapshot, the console output of a full run, the comparison scripts of
+Section~\ref{sec:existing} and Section~S5, the block-diagonal backend of Section~\ref{sec:custom}, and
 the code listings of Section~\ref{sec:usage} with a few the paper does not print, which
 \target{article-code} runs against their recorded output; \code{replication/README.md}
 says how to run them. The script declares the versions above as inline
@@ -37,7 +38,8 @@ uv run make_figures.py all
 \end{codeblock}
 installs them into an isolated environment and rebuilds everything. A target name in
 place of \code{all} rebuilds one artifact, and \code{all -{}-quick} skips the scaling sweeps
-and the single-thread timings, which take most of the run, under an hour on the machine above. Random inputs are drawn from fixed seeds and the S\&P 500 returns
+and the single-thread timings, which take most of the full run of $134$ minutes on the
+machine above; the quick run takes a few minutes. Random inputs are drawn from fixed seeds and the S\&P 500 returns
 are a committed snapshot (Section~\ref{sec:data}), so the run needs no network access
 once the packages are installed. Timings will differ elsewhere; the turning-point counts and accuracy figures should
 agree up to round-off. On Linux (Debian, \pkg{NumPy}'s OpenBLAS, in a container on the
@@ -45,7 +47,9 @@ same machine, with release~3.1.1) the correctness checks of Section~\ref{sec:exa
 and Section~S6 find the same turning points, with a worst KKT residual of
 $3.5\times10^{-13}$ against $1.1\times10^{-13}$. There the step \code{blas} timed the
 $n=2560$ traces at $272$~s (dense) and $1.9$~s (factor), against $40$~s and $1.5$~s on
-macOS with the same release; these are the only timings not taken with the setup above.
+macOS with the same release. These four timings, and the ratios of
+Section~\ref{sec:scaling} taken from them, are the only ones not taken with the setup
+above.
 
 \paragraph{Timings.}
 Each timing is a median of repeated runs in a fresh interpreter, with each method's

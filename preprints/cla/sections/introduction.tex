@@ -25,7 +25,7 @@ In optimization terms the CLA solves a parametric quadratic program. \citet{wolf
 adapted the simplex method to quadratic programs, and \citet{ritter1962} gave an early
 parametric method. \citet{best1996} proposed a parametric active-set algorithm, which
 \citet{best2010} apply to portfolios. Active-set methods such as the dual method of
-\citet{goldfarb1983} update their factorizations in the same way as constraints enter and
+\citet{goldfarb1983} likewise update their factorizations as constraints enter and
 leave, and homotopy methods trace the LASSO path one breakpoint at a time
 \citep{osborne2000, efron2004}. In software the closest alternative is \pkg{qpOASES}
 \citep{ferreau2014}, a general parametric QP solver. Hot-started along the frontier, it
@@ -44,11 +44,11 @@ single-index model \citep{sharpe1963}, write it as a diagonal plus a low-rank te
 the large-scale methods above exploit such structure through incremental
 factorizations, sparsity, or pivoting tied to an explicit matrix.
 
-\pkg{cvxcla} computes the same turning points as any CLA. This paper adds two things.
-The first is a proof that at a degenerate critical value the walk's ordinary events,
-taken lowest index first, \emph{are} Murty's least-index pivoting rule. Ties therefore
-need no auxiliary quadratic program. The second is a walk that never needs the
-covariance as a matrix. A separate linear-algebra layer holds the operator protocol and
+\pkg{cvxcla} computes the same turning points as any CLA. What this paper adds is
+chiefly two things. The first is a proof that at a degenerate critical value the walk's
+ordinary events, taken lowest index first, \emph{are} Murty's least-index pivoting rule.
+The second is a walk that never needs the covariance as a matrix, also under a
+gross-exposure cap. A separate linear-algebra layer holds the operator protocol and
 its backends, and the frontier algorithm sits on top of it
 (Section~\ref{sec:operators}). The link between the CLA and the constrained LASSO is
 treated elsewhere
@@ -69,8 +69,8 @@ walk's ordinary lowest-index single flip is therefore Murty's least-index princi
 pivoting rule \citep{murty1974}. Least-index rules for degenerate quadratic programs go
 back to \citet{chang1980}, and the CLA is known to be parametric principal pivoting
 \citep{cottle2010}. What is new is the proof that the walk's own events already
-implement the rule. When the active constraints are linearly independent, the trace is
-deterministic and finite without an auxiliary solver or a perturbation
+implement the rule. When $\Sig$ is positive definite and the active constraints are
+linearly independent, the trace is deterministic and finite without an auxiliary solver or a perturbation
 (Section~\ref{sec:bland}).
 \item \textbf{The gross-exposure lift on any backend.} The cap $\lVert w\rVert_1 \le c$
 is lifted into long and short legs. The construction is that of
@@ -90,19 +90,21 @@ into the problem through extra variables and run a program specialized to that m
 In \pkg{cvxcla} the structure belongs to an exchangeable backend instead. Dense, factor,
 data-matrix and user-written backends run the same loop and return the same turning
 points. A diagonal-plus-low-rank backend never forms an $n\times n$ matrix, even for the
-lifted problem, unless a free block is numerically singular
-(Section~\ref{sec:degeneracy}). Its gain over the dense backends grows with the number of
+lifted problem; only when a free block is numerically singular does it form one the size
+of the free set (Section~\ref{sec:degeneracy}). Its gain over the dense backends grows with the number of
 free assets, from $1.6\times$ on the S\&P~500 to $6\times$ over an incremental dense
 trace where all $2560$ assets of a factor market turn free (Section~\ref{sec:experiment}).
 \item \textbf{A tested implementation.} Some cases lie outside the assumptions of
 Proposition~\ref{prop:termination}: a singular covariance, dependent constraints at a
-tie, and ties at which a gross-exposure cap does not bind. For them termination is
+tie, and ties at which a gross-exposure cap does not bind with a positive multiplier.
+For them termination is
 safeguarded but not proved. A partition revisited at one $\lambda$ stops the trace, a
 trace that fails its closing optimality check is refused, and an iteration cap bounds
 every walk (Table~\ref{tab:coverage}). Every turning point is checked for feasibility as
 it is found. An independent KKT certificate checks the traces of
 Section~\ref{sec:exactness}, and unsupported inputs stop with an error that names the
-cause (Section~\ref{sec:errors}). One script regenerates every figure and number.
+cause (Section~\ref{sec:errors}). A replication script regenerates every figure and
+number.
 \end{enumerate}
 Table~\ref{tab:compare} sets these capabilities against the alternatives. The R package
 \pkg{CLA} \citep{rcla} and the \code{CLA} of \pkg{PyPortfolioOpt}, the two open CLAs that
@@ -122,7 +124,7 @@ operator.
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.5}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\begin{tabular}{L{0.21\textwidth}L{0.20\textwidth}L{0.15\textwidth}L{0.18\textwidth}L{0.13\textwidth}}
+\begin{tabular}{L{0.20\textwidth}L{0.20\textwidth}L{0.15\textwidth}L{0.18\textwidth}L{0.14\textwidth}}
 \hline
 Software & Output & Covariance & Constraints & Gross cap \\
 \hline

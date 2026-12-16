@@ -5,9 +5,9 @@ Let $w\in\R^n$ be the portfolio weights, $\mu\in\R^n$ the expected returns,
 $\Sig\in\R^{n\times n}$ the (symmetric, positive semidefinite) covariance,
 $A\in\R^{m\times n}$, $b\in\R^m$ the equality constraints, $G\in\R^{p\times n}$,
 $h\in\R^p$ the inequality constraints, and $\lb,\ub$ the bounds. The data $\mu$,
-$\Sig$, $A$, $b$, $G$, $h$ must be finite. A bound may be infinite, an unbounded box;
-the first turning point is then found by the linear program of Section~\ref{sec:first}, which
-refuses a problem whose expected return is unbounded. The
+$\Sig$, $A$, $b$, $G$, $h$ must be finite. A bound may be infinite. The first turning
+point is then found by the linear program of Section~\ref{sec:first}, which refuses a
+problem whose expected return is unbounded. The
 implementation traces the frontier through the \emph{return-parametrized} quadratic
 program
 \begin{equation}
@@ -26,8 +26,8 @@ efficient frontier (Figure~\ref{fig:frontier}).
 
 \paragraph{Optimality conditions.}
 At fixed $\lambda$ the program is convex, so the KKT conditions are necessary and
-sufficient. Partition the assets into a \emph{free} set $\F$ (weights strictly inside
-their bounds) and a \emph{blocked} set $\B = \F^{c}$ (weights at $\lb_i$ or $\ub_i$),
+sufficient. Partition the assets into a \emph{free} set $\F$ (weights not held at a
+bound, generically strictly inside it) and a \emph{blocked} set $\B = \F^{c}$ (weights at $\lb_i$ or $\ub_i$),
 and let $\Sset \subseteq \{1,\dots,p\}$ index the \emph{active} inequality rows. For
 the free assets
 \begin{equation}

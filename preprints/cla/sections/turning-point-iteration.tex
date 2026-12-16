@@ -11,8 +11,8 @@ $\lambda = 0$.
 \label{sec:blockelim}
 
 Write $C_\F$ for the active constraint rows restricted to the free set ($A_\F$ when
-$\Sset = \varnothing$; Section~\ref{sec:ineq}) and $c$ for their right-hand side. The
-reduced system is the saddle-point problem
+$\Sset = \varnothing$; Section~\ref{sec:ineq}), $d$ for their right-hand side and
+$n_\F = |\F|$. The reduced system is the saddle-point problem
 \begin{equation}
 \label{eq:saddle}
 \begin{bmatrix} \Sig_{\F\F} & C_\F\trans \\[2pt] C_\F & 0 \end{bmatrix}
@@ -21,7 +21,7 @@ reduced system is the saddle-point problem
 \begin{bmatrix} r_1 \\ r_2 \end{bmatrix},
 \end{equation}
 solved for two right-hand sides at once: the ``$\alpha$ system'' with
-$r_1 = -\Sig_{\F\B} w_\B$, $r_2 = c - C_\B w_\B$, and the ``$\beta$ system'' with
+$r_1 = -\Sig_{\F\B} w_\B$, $r_2 = d - C_\B w_\B$, and the ``$\beta$ system'' with
 $r_1 = \mu_\F$, $r_2 = 0$. As is standard, the code eliminates the free block rather than
 factor the saddle matrix: one multi-column solve against $\Sig_{\F\F}$ gives
 $Y = \Sig_{\F\F}\inv C_\F\trans$ and $z = \Sig_{\F\F}\inv r_1$, the multipliers
@@ -38,8 +38,8 @@ triangular solve with $R$. The condition number of $C_\F \Sig_{\F\F}\inv C_\F\tr
 $\operatorname{cond}(\Sig_{\F\F})\operatorname{cond}(C_\F)^2$, while
 $Q\trans\Sig_{\F\F}\inv Q$ is no worse conditioned than $\Sig_{\F\F}$, so nearly
 dependent active rows lose accuracy in proportion to $\operatorname{cond}(C_\F)$, the
-sensitivity of the constraint data, and not to its square. Solving only for the free block keeps every step a dense solve of size
-$|\F|$, where \citet{markowitz2021} assemble one large KKT system over all variables.
+sensitivity of the constraint data, and not to its square. Solving only for the free block keeps every step a solve of size
+$n_\F$, where \citet{markowitz2021} assemble one large KKT system over all variables.
 
 The reduced gradients $\gamma = \Sig\alpha + C\trans\nu^{\alpha}$ and
 $\delta = \Sig\beta + C\trans\nu^{\beta} - \mu$ give the bound multiplier
@@ -89,13 +89,15 @@ when $g_j\trans\beta < 0$ ($s_j$ rises to zero as $\lambda$ falls).
 $\lambda_j = -\eta_j^{\alpha}/\eta_j^{\beta}$, where its multiplier reaches zero,
 admissible when $\eta_j^{\beta} > 0$.
 \end{itemize}
-These fill columns 0 and 1 of the trailing $p$ rows of $L$, whose columns 2 and 3 are
-$-\infty$, so a group cap or factor-exposure band is
-traced along the whole frontier (Section~\ref{sec:exactness}). With $r = m + |\Sset|$
-stacked rows, a step costs one solve against $\Sig_{\F\F}$ with $r + 2$ right-hand sides,
-$O(n_\F^3 + n_\F^2 r)$ on the dense backend and $O(n_\F K (K + r) + K^3)$ on the factor
-one; $O(n_\F r^2 + r^3)$ for the Schur complement and the independence test of the rows;
-$O(n + pn)$ for the event scan; and the products with $\Sig$ behind the reduced gradients, $O(n^2)$ on the dense backend and $O(nK)$ on the factor one. With many active rows the terms in $r$ dominate
+These two events fill their own columns of the trailing $p$ rows of $L$, one row per
+inequality, so a group cap or factor-exposure band can bind and release anywhere along
+the frontier (Section~\ref{sec:exactness}). With $m_c = m + |\Sset|$ stacked rows, a
+step costs one solve against $\Sig_{\F\F}$ with $m_c + 2$ right-hand sides,
+$O(n_\F^3 + n_\F^2 m_c)$ on the dense backend and $O(n_\F K (K + m_c) + K^3)$ on the
+factor one. It also costs $O(n_\F m_c^2 + m_c^3)$ for the Schur complement and the
+independence test of the rows, $O(n + pn)$ for the event scan, and the products with
+$\Sig$ behind the reduced gradients, $O(n^2)$ on the dense backend and $O(nK)$ on the
+factor one. With many active rows the terms in $m_c$ dominate
 (Section~\ref{sec:degeneracy}). A row that is tight but a combination of the active rows on the
 free set is supported: at the first vertex only an independent subset of the tight rows
 is made active (Section~\ref{sec:first}), and during the trace such a row has zero slope,
@@ -183,25 +185,25 @@ together. Every free block is then a signed principal submatrix of $\Sig$, serve
 through the operator interface without forming $P\trans\Sig P$, and a factor backend
 keeps its Woodbury solve.
 
-One identity carries the analysis of the lift. Let $g$ be the gradient of the Lagrangian
-in $w$ without the cap and the box, and $\eta \ge 0$ the cap's multiplier ($\eta = 0$
+One identity carries the analysis of the lift. Let $\phi$ be the gradient of the Lagrangian
+in $w$ without the cap and the box, and $\zeta \ge 0$ the cap's multiplier ($\zeta = 0$
 while the cap is slack). The multiplier of a leg's lower bound, its reduced gradient, is
-$r_{i^+} = g_i + \eta$ for the long leg of asset $i$ and $r_{i^-} = -g_i + \eta$ for the
-short one, so
+$r_{i^+} = \phi_i + \zeta$ for the long leg of asset $i$ and $r_{i^-} = -\phi_i + \zeta$ for
+the short one, so
 \begin{equation}\label{eq:legsum}
-r_{i^+} + r_{i^-} = 2\eta.
+r_{i^+} + r_{i^-} = 2\zeta.
 \end{equation}
 Three consequences follow. A dropped event never fires alone: an idle leg's multiplier is
-$2\eta + \pi$, with $\pi \ge 0$ the multiplier of the other leg's upper bound, so it
-reaches zero only where $\eta$ or $\pi$ does, and the cap or the other leg then releases
-at the same $\lambda$. Ties come in groups: when the cap releases, $\eta$ reaches zero, and
-both legs of every asset held at zero have zero multipliers at once. And where the cap
-binds with $\eta > 0$, every asset held at zero has a leg whose multiplier is positive,
+$2\zeta + \pi$, with $\pi \ge 0$ the multiplier of the other leg's upper bound, so it
+reaches zero only where $\zeta$ or $\pi$ does, and the cap or the other leg then releases
+at the same $\lambda$. Ties come in groups: when the cap releases, $\zeta$ reaches zero,
+and both legs of every asset held at zero have zero multipliers at once. And where the cap
+binds with $\zeta > 0$, every asset held at zero has a leg whose multiplier is positive,
 so no direction of the next segment can raise both its legs, and the direction problem
 at a tie keeps the strict convexity that Proposition~\ref{prop:termination} needs. At a
 tie the cap's own events, its release or activation, are taken before the lowest-index
-rule applies. Dropping the idle legs' events loses nothing, and where the cap binds the
-walk leaves every tie:
+rule applies. Dropping the idle legs' events loses nothing, and where the cap binds with
+a positive multiplier the walk leaves every tie:
 
 \begin{proposition}\label{prop:lift}
 Let $\Sig \succ 0$. Start the walk on the lifted problem from a valid partition in which
@@ -223,12 +225,12 @@ walk leaves the tie after finitely many steps.
 \end{proposition}
 
 Appendix~\ref{sec:liftproof} gives the proof, which rests on \eqref{eq:legsum}: its
-first consequence gives (ii) and its third gives (v). What (iii) and
-(iv) assume, that the walk leaves every tie without revisiting a partition, (v) proves
-where the cap binds with a positive multiplier. Where it is slack or binds with a zero
-multiplier it is open, and the iteration cap covers it (Table~\ref{tab:coverage}); on
-the long-short stress families of Section~\ref{sec:degeneracy} the walk leaves all
-$8{,}017$ such ties. Section~S6.2
+first consequence gives (ii) and its third gives (v). Parts (iii) and (iv) assume that
+the walk leaves every tie after finitely many steps; (v) proves this where the cap binds
+with a positive multiplier. Where the cap is slack or binds with a zero multiplier it is
+open, and the iteration cap covers it (Table~\ref{tab:coverage}); on the long-short
+stress families of Section~\ref{sec:degeneracy} the walk leaves every such tie.
+Section~S6.2
 treats two edge cases of the first vertex.
 
 \subsection{What is proved, and the safeguards}
@@ -247,7 +249,8 @@ trace stops. The walk records the partitions it visits at each $\lambda$ and sto
 the first one it visits twice, and an iteration cap of $100(n+p+1)$, a hundred times a
 walk in which every coordinate changes status once, bounds every other walk (under the
 lift $n$ counts the legs and $p$ includes the cap row). Either error refuses the trace
-instead of returning a partial frontier. The cap is a safeguard and not a bound, since
+instead of returning a partial frontier. The iteration cap is a safeguard and not a
+bound, since
 the number of turning points can grow exponentially with $n$ (Section~\ref{sec:scaling}).
 No trace in this paper uses more than $1.5\%$ of it. Outside the hypotheses the argument
 of Appendix~\ref{sec:proof} does not apply, so we prove neither that the walk leaves
@@ -258,7 +261,7 @@ every tie nor that a partition it has left never recurs.
 \small
 \renewcommand{\arraystretch}{1.2}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\begin{tabular}{@{}L{0.34\textwidth}L{0.36\textwidth}L{0.24\textwidth}@{}}
+\begin{tabular}{@{}L{0.33\textwidth}L{0.35\textwidth}L{0.25\textwidth}@{}}
 \toprule
 Feature & Outside the hypotheses because & What holds \\
 \midrule
@@ -266,18 +269,18 @@ Box bounds, $Aw = b$, $Gw \le h$, $\Sig \succ 0$ & -- (if the active constraints
 independent at every turning point) & Proposition~\ref{prop:termination} \\
 Degenerate or tied maximum-return start (Section~\ref{sec:first}) & only the start:
 dependent active constraints, or a face of optima & Proposition~\ref{prop:termination}
-from the first turning point, if its hypotheses hold there \\
+for the walk after the start, if its hypotheses hold there \\
 Dependent constraints at a later tie & $M$ of Appendix~\ref{sec:proof} only positive
-semidefinite & finite frontier; cap \\
-Singular $\Sig$, solved on the null space (Section~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & cap \\
+semidefinite & finite frontier; iteration cap \\
+Singular $\Sig$, solved on the null space (Section~\ref{sec:degeneracy}) & $\Sig \not\succ 0$ & iteration cap \\
 Gross-exposure cap (Section~\ref{sec:leverage}) & the lifted covariance is singular & Proposition~\ref{prop:lift}: no turning point lost if every tie is left; finite at ties
-where the cap binds; cap at the other ties \\
+where the cap binds with a positive multiplier; iteration cap at the other ties \\
 \bottomrule
 \end{tabular}
-\caption{What is proved for each feature. The start, at $\lambda = \infty$, is not a
-turning point: Proposition~\ref{prop:termination} covers the walk that follows it.
-``Finite frontier'' is the finite number of
-turning points; ``cap'' is the iteration cap and the check for a revisited partition, which stop a
+\caption{What is proved for each feature. The start, the first turning point at
+$\lambda = \infty$, lies outside Proposition~\ref{prop:termination}, which covers the walk
+that follows it. ``Finite frontier'' is the finite number of turning points; ``iteration
+cap'' stands for the iteration cap and the check for a revisited partition, which stop a
 trace with an error rather than a partial frontier. A partition with dependent active rows is refused
 (Section~\ref{sec:ineq}).}
 \label{tab:coverage}
@@ -290,8 +293,8 @@ and the slope floor are meant to make the computed signs agree with the exact on
 is not proved either. One case where the thresholds mattered is fixed in release 3.1.3:
 a box narrower than the tolerance that places a weight on a bound ($10^{-5}$ by default),
 on which an earlier release could hold a weight on the wrong bound and stop with an
-error, is now traced, the weight going to the nearer bound. So every turning point is
-checked against the
+error, is now traced, the weight going to the nearer bound. As a further safeguard,
+every turning point is checked against the
 bounds, $A w = b$ and $G w \le h$ before it is accepted, and every trace ends with the
 KKT certificate of Section~\ref{sec:exactness} at the start and at the midpoint of each segment; a trace
 that fails it is refused.
@@ -301,9 +304,9 @@ the studies summarized below.
 
 \paragraph{Round-off.}
 A turning point that round-off has left a hair outside its box is projected back onto the
-feasible set before it is validated; measured on every trace of the studies below and on
-the S\&P~500 (\target{validate-projection}), the projection moves a weight by round-off
-only.
+feasible set before it is validated. Measured on the rank-deficiency sweep below and on
+ten windows of the S\&P~500 (\target{validate-projection}), the projection moves a weight
+by round-off only.
 
 \paragraph{Rank deficiency.}
 A singular free block $\Sig_{\F\F}$ need not make the reduced system \eqref{eq:kkt}
@@ -326,8 +329,8 @@ each (\target{tie-degeneracy}), $127$ of $128$ traces pass the KKT certificate o
 Table~\ref{tab:kkt} and the other is declined; started at a wrong vertex of a tied face,
 every trace is declined rather than returning a wrong frontier. On three long-short
 families under the cap (\target{lift-ties}), $383$ of $384$ traces are certified and one
-is declined, and the walk leaves all $8{,}017$ ties at which the cap's multiplier is zero.
-No trace stops with a \code{CycleError}, and none uses more than $1.5\%$ of the
-iteration cap. With many active rows a step costs more: about $34$ times a box-only step
+is declined, and the walk leaves all $8{,}017$ ties at which the cap is slack or binds on
+one side only, where its multiplier is zero. No trace stops with a \code{CycleError}.
+With many active rows a step costs more: about $34$ times a box-only step
 at $n = 240$ with a median of $170$ active rows (\target{active-rows}).
 

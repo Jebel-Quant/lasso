@@ -13,7 +13,7 @@ free even when it lands exactly on a bound, so the reduced KKT system is non-sin
 from the outset.
 
 For a general equality system (weighted rows, or $m > 1$ rows such as sector or factor
-neutrality) or any $G$, the maximum-return vertex is the linear program
+neutrality), any $G$ or any infinite bound, the maximum-return vertex is the linear program
 $\max_w \mu\trans w$ subject to the constraints, which \pkg{cvxcla} solves with the
 dual simplex of \pkg{HiGHS} through its Python interface \pkg{highspy}; the free set is read off as the
 assets strictly inside their bounds. Only this first step differs; the loop that
@@ -23,9 +23,9 @@ follows is written for a general $A$ throughout.
 The maximum-return set need not be a single vertex. When two or more assets share the
 largest expected return, say because they were given the same forecast, the linear
 program has a whole face of optima, and the greedy fill or the simplex returns one of
-its vertices. The frontier does not start at an arbitrary one. For $\lambda$ just below
-$+\infty$ the optimiser of \eqref{eq:qp} is the point of that face where the quadratic
-term $\tfrac12 w\trans\Sig w$ is smallest, and the path leaves from there.
+its vertices. The frontier does not start at an arbitrary one. As $\lambda \to +\infty$
+the optimiser of \eqref{eq:qp} tends to the point of that face where the quadratic term
+$\tfrac12 w\trans\Sig w$ is smallest, and the path leaves from there.
 \pkg{cvxcla} starts at that point. It finds it with a second trace, run on the face
 itself (the constraints plus the row $\mu\trans w = \mu\trans w_0$, with $w_0$ the
 vertex the solver returned): that trace
@@ -40,6 +40,6 @@ on the tied problems of Section~\ref{sec:degeneracy} it is declined with an erro
 
 The vertex itself can be degenerate, with every weight on a bound or a duplicated tight
 row. Its partition is then read from a vertex of the linear program's optimal dual set,
-which keeps it dual feasible and starts the first segment at the vertex itself
-(Section~S6.3 of the supplementary material). Redundant equality rows, a repeated budget say, are
+which keeps it dual feasible, makes active an independent subset of the tight rows,
+and starts the first segment at the vertex itself (Section~S6.3 of the supplementary material). Redundant equality rows, a repeated budget say, are
 dropped before the trace starts; a vertex is refused as degenerate (Section~\ref{sec:errors}) only when its optimal dual set has no vertex.
