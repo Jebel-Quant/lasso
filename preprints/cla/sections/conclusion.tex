@@ -2,8 +2,9 @@
 
 The Critical Line Algorithm computes the whole mean--variance frontier by walking its
 piecewise-linear path from the maximum-return to the minimum-variance portfolio. Its
-degenerate critical values have been the hard part, resolved so far by an auxiliary
-quadratic program or by perturbation. Proposition~\ref{prop:termination} shows that the
+degenerate critical values have been the hard part: most parametric methods assume
+them away \citep{arseneau1999}, and they have been resolved by an auxiliary quadratic
+program or by perturbation. Proposition~\ref{prop:termination} shows that the
 walk resolves them by itself: its lowest-index event is Murty's least-index pivot on the
 problem that fixes the next segment, so the walk is finite under standard nondegeneracy
 assumptions, and Proposition~\ref{prop:lift} carries the walk to a gross-exposure cap
