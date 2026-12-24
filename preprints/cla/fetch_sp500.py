@@ -1,9 +1,9 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = [
 #     "lxml>=6.0.2",
 #     "pandas>=2.3.3",
-#     "polars>=1.20",
+#     "polars>=2.0.0",
 #     "polars-yahoo==0.2.0",
 #     "pyarrow>=21.0.0",
 #     "requests>=2.32.5",
