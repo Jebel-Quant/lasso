@@ -41,7 +41,7 @@ import bldp_agree as ba  # noqa: E402
 import bldp_fair  # noqa: E402
 import bldp_gap  # noqa: E402
 import markowitz_todd as mt  # noqa: E402
-from inverse_cla import InverseCLA, _make_problem  # noqa: E402
+from inverse_cla import InverseCLA, make_factor_problem  # noqa: E402
 
 from cvxcla import CLA  # noqa: E402
 
@@ -80,7 +80,7 @@ CORNER = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]])
 @pytest.mark.parametrize(("fresh", "loop"), [(False, False), (True, False), (True, True)])
 def test_inverse_cla_matches_cvxcla(n: int, fresh: bool, loop: bool) -> None:
     """Every mode of InverseCLA returns cvxcla's turning points, as its ``main`` checks."""
-    dense, problem = _make_problem(np.random.default_rng(7), n, 10)
+    dense, problem = make_factor_problem(np.random.default_rng(7), n, 10)
     ref = np.array([tp.weights for tp in CLA(covariance=dense, **problem).turning_points])
     inv = InverseCLA(
         mean=problem["mean"],
@@ -154,7 +154,7 @@ def test_run_variant_rejects_unknown_names() -> None:
 def test_instrumented_bldp_reproduces_the_shipped_code() -> None:
     """The statement-for-statement copy traces what PyPortfolioOpt ships, and counts its inverses."""
     dense, mean = bldp_gap.make_problem(20, bldp_gap.BASE_SEED)
-    shipped, instrumented = bldp_gap._bldp_classes()
+    shipped, instrumented = bldp_gap.bldp_classes()
     a = shipped(mean, dense, weight_bounds=(0, 1))
     a._solve()
     b = instrumented(mean, dense, weight_bounds=(0, 1))
@@ -168,7 +168,7 @@ def test_instrumented_bldp_reproduces_the_shipped_code() -> None:
 
 def test_bordered_bldp_inverts_once_per_step() -> None:
     dense, mean = bldp_gap.make_problem(20, bldp_gap.BASE_SEED)
-    _, instrumented = bldp_gap._bldp_classes()
+    _, instrumented = bldp_gap.bldp_classes()
     plain = instrumented(mean, dense, weight_bounds=(0, 1))
     plain._solve()
     bordered = instrumented(mean, dense, weight_bounds=(0, 1), bordered=True)
@@ -180,7 +180,7 @@ def test_bordered_bldp_inverts_once_per_step() -> None:
 
 def test_instrumented_bldp_raises_cycle_error_at_its_cap() -> None:
     dense, mean = bldp_gap.make_problem(10, 0)
-    _, instrumented = bldp_gap._bldp_classes()
+    _, instrumented = bldp_gap.bldp_classes()
 
     class Stuck(instrumented):
         def _init_algo(self):  # noqa: ANN202

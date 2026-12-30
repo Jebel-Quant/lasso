@@ -188,7 +188,7 @@ def read_inverse_sites() -> list[dict[str, object]]:
 # ======================================================================================
 # Part 2/3: BLdP variants (subclasses of the shipped PyPortfolioOpt CLA)
 # ======================================================================================
-def _bldp_classes() -> tuple[type, type]:
+def bldp_classes() -> tuple[type, type]:
     """Build the ``bordered`` and instrumented subclasses of PyPortfolioOpt's CLA.
 
     Defined lazily so that a worker only imports PyPortfolioOpt when it needs it.
@@ -318,7 +318,7 @@ def run_variant(variant: str, dense: np.ndarray, mean: np.ndarray) -> np.ndarray
     """Trace the full frontier with one variant; return its turning points (rows)."""
     n = len(mean)
     if variant in {"bldp", "bordered"}:
-        shipped, instrumented = _bldp_classes()
+        shipped, instrumented = bldp_classes()
         cla = (
             shipped(mean, dense, weight_bounds=(0, 1))
             if variant == "bldp"
@@ -393,7 +393,7 @@ def measure(variant: str, n: int, seed: int, repeats: int) -> dict[str, object]:
 def profile(n: int, seed: int) -> dict[str, object] | None:
     """Run the instrumented shipped ``_solve`` once and return its phase split."""
     dense, mean = make_problem(n, seed)
-    _, instrumented = _bldp_classes()
+    _, instrumented = bldp_classes()
     cla = instrumented(mean, dense, weight_bounds=(0, 1), timed=True)
     start = time.perf_counter()
     try:
@@ -415,10 +415,10 @@ def profile(n: int, seed: int) -> dict[str, object] | None:
 
 # Environment variables the common BLAS builds read their thread count from at load
 # time; set before the workers are spawned, so each worker's numpy picks them up.
-_THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
+THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
 
 
-def _fresh(timeout: float, fn: object, *args: object) -> object | None:
+def run_fresh(timeout: float, fn: object, *args: object) -> object | None:
     """Run ``fn(*args)`` in its own spawned interpreter (no state carried between runs).
 
     Returns None if it has not finished after ``timeout`` seconds; the worker is
@@ -457,7 +457,7 @@ def environment(threads: int | None) -> dict[str, object]:
         "packages": {p: md.version(p) for p in ("numpy", "pyportfolioopt", "cvxcla")},
         "blas": f"{blas['name']} {blas['version']}",
         "threads_limit": threads,
-        "thread_env": {k: os.environ[k] for k in _THREAD_VARS if k in os.environ},
+        "thread_env": {k: os.environ[k] for k in THREAD_VARS if k in os.environ},
     }
 
 
@@ -651,7 +651,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.threads is not None:
-        for var in _THREAD_VARS:
+        for var in THREAD_VARS:
             os.environ[var] = str(args.threads)
     env = environment(args.threads)
     sites = read_inverse_sites()
@@ -663,7 +663,7 @@ def main() -> None:
             for v in args.variants:
                 if v in {"bldp", "bordered"} and n > args.bldp_max_n:
                     continue
-                r = _fresh(args.timeout, measure, v, n, seed, args.repeats)
+                r = run_fresh(args.timeout, measure, v, n, seed, args.repeats)
                 r = r or {"variant": v, "n": n, "seed": seed, "status": "timeout"}
                 results.append(r)
                 line = (
@@ -676,7 +676,7 @@ def main() -> None:
         if "bldp" in args.variants and n <= args.bldp_max_n:
             # Profile the first seed on which the shipped code finished.
             for k in range(args.seeds):
-                p = _fresh(args.timeout, profile, n, BASE_SEED + k)
+                p = run_fresh(args.timeout, profile, n, BASE_SEED + k)
                 if p is not None:
                     profiles.append(p)
                     break

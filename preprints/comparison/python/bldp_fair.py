@@ -97,7 +97,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # for bldp_gap, bldp_agree, inverse_cla
-from bldp_gap import _THREAD_VARS, CycleError, _bldp_classes, _fresh, environment, frontier_distance, make_problem
+from bldp_gap import THREAD_VARS, CycleError, bldp_classes, run_fresh, environment, frontier_distance, make_problem
 
 VARIANTS = ["bldp", "bldp-fix-wp", "loop", "vec-fresh", "cvxcla"]
 BASE_SEED = 7
@@ -132,13 +132,13 @@ def run(variant: str, dense: np.ndarray, mean: np.ndarray) -> tuple[np.ndarray, 
     """Trace one variant; return (turning points as rows, lambdas or None)."""
     n = len(mean)
     if variant in {"bldp", "bldp-fix-wp"}:
-        shipped, capped = _bldp_classes()
+        shipped, capped = bldp_classes()
         if variant == "bldp":
             cla = shipped(mean, dense, weight_bounds=(0, 1))
         else:
-            from bldp_agree import _fixed
+            from bldp_agree import fixed_class
 
-            cla = _fixed(capped, purge_tol=1e-12)(mean, dense, weight_bounds=(0, 1))
+            cla = fixed_class(capped, purge_tol=1e-12)(mean, dense, weight_bounds=(0, 1))
         cla._solve()
         lambdas = np.array([np.inf if lam is None else float(lam) for lam in cla.ls])
         return np.array([w.ravel() for w in cla.w]), lambdas
@@ -377,7 +377,7 @@ def main() -> None:
         return
 
     if args.threads is not None:
-        for var in _THREAD_VARS:
+        for var in THREAD_VARS:
             os.environ[var] = str(args.threads)
     env = environment(args.threads)
     seeds = [BASE_SEED + k for k in range(args.seeds)]
@@ -386,13 +386,13 @@ def main() -> None:
     for n in args.sizes:
         for seed in seeds:
             for v in args.variants:
-                r = _fresh(args.timeout, measure, v, n, seed, args.repeats)
+                r = run_fresh(args.timeout, measure, v, n, seed, args.repeats)
                 r = r or {"variant": v, "n": n, "seed": seed, "status": "timeout"}
                 results.append(r)
                 line = f"{r['median'] * 1e3:10.1f} ms  dist={r['distance']:.1e}" if r["status"] == "ok" else r["status"]
                 print(f"n={n:5d} seed={seed} {v:12s} {line}", file=sys.stderr, flush=True)
         if "cvxcla" in args.variants:
-            profiles[n] = _fresh(args.timeout, profile, n, seeds[0])
+            profiles[n] = run_fresh(args.timeout, profile, n, seeds[0])
     stacks = [
         r for s in args.stacks for r in run_stack(s, args.stack_n, args.seeds, args.repeats, args.timeout * args.seeds)
     ]

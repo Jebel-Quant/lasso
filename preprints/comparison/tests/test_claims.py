@@ -109,7 +109,7 @@ def _solved(cls: type, p: ba.Problem) -> object:
 
 
 def _capped() -> type:
-    return bldp_gap._bldp_classes()[1]
+    return bldp_gap.bldp_classes()[1]
 
 
 # ======================================================================================
@@ -149,7 +149,7 @@ def test_shipped_code_inverts_about_n_over_2_blocks_per_turning_point(n: int) ->
     """Section 3.1: the addition branch inverts one free block per candidate, so a trace
     performs about n/2 inverses per turning point (321 at n = 640)."""
     dense, mean = bldp_gap.make_problem(n, bldp_gap.BASE_SEED)
-    cla = bldp_gap._bldp_classes()[1](mean, dense, weight_bounds=(0, 1))
+    cla = bldp_gap.bldp_classes()[1](mean, dense, weight_bounds=(0, 1))
     cla._solve()
     per_step = cla.inverses / len(cla.ls)
     assert 0.4 * n < per_step < 0.6 * n
@@ -255,7 +255,7 @@ def test_stale_blocked_weights_put_the_lost_point_off_budget_by_the_bound_step()
     first = shipped.deleted[0][0]
     assert first.sum() - 1.0 == pytest.approx(-4.1e-2, abs=1e-3)
     assert np.all(first >= p["lb"] - 1e-9) and np.all(first <= p["ub"] + 1e-9)  # only the budget check fires
-    assert _solved(_recording(ba._fixed(_capped())), p).deleted == []
+    assert _solved(_recording(ba.fixed_class(_capped())), p).deleted == []
 
 
 def test_with_the_2013_cleanup_33_traces_break_the_budget_by_up_to_1() -> None:
@@ -282,7 +282,7 @@ def test_with_the_2013_cleanup_33_traces_break_the_budget_by_up_to_1() -> None:
 def test_with_the_fix_both_clean_ups_return_identical_traces(family: str) -> None:
     """Section 4, stale blocked weights: the fix corrects the defect under either
     clean-up, PyPortfolioOpt's or the 2013 one, which then return identical traces."""
-    clean_up_2013 = ba._purge_2013(ba._fixed(_capped()))
+    clean_up_2013 = ba._purge_2013(ba.fixed_class(_capped()))
     for (_, p), shipped in zip(_problems(family), _outcomes(family, "bldp-fix-w"), strict=True):
         try:
             cla = _solved(clean_up_2013, p)
@@ -298,7 +298,7 @@ def test_with_the_fix_both_clean_ups_return_identical_traces(family: str) -> Non
 def test_the_fixed_code_purges_no_point_as_infeasible(family: str) -> None:
     """Section 4: with the stale-weight fix no turning point misses the budget, so
     _purge_num_err has nothing to delete."""
-    fixed = _recording(ba._fixed(_capped()))
+    fixed = _recording(ba.fixed_class(_capped()))
     for _, p in _problems(family):
         if p["ub"].sum() < 1:
             continue  # infeasible bounds raise before any purge (Section 5)
@@ -335,7 +335,7 @@ def _purge(family: str, index: int) -> tuple[int, float] | None:
     zero-tolerance purge with the stale-weight fix, or None if the trace raised."""
     _, p = _problems(family)[index]
     try:
-        cla = _solved(_purging(ba._fixed(_capped())), p)
+        cla = _solved(_purging(ba.fixed_class(_capped())), p)
     except Exception:  # noqa: BLE001 -- infeasible bounds, cycles: no purge to measure
         return None
     return cla.purged, max(cla.distances)
@@ -381,8 +381,8 @@ def test_the_purge_leaves_max_sharpe_unchanged() -> None:
         for _, p in _problems(family):
             if p["ub"].sum() < 1:
                 continue
-            plain = ba._fixed(_capped())(p["mean"].copy(), p["cov"], weight_bounds=(p["lb"], p["ub"]))
-            tolerant = ba._fixed(_capped(), purge_tol=1e-12)(
+            plain = ba.fixed_class(_capped())(p["mean"].copy(), p["cov"], weight_bounds=(p["lb"], p["ub"]))
+            tolerant = ba.fixed_class(_capped(), purge_tol=1e-12)(
                 p["mean"].copy(), p["cov"], weight_bounds=(p["lb"], p["ub"])
             )
             with warnings.catch_warnings():
