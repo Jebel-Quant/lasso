@@ -222,7 +222,7 @@ class InverseCLA:
         self.weights.append(r_alpha)
 
 
-def _make_problem(rng: np.random.Generator, n: int, k: int) -> tuple[np.ndarray, dict]:
+def make_factor_problem(rng: np.random.Generator, n: int, k: int) -> tuple[np.ndarray, dict]:
     """Same ground-truth K-factor dense problem as ``runtime_scaling.py``."""
     u = rng.standard_normal((n, k)) / np.sqrt(n)
     delta = rng.uniform(0.5, 2.0, k) * n
@@ -242,7 +242,7 @@ def main() -> None:
     """Verify InverseCLA matches cvxcla, then report a small timing comparison."""
     for n in (20, 40, 80, 160):
         rng = np.random.default_rng(7)
-        dense, problem = _make_problem(rng, n, 10)
+        dense, problem = make_factor_problem(rng, n, 10)
         ref = CLA(covariance=dense, **problem)
         ref_w = np.array([tp.weights for tp in ref.turning_points])
         for fresh, loop in ((False, False), (True, False), (True, True)):

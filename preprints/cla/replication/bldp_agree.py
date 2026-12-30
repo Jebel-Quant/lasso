@@ -135,7 +135,7 @@ import cvxpy as cp
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # for bldp_gap
-from bldp_gap import CycleError, _bldp_classes, environment
+from bldp_gap import CycleError, bldp_classes, environment
 
 IMPLEMENTATIONS = ["bldp", "bldp-2013", "bldp-purge-2013", "bldp-fix-w", "bldp-fix-wp", "cvxcla"]
 BLDP = [i for i in IMPLEMENTATIONS if i.startswith("bldp")]
@@ -278,7 +278,7 @@ FAMILIES: dict[str, Callable[[np.random.Generator], list[Problem]]] = {
 # ======================================================================================
 # Running the implementations
 # ======================================================================================
-def _fixed(capped: type, purge_tol: float | None = None) -> type:
+def fixed_class(capped: type, purge_tol: float | None = None) -> type:
     """The capped BLdP copy with blocked weights read from the working vector.
 
     ``_solve`` mutates one working vector ``w`` (the one ``_init_algo`` returns)
@@ -360,11 +360,11 @@ def run(impl: str, p: Problem) -> tuple[np.ndarray, np.ndarray]:
         mean = mean.copy()
         if impl == "bldp-2013" and np.all(mean == mean.mean()):
             mean[-1] += 1e-5  # Bailey & Lopez de Prado (2013), Snippet 1
-        _, capped = _bldp_classes()
+        _, capped = bldp_classes()
         cls = {
             "bldp-purge-2013": _purge_2013(capped),
-            "bldp-fix-w": _fixed(capped),
-            "bldp-fix-wp": _fixed(capped, purge_tol=1e-12),
+            "bldp-fix-w": fixed_class(capped),
+            "bldp-fix-wp": fixed_class(capped, purge_tol=1e-12),
         }.get(impl, capped)
         cla = cls(mean, cov, weight_bounds=(lb, ub))
         with warnings.catch_warnings():
